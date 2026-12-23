@@ -1,0 +1,130 @@
+
+<!-- Notification Dropdown -->
+<div class="message-center">
+
+  <button
+    class="message-trigger"
+    type="button"
+    #messageBtn
+    [attr.aria-label]="unreadCount ? 'Messages, ' + unreadCount + ' unread' : 'Messages'"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="isMessageDropdown"
+    (click)="toggleMessages()">
+
+    <gho-icon>chat</gho-icon>
+
+    @if (unreadCount > 0) {
+      <span class="unread-badge">
+        {{ unreadCount > 99 ? '99+' : unreadCount }}
+      </span>
+    }
+
+  </button>
+
+  <gho-pop modal [anchor]="messageBtn" [open]="isMessageDropdown" (openChange)="$event || closeMessageDropdown()" [offset]="8" align="end">
+    <div class="message-dropdown" role="dialog" aria-label="Notifications">
+
+      <div class="dropdown-header">
+        <span>Notifications</span>
+      </div>
+
+      <div class="dropdown-content">
+
+        @if (loading && messages.length === 0) {
+
+          <div class="empty-notifications">
+            Loading notifications...
+          </div>
+
+        } @else {
+
+          @for (message of messages; track message.id) {
+
+            <div
+              class="notification-item unread"
+              (click)="openChat(message)" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+
+              <div class="notification-avatar">
+                @if (message.image) {
+                  <img [src]="message.image" [alt]="message.name">
+                } @else {
+                  {{ message.name.charAt(0) }}
+                }
+              </div>
+
+              <div class="notification-details">
+
+                <div class="notification-top">
+
+                  <span class="patient-name">
+                    {{ message.name }}
+                  </span>
+
+                  <span class="notification-time">
+                    {{ message.time }}
+                  </span>
+
+                </div>
+
+                <div class="notification-message">
+                  {{ message.message }}
+                </div>
+
+                <div class="notification-role">
+                  {{ message.contactType }}
+                </div>
+
+              </div>
+
+              @if (message.unread > 0) {
+                <span class="notification-count">
+                  {{ message.unread > 99 ? '99+' : message.unread }}
+                </span>
+              }
+
+            </div>
+
+          } @empty {
+
+            <div class="empty-notifications">
+              <gho-icon>mark_chat_read</gho-icon>
+              <span>No unread messages</span>
+            </div>
+
+          }
+
+        }
+
+      </div>
+
+      <div class="dropdown-footer">
+        <button type="button" class="gho-btn gho-btn-text" (click)="openChat()">
+          View all messages
+        </button>
+      </div>
+
+    </div>
+
+  </gho-pop>
+
+</div>
+
+<!-- Chat Side Panel -->
+<ng-template #chatSheetTemplate>
+
+  <div class="chat-sheet" role="dialog" aria-modal="true" aria-label="Messages">
+
+    <div class="azure-header edit-header">
+      <span>Messages</span>
+
+      <button type="button" class="gho-btn gho-btn-icon" (click)="closeChat()" aria-label="Close messages"><gho-icon>close</gho-icon></button>
+    </div>
+
+    <div class="blade-content">
+      <app-message>
+      </app-message>
+    </div>
+
+  </div>
+
+</ng-template>

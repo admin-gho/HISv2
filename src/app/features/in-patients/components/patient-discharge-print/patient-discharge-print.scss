@@ -1,0 +1,220 @@
+$blue: #1976d2;
+$navy: #0b4379;
+$tint: #eef4fb;
+$soft: #f6f9fc;
+$line: #e3e8ef;
+$muted: #5b6472;
+$ink: #1f2937;
+
+:host {
+    display: block;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 20px 24px;
+    overflow-y: auto;
+    font-size: 14px;
+    scrollbar-width: thin;
+    scrollbar-color: #c3cfdd transparent;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: #c3cfdd;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: $muted;
+    }
+}
+
+.toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+
+    button {
+        padding: 10px 26px;
+        border: 0;
+        border-radius: 10px;
+        background: $navy;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+    }
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid $blue;
+
+    .logo {
+        width: 76px;
+        height: 76px;
+        object-fit: contain;
+    }
+
+    .hospital {
+        flex: 1;
+
+        h1 {
+            margin: 0;
+            color: $blue;
+            font-size: 30px;
+            line-height: 1.1;
+        }
+
+        p {
+            margin: 6px 0 0;
+            color: $muted;
+        }
+    }
+
+    .phones {
+        color: $muted;
+        font-size: 13px;
+        line-height: 1.9;
+        text-align: right;
+    }
+}
+
+.details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 40px;
+    margin: 18px 0 20px;
+
+    .row {
+        display: grid;
+        grid-template-columns: 130px 1fr;
+    }
+
+    .label {
+        color: $muted;
+        font-weight: 600;
+
+        &::after {
+            content: ' :';
+        }
+    }
+
+    .value {
+        font-weight: 600;
+    }
+}
+
+.tag {
+    padding: 1px 12px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.bar {
+    margin: 6px 0 0;
+    padding: 14px 18px;
+    border-left: 4px solid $blue;
+    background: $tint;
+    color: $blue;
+    font-size: 14px;
+    text-transform: uppercase;
+}
+
+.card {
+    margin-top: 20px;
+    border: 1px solid $line;
+    border-radius: 10px;
+    overflow: hidden;
+
+    .card-title {
+        margin: 0;
+        padding: 14px 18px;
+        border-bottom: 1px solid $line;
+        background: $soft;
+        color: $blue;
+        font-size: 14px;
+        text-transform: uppercase;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        padding: 12px 18px;
+        background: $blue;
+        color: #fff;
+        font-size: 13px;
+        text-align: left;
+    }
+
+    td {
+        padding: 14px 18px;
+        border-top: 1px solid $line;
+        vertical-align: top;
+
+        &:first-child {
+            width: 190px;
+            font-weight: 700;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+    }
+
+    tbody tr:nth-child(even) td {
+        background: $soft;
+    }
+}
+
+.signatures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    margin-top: 56px;
+
+    div {
+        padding-top: 6px;
+        border-top: 1px solid $ink;
+        color: $muted;
+        font-size: 12px;
+    }
+}
+
+.footer {
+    margin-top: 22px;
+    color: $muted;
+    font-size: 11px;
+    text-align: center;
+}
+
+@media print {
+    :host {
+        height: auto;
+        padding: 0;
+        overflow: visible;
+    }
+
+    .toolbar {
+        display: none;
+    }
+
+    .card,
+    tr,
+    .bar {
+        break-inside: avoid;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

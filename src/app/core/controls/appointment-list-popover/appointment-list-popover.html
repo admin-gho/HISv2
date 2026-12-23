@@ -1,0 +1,82 @@
+@if (open) {
+  <div class="lp-backdrop" (click)="close()"></div>
+
+  <div class="lp" role="dialog" [attr.aria-label]="(doctorName || 'Doctor') + ' appointments'"
+       [style.left.px]="x" [style.top.px]="y" (click)="stopPropagation($event)">
+
+    <header class="lp-head">
+      <span class="lp-grip" aria-hidden="true"></span>
+      <div class="lp-who">
+        <span class="lp-doc-ic" aria-hidden="true"><gho-icon>medical_services</gho-icon></span>
+        <div class="lp-who-txt">
+          <strong>{{ doctorName || 'Doctor' }}</strong>
+          <small><gho-icon>event</gho-icon>{{ date }}@if (time) { · {{ time }} }</small>
+        </div>
+      </div>
+      <button type="button" class="lp-add" (click)="createAppointment($event)"><gho-icon>add</gho-icon><span>New</span></button>
+      <button type="button" class="lp-x" aria-label="Close" title="Close" (click)="close()"><gho-icon>close</gho-icon></button>
+    </header>
+
+    <div class="lp-tools">
+      <label class="lp-filter">
+        <gho-icon>search</gho-icon>
+        <input type="text" placeholder="Filter by patient, ID, time, status" aria-label="Filter appointments"
+               [value]="filterText" (input)="onFilterChange($any($event.target).value)" (click)="stopPropagation($event)" />
+        @if (filterText) {
+          <button type="button" class="lp-fx" aria-label="Clear filter" (click)="onFilterChange('')"><gho-icon>close</gho-icon></button>
+        }
+      </label>
+      @if (!loading) { <span class="lp-count">{{ filteredAppointments.length }} {{ filteredAppointments.length === 1 ? 'appointment' : 'appointments' }}</span> }
+    </div>
+
+    <div class="lp-body">
+      @if (loading) {
+        <div class="lp-state"><gho-spinner [diameter]="26" /><span>Loading appointments…</span></div>
+      } @else if (paginatedAppointments.length > 0) {
+        <ul class="lp-list" role="list">
+          @for (row of paginatedAppointments; track row.ID) {
+            <li class="lp-row" tabindex="0" title="Open appointment" (click)="onRowClick(row)" (keydown.enter)="onRowClick(row)">
+              <span class="lp-time">{{ row.Time ?? '--' }}</span>
+              <span class="lp-av" [attr.data-sex]="sexClass(row.Gender)" aria-hidden="true">{{ initials(row.Patient) }}</span>
+              <span class="lp-pt">
+                <strong>{{ row.Patient ?? '--' }}</strong>
+                <small>
+                  #{{ row.ID ?? '--' }}
+                  @if (row.Age || row.Gender) { · {{ row.Age ?? '' }}{{ row.Gender ? ' ' + row.Gender : '' }} }
+                  @if (row.Type) { · {{ row.Type }} }
+                </small>
+              </span>
+              @if (row.Status) { <span class="lp-st" [attr.data-tone]="statusTone(row.Status)">{{ row.Status }}</span> }
+              <gho-icon class="lp-go">chevron_right</gho-icon>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="lp-state empty">
+          <gho-icon>event_busy</gho-icon>
+          <strong>{{ filterText ? 'No matching appointments' : 'No appointments' }}</strong>
+          @if (!filterText) { <button type="button" class="lp-add" (click)="createAppointment($event)"><gho-icon>add</gho-icon>Book one</button> }
+        </div>
+      }
+    </div>
+
+    @if (!loading && filteredAppointments.length > pageSize) {
+      <div class="lp-foot">
+        <gho-pager [length]="filteredAppointments.length" [pageIndex]="pageIndex" [pageSize]="pageSize"
+                   [pageSizeOptions]="[10, 20, 50]" (page)="onPageChange($event)" />
+      </div>
+    }
+  </div>
+}
+
+@if (showBooking) {
+  <div class="azure-blade-xl" [class.open]="showBooking">
+    <div class="azure-header edit-header">
+      <span>New Appointment</span>
+      <button type="button" class="lp-x" aria-label="Close" (click)="closeBooking()"><gho-icon>close</gho-icon></button>
+    </div>
+    <div class="blade-content">
+      <appointment-booking [drid]="doctorId" (closeAppointment)="closeBooking()"></appointment-booking>
+    </div>
+  </div>
+}

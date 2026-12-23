@@ -1,0 +1,171 @@
+.info-section {
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+}
+
+.clinical-card{
+    flex: 1;
+}
+.order {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.orderId {
+    font-size: 15px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 15px;
+}
+
+.orderNumber {
+    background: #e4ece4;
+    color: green;
+    padding: 0 15px;
+    border-radius: 5px;
+}
+
+.medication-section {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    padding: 5px;
+    margin-top:5px;
+}
+
+.tableHeading {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+.medication-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.medication-table th {
+    background: #f8fafc;
+    color: #475569;
+    text-align: left;
+    padding: 10px;
+    font-weight: 600;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.medication-table td {
+    padding: 10px;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.medication-table tr:last-child td {
+    border-bottom: none;
+}
+
+.doctor-notes {
+    margin-top: 18px;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.notes-title {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.notes-content {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.action-card {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.subtitle {
+    margin: 0 0 5px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    flex: 1;
+    min-width: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 18px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.action-btn gho-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,.08);
+}
+
+.action-btn.print {
+    border-color: #2563eb;
+    color: #2563eb;
+}
+
+.action-btn.print:hover {
+    background: #5787f0;
+    color: #fff;
+}
+.action-btn.results {
+    border-color: #f59e0b;
+    color: #d97706;
+}
+
+.action-btn.results:hover {
+    background: #edb451;
+    color: #fff;
+}
+.action-btn.complete {
+    border-color: #16a34a;
+    color: #15803d;
+}
+
+.action-btn.complete:hover {
+    background: #16a34a;
+    color: #fff;
+}

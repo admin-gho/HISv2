@@ -1,0 +1,47 @@
+<div class="remarks-form">
+
+  <div class="remarks-form__header">
+    <div>
+      <h3>Admin Remarks <span class="muted">(optional)</span></h3>
+    </div>
+  </div>
+  <div class="remarks-form__body">
+    <textarea
+      id="remarks"
+      [(ngModel)]="remark"
+      placeholder="Enter remarks..."
+      rows="4"
+      maxlength="500">
+    </textarea>
+    <div class="remarks-form__count">
+      {{ remark.length }}/500
+    </div>
+
+  </div>
+
+  <div class="remarks-form__actions">
+
+    <button
+      type="button"
+      class="action-btn action-btn-cancel"
+      (click)="onCancel()">
+
+      <gho-icon>close</gho-icon>
+      Cancel
+
+    </button>
+
+    <button
+      type="button"
+      class="action-btn action-btn-save"
+      [disabled]="!remark.trim()"
+      (click)="onSave()">
+
+      <gho-icon>save</gho-icon>
+      Save
+
+    </button>
+
+  </div>
+
+</div>

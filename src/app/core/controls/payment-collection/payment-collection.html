@@ -1,0 +1,134 @@
+<div class="pc">
+  <header class="pc-head">
+    <span class="pc-ic"><gho-icon>point_of_sale</gho-icon></span>
+    <div>
+      <h2>Accept payment</h2>
+      <p>Enter the payment details to collect from the patient</p>
+    </div>
+  </header>
+
+  <div class="pc-grid">
+    <!-- Summary -->
+    <section class="pc-card">
+      <h3>Summary</h3>
+      <div class="pc-line"><span>Subtotal</span><strong>{{ money(subtotal) }}</strong></div>
+      @if (num(discount) > 0) {
+        <div class="pc-line disc"><span>Discount</span><strong>−{{ money(discount) }}</strong></div>
+      }
+      <label class="pc-line">
+        <span>Tax</span>
+        <span class="pc-mini"><span>₹</span><input type="number" inputmode="decimal" aria-label="Tax" [(ngModel)]="tax" /></span>
+      </label>
+      <div class="pc-line total"><span>Total</span><strong>{{ money(totalAmount) }}</strong></div>
+      <div class="pc-due">
+        <span>Amount due</span>
+        <strong>{{ money(dueAmount) }}</strong>
+      </div>
+    </section>
+
+    <!-- Method -->
+    <section class="pc-card">
+      <h3>Payment method</h3>
+      <div class="pc-methods" role="radiogroup" aria-label="Payment method">
+        @for (m of methods; track m.v) {
+          <button type="button" class="pc-method" role="radio" [class.on]="paymentMethod === m.v" [attr.aria-checked]="paymentMethod === m.v"
+                  (click)="paymentMethod = m.v">
+            <gho-icon>{{ m.icon }}</gho-icon><span>{{ m.v }}</span>
+          </button>
+        }
+      </div>
+
+      <label class="pc-field">
+        <span>Amount received</span>
+        <span class="pc-money">
+          <span>₹</span>
+          <input type="number" inputmode="decimal" [placeholder]="num(dueAmount).toFixed(2)" [(ngModel)]="receivedAmount" />
+          <button type="button" class="pc-chip" (click)="fillDue()">Full due</button>
+        </span>
+      </label>
+      @if (change > 0) {
+        <p class="pc-change"><gho-icon>currency_exchange</gho-icon> Give back {{ money(change) }}</p>
+      }
+
+      <label class="pc-field">
+        <span>Reference / transaction ID <em>optional</em></span>
+        <input class="pc-input" type="text" placeholder="e.g. UPI ref or card slip number" [(ngModel)]="reference" />
+      </label>
+    </section>
+
+    <!-- Discount -->
+    <section class="pc-card pc-discount">
+      <button type="button" class="pc-toggle" [attr.aria-expanded]="showDiscount" (click)="showDiscount = !showDiscount">
+        <gho-icon class="pc-tag">sell</gho-icon>
+        <span>Discount</span>
+        @if (appliedDiscount && !showDiscount) { <span class="pc-applied">{{ appliedDiscount.name }}</span> }
+        <gho-icon class="pc-chev">{{ showDiscount ? 'expand_less' : 'expand_more' }}</gho-icon>
+      </button>
+
+      @if (showDiscount) {
+        <div class="pc-dbody">
+          @if (appliedDiscount && !showDiscountForm) {
+            <div class="pc-dcard">
+              <span class="pc-dic"><gho-icon>local_offer</gho-icon></span>
+              <div class="pc-dtxt">
+                <strong>{{ appliedDiscount.name }}</strong>
+                <small>
+                  @if (appliedDiscount.percent > 0) { {{ appliedDiscount.percent }}% · }
+                  −{{ money(appliedDiscount.amount) }}
+                </small>
+              </div>
+              <button type="button" class="pc-icon" title="Edit discount" aria-label="Edit discount" (click)="editDiscount()"><gho-icon>edit</gho-icon></button>
+              <button type="button" class="pc-icon danger" title="Remove discount" aria-label="Remove discount" (click)="removeDiscount()"><gho-icon>delete</gho-icon></button>
+            </div>
+          }
+
+          @if (showDiscountForm) {
+            <div class="pc-dform">
+              <label class="pc-field">
+                <span>Discount</span>
+                <select class="pc-input pc-select" [(ngModel)]="discountDescription">
+                  <option value="">Select discount</option>
+                  @for (o of discountOptions; track o) { <option [value]="o">{{ o }}</option> }
+                </select>
+              </label>
+              <div class="pc-field">
+                <span>Type</span>
+                <div class="pc-seg" role="radiogroup" aria-label="Discount type">
+                  <button type="button" role="radio" [class.on]="discountType === 'Percentage'" [attr.aria-checked]="discountType === 'Percentage'" (click)="discountType = 'Percentage'">Percent %</button>
+                  <button type="button" role="radio" [class.on]="discountType === 'Amount'" [attr.aria-checked]="discountType === 'Amount'" (click)="discountType = 'Amount'">Amount ₹</button>
+                </div>
+              </div>
+              <label class="pc-field">
+                <span>Value</span>
+                <span class="pc-money">
+                  <input type="number" inputmode="decimal" placeholder="0" [(ngModel)]="discountValue" />
+                  <span>{{ discountType === 'Percentage' ? '%' : '₹' }}</span>
+                </span>
+              </label>
+              <label class="pc-field">
+                <span>Reason / authorisation</span>
+                <input class="pc-input" type="text" placeholder="e.g. Senior citizen ID" [(ngModel)]="discountReason" />
+              </label>
+              <div class="pc-dactions">
+                <button type="button" class="pc-btn light" (click)="cancelDiscount()">Cancel</button>
+                <button type="button" class="pc-btn primary" [disabled]="!discountValue" (click)="applyDiscount()">Apply</button>
+              </div>
+            </div>
+          } @else {
+            <button type="button" class="pc-btn soft" (click)="addDiscount()"><gho-icon>add</gho-icon>{{ appliedDiscount ? 'Change discount' : 'Add discount' }}</button>
+          }
+        </div>
+      }
+    </section>
+  </div>
+
+  <footer class="pc-foot">
+    <div class="pc-sum">
+      <span>To collect · {{ paymentMethod || 'No method' }}</span>
+      <strong>{{ money(toCollect) }}</strong>
+    </div>
+    <button type="button" class="pc-pay" [disabled]="!paymentMethod || toCollect <= 0" (click)="collectPayment()">
+      <gho-icon>check_circle</gho-icon> Accept {{ money(toCollect) }}
+    </button>
+  </footer>
+</div>

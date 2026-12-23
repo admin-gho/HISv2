@@ -1,0 +1,61 @@
+<section class="page">
+  <gho-tabs [(selectedIndex)]="idx">
+    <gho-tab label="DB Objects"
+      ><db-objects (DBObjectClicked)="getdetl($event)"></db-objects>
+    </gho-tab>
+    <gho-tab label="DB Object Detail">
+      <div class="azure-card">
+        <div class="edit-header azure-header">
+          {{ tname }}
+          <!-- <div class="azure-header-actions">
+            <gho-icon (click)="isDbObjEdit = true">edit</gho-icon>
+          </div> -->
+        </div>
+        <div class="azure-card-conent">
+          <gho-grid label="Selected object" [sortable]="false" [rows]="dsxx" [cols]="cols" (rowClick)="onRowClick($event)" />
+        </div>
+        <db-objectdtl [key]="key" #dbobjdtl [tname]=" tname" ></db-objectdtl>
+      </div>
+    </gho-tab>
+    <gho-tab label="App Objects"><app_object [key]="key"> </app_object> </gho-tab>
+  </gho-tabs>
+</section>
+
+<div class="azure-blade" [class.open]="isDbObjEdit">
+  <div class="edit-header azure-header">
+    <span class="gho-label">DB Object</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isDbObjEdit = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <div class="gridmd">
+      <span class="gho-label">{{ row['ObjectName'] }}</span>
+
+
+        <span class="gho-label value">Primary Key</span>
+        <input class="gho-input w100" [(ngModel)]="row['PrimaryKey']" />
+
+        <span class="gho-label value">Key Name</span>
+        <input class="gho-input w100" [(ngModel)]="row['KeyName']" />
+   
+        <span class="gho-label value"  >Detail Key Name </span>
+        <input class="gho-input w100" [(ngModel)]="row['DetailKeyName']" />
+
+
+      <label class="gho-field">
+        <span class="gho-field-label">Detail Key Data Source </span>
+
+        <textarea class="gho-autosize gho-control"
+          [(ngModel)]="row['DetailKeyFormula']" rows="6" style="--min-rows: 6; --max-rows: 8"
+        ></textarea>
+      </label>
+
+      <span class="gho-label">Last Updated </span>
+      {{ row['LastUpdated'] }}
+
+      <div class="blade-footer">
+        <button class="gho-btn gho-btn-elevated" (click)="isDbObjEdit = false">Cancel</button>
+        <button class="gho-btn gho-btn-elevated" (click)="saveDbobj()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>

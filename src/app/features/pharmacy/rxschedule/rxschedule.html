@@ -1,0 +1,276 @@
+<section class="ls">
+  <!-- ============ PAGE HEADER ============ -->
+  <div class="ls-page-head">
+    <div class="ls-title">
+      <div class="ls-title-icon"><gho-icon>local_pharmacy</gho-icon></div>
+      <div>
+        <h1>Prescription Orders</h1>
+        <p>Select an order to start processing</p>
+      </div>
+    </div>
+
+    <div class="ls-actions">
+      <div class="ls-datenav">
+        <button class="gho-btn gho-btn-icon" type="button" aria-label="Previous day" title="Previous day" (click)="previousDay()">
+          <gho-icon>chevron_left</gho-icon>
+        </button>
+        <button type="button" class="ls-datebtn" #dateBtn aria-haspopup="dialog" [attr.aria-expanded]="calOpen()" (click)="calOpen.set(!calOpen())" aria-label="Pick a date">
+          <gho-icon>calendar_month</gho-icon>
+          {{ selectedDate() | date: 'EEE, MMM d, y' }}
+        </button>
+        <gho-date-pop [anchor]="dateBtn" [(open)]="calOpen" [value]="selectedDate()" (picked)="dateChanged($event)" />
+        <button class="gho-btn gho-btn-icon" type="button" aria-label="Next day" title="Next day" (click)="nextDay()">
+          <gho-icon>chevron_right</gho-icon>
+        </button>
+      </div>
+
+      <button type="button" class="gho-btn gho-btn-outline ls-btn" (click)="today()">
+        <gho-icon>today</gho-icon>Today
+      </button>
+      <button type="button" class="gho-btn gho-btn-filled ls-btn ls-primary" (click)="isAddOrder.set(true)">
+        <gho-icon>add</gho-icon>New Pharmacy Order
+      </button>
+    </div>
+  </div>
+
+  <div class="ls-layout">
+    <!-- ============ LEFT ASIDE ============ -->
+    <aside class="ls-aside">
+
+      <lab-calendar class="ls-cal" [selected]="selectedDate()" [selectedCount]="loading() ? null : totalCount()"
+        (dateSelected)="calendarChanged($event)" />
+
+      <div class="ls-card">
+        <div class="ls-card-title"><gho-icon>event_note</gho-icon><span>Summary</span>
+          <span class="ls-card-date">{{ selectedDate() | date: 'MMM d' }}</span>
+        </div>
+
+        @for (s of summaryItems(); track s.key) {
+          <button type="button" [class]="'ls-stat tone-' + s.tone" [class.on]="chip() === s.key"
+            [attr.aria-pressed]="chip() === s.key" (click)="setChip(s.key)">
+            <span class="ls-stat-icon"><gho-icon>{{ s.icon }}</gho-icon></span>
+            <span class="ls-stat-label">{{ s.label }}</span>
+            <strong>{{ s.count }}</strong>
+          </button>
+        }
+
+        <div class="ls-stat ls-stat-static tone-muted">
+          <span class="ls-stat-icon"><gho-icon>medication</gho-icon></span>
+          <span class="ls-stat-label">Medicines ordered</span>
+          <strong>{{ totalMedicines() }}</strong>
+        </div>
+      </div>
+
+      <div class="ls-card">
+        <div class="ls-card-title"><gho-icon>stethoscope</gho-icon><span>Doctors</span>
+          @if (doctor() !== 'All') {
+            <button type="button" class="ls-link" (click)="setDoctor('All')">Clear</button>
+          }
+        </div>
+
+        <div class="ls-docs">
+          @for (dc of doctorCounts(); track dc.doctor) {
+            <button type="button" class="ls-doc" [class.on]="doctor() === dc.doctor" (click)="setDoctor(dc.doctor)">
+              <span class="ls-avatar sm" aria-hidden="true">{{ initials(dc.doctor) }}</span>
+              <span class="ls-doc-name">{{ dc.doctor }}</span>
+              <strong>{{ dc.count }}</strong>
+              <span class="ls-doc-bar"><i [style.width.%]="dc.pct"></i></span>
+            </button>
+          } @empty {
+            <div class="ls-muted">{{ loading() ? 'Loading…' : loadError() ? 'Not loaded' : 'No doctors for this day' }}</div>
+          }
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ MAIN ============ -->
+    <main class="ls-main">
+      @if (loadError()) { <gho-load-error what="pharmacy orders" [detail]="loadError()" (retry)="refresh()" /> }
+      <div class="ls-head">
+        <div class="ls-h-title">
+          <h2>{{ isToday() ? "Today's pharmacy orders" : (selectedDate() | date: 'EEEE, MMM d') }}</h2>
+          <span class="ls-sub">{{ totalCount() }} orders
+            @if (!isToday()) { · <button type="button" class="ls-link" (click)="today()">back to today</button> }
+          </span>
+        </div>
+        <span class="ls-spacer"></span>
+
+        <div class="ls-tabs" role="tablist" aria-label="View">
+          <button type="button" role="tab" [class.on]="view() === 'list'" [attr.aria-selected]="view() === 'list'"
+            (click)="setView('list')"><gho-icon>view_list</gho-icon>List</button>
+          <button type="button" role="tab" [class.on]="view() === 'timeline'"
+            [attr.aria-selected]="view() === 'timeline'" (click)="setView('timeline')">
+            <gho-icon>calendar_view_day</gho-icon>Timeline</button>
+        </div>
+
+        <label class="ls-search">
+          <gho-icon>search</gho-icon>
+          <input type="search" placeholder="Search patient, doctor or order #" aria-label="Search pharmacy orders"
+            [value]="search()" (input)="search.set($any($event.target).value)">
+        </label>
+
+        <button class="gho-btn gho-btn-icon" type="button" title="Refresh" aria-label="Refresh" (click)="refresh()">
+          <gho-icon>refresh</gho-icon>
+        </button>
+      </div>
+
+      <div class="ls-filters" role="tablist" aria-label="Filter by status">
+        @for (f of chips; track f.key) {
+          <button type="button" role="tab" class="ls-chip" [class.on]="chip() === f.key"
+            [attr.aria-selected]="chip() === f.key" (click)="setChip(f.key)">
+            {{ f.label }}<span>{{ chipCounts()[f.key] ?? 0 }}</span>
+          </button>
+        }
+        @if (doctor() !== 'All') {
+          <button type="button" class="ls-chip on doc" (click)="setDoctor('All')">
+            {{ doctor() }}<gho-icon>close</gho-icon>
+          </button>
+        }
+      </div>
+
+      @if (loading()) { <progress class="gho-bar ls-bar" aria-label="Loading"></progress> }
+
+      @if (view() === 'list') {
+        <div class="ls-table" role="table" aria-label="Pharmacy order list">
+
+          <div class="ls-row ls-header" role="row">
+            <span role="columnheader">Time</span>
+            <span role="columnheader">Patient</span>
+            <span role="columnheader" class="c-type">Type</span>
+            <span role="columnheader" class="c-doctor">Doctor</span>
+            <span role="columnheader" class="c-meds">Medicines</span>
+            <span role="columnheader" class="c-status">Status</span>
+          </div>
+
+          <ul class="ls-list">
+            @for (o of pagedOrders(); track o.id) {
+              <li>
+                <button type="button" class="ls-row ls-order" role="row" (click)="openRow(o)"
+                  [attr.aria-label]="o.timeLabel + ', ' + o.patient">
+
+                  <span class="ls-time">{{ o.timeLabel || '—' }}</span>
+
+                  <span class="ls-pt">
+                    <span class="ls-avatar" aria-hidden="true">{{ initials(o.patient) }}</span>
+                    <b [title]="o.patient">{{ o.patient }}</b>
+                  </span>
+
+                  <span class="c-type">
+                    @if (o.type) {
+                      <span class="ls-type" [class.t-op]="o.type === 'OP'" [class.t-ip]="o.type === 'IP'"
+                        [class.t-ext]="o.type === 'External'" [title]="o.type">{{ typeLabel(o.type) }}</span>
+                    } @else {
+                      <span class="ls-dash">—</span>
+                    }
+                  </span>
+
+                  <span class="c-doctor" [title]="o.doctor">
+                    @if (o.doctor === 'SELF') { <span class="ls-self">Self</span> } @else { {{ o.doctor || '—' }} }
+                  </span>
+
+                  <span class="c-meds">
+                    <span class="ls-meds"><gho-icon>medication</gho-icon>{{ o.medicines }}</span>
+                  </span>
+
+                  <span class="c-status">
+                    <span [class]="'ls-badge ' + statusClass(o)">{{ o.status || '—' }}</span>
+                  </span>
+                </button>
+              </li>
+            } @empty {
+              @if (!loading() && !loadError()) {
+                <li class="ls-empty">
+                  <gho-icon>local_pharmacy</gho-icon>
+                  {{ search() || chip() !== 'All' || doctor() !== 'All'
+                    ? 'No pharmacy orders match'
+                    : 'No pharmacy orders on this day' }}
+                  <span>Change the date or filters to view orders.</span>
+                </li>
+              }
+            }
+          </ul>
+
+          <!-- ============ PAGINATION ============ -->
+          @if (showPager()) {
+            <nav class="ls-pager" aria-label="Pharmacy order pages">
+              <label class="ls-pager-size">
+                Rows per page
+                <select (change)="setRows($any($event.target).value)" aria-label="Rows per page">
+                  @for (n of sizeOptions; track n) {
+                    <option [value]="n" [selected]="n === rows()">{{ n === 0 ? 'All' : n }}</option>
+                  }
+                </select>
+              </label>
+
+              <span class="ls-pager-text">{{ pageText() }}</span>
+              <span class="ls-spacer"></span>
+
+              <button class="gho-btn gho-btn-icon" type="button" aria-label="First page" title="First page"
+                [disabled]="isFirstPage()" (click)="goToPage(1)"><gho-icon>first_page</gho-icon></button>
+              <button class="gho-btn gho-btn-icon" type="button" aria-label="Previous page" title="Previous page"
+                [disabled]="isFirstPage()" (click)="prevPage()"><gho-icon>chevron_left</gho-icon></button>
+
+              @for (p of pageButtons(); track $index) {
+                @if (p === '…') {
+                  <span class="ls-pager-gap" aria-hidden="true">…</span>
+                } @else {
+                  <button type="button" class="ls-pager-btn" [class.on]="p === currentPage()"
+                    [attr.aria-current]="p === currentPage() ? 'page' : null"
+                    [attr.aria-label]="'Page ' + p" (click)="goToPage(p)">{{ p }}</button>
+                }
+              }
+
+              <button class="gho-btn gho-btn-icon" type="button" aria-label="Next page" title="Next page"
+                [disabled]="isLastPage()" (click)="nextPage()"><gho-icon>chevron_right</gho-icon></button>
+              <button class="gho-btn gho-btn-icon" type="button" aria-label="Last page" title="Last page"
+                [disabled]="isLastPage()" (click)="goToPage(pageCount())"><gho-icon>last_page</gho-icon></button>
+            </nav>
+          }
+        </div>
+      } @else {
+        <!-- ============ TIMELINE ============ -->
+        <div class="ls-timeline">
+          @for (g of timeline(); track g.hour) {
+            <div class="ls-hour">
+              <div class="ls-hour-label">{{ g.label }}</div>
+              <div class="ls-hour-items">
+                @for (o of g.items; track o.id) {
+                  <button type="button" class="ls-slot" (click)="openRow(o)">
+                    <span class="ls-time">{{ o.timeLabel }}</span>
+                    <span class="ls-avatar sm" aria-hidden="true">{{ initials(o.patient) }}</span>
+                    <span class="ls-slot-main">
+                      <b>{{ o.patient }}
+                        @if (o.type) {
+                          <span class="ls-type" [class.t-op]="o.type === 'OP'" [class.t-ip]="o.type === 'IP'"
+                            [class.t-ext]="o.type === 'External'">{{ typeLabel(o.type) }}</span>
+                        }
+                      </b>
+                      <small>{{ o.doctor === 'SELF' ? 'Self' : o.doctor }} · {{ o.medicines }}
+                        medicine{{ o.medicines === 1 ? '' : 's' }} · #{{ o.id }}</small>
+                    </span>
+                    <span [class]="'ls-badge ' + statusClass(o)">{{ o.status || '—' }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          } @empty {
+            @if (!loading() && !loadError()) {
+              <div class="ls-empty"><gho-icon>event_busy</gho-icon>No pharmacy orders on this day</div>
+            }
+          }
+        </div>
+      }
+    </main>
+  </div>
+</section>
+
+<!-- ============ NEW PHARMACY ORDER BLADE ============ -->
+<div class="azure-blade-xl" [class.open]="isAddOrder()">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Pharmacy Order</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isAddOrder.set(false)"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <external-pharmacy-orders (closeOrder)="onPharmacyOrderClosed()"></external-pharmacy-orders>
+  </div>
+</div>

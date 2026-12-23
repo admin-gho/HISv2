@@ -1,0 +1,62 @@
+<div class="p10">
+
+  <gho-tabs class="azure-tabs" [(selectedIndex)]="idx">
+    <gho-tab>
+      <ng-template ghoTabLabel>
+        <gho-icon>delivery_truck_speed</gho-icon>
+        Requests 
+      </ng-template>
+      <homecare-schedule (rowclicked)="onServiceSelected($event)"> </homecare-schedule>
+    </gho-tab>
+    <gho-tab>
+      <ng-template ghoTabLabel>
+        <gho-icon>event_note</gho-icon>
+        Details
+      </ng-template>
+      <div class="page-container">
+        <div class="table-pane">
+          <div class="azure-card">
+            <div class="gridsm">
+              <div class="p10">
+                @if (bookingid) {
+                <booking-details [id]="bookingid">
+                </booking-details>
+
+                } @else {
+
+                <div class="empty-details">
+                  <gho-icon>info</gho-icon>
+                  <p>Select a booking to view its details.</p>
+                </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </gho-tab>
+  </gho-tabs>
+</div>
+
+@if (isBookingDetails && !bookingid) {
+<div class="azure-blade-xl" [class.open]="isBookingDetails">
+  <div class="azure-header edit-header">
+    <span class="gho-label">
+      New Booking
+    </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeDetailPane()"><gho-icon>close</gho-icon></button>
+  </div>
+
+  @if (bookingid) {
+  <booking-details [id]="bookingid">
+  </booking-details>
+
+  } @else {
+  <div class="empty-details">
+    <gho-icon>info</gho-icon>
+    <p>Select a booking to view its details.</p>
+  </div>
+  }
+</div>
+}

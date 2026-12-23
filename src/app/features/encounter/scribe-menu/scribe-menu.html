@@ -1,0 +1,221 @@
+<div class="sd-bar">
+  <button type="button" class="gho-btn gho-btn-tonal sd-trigger"
+          [disabled]="!canOpen()" [attr.aria-expanded]="open()" aria-haspopup="dialog" (click)="show()">
+    <gho-icon>{{ stage() === 'recording' ? 'fiber_manual_record' : 'mic' }}</gho-icon>
+    {{ open() ? statusText() : 'Scribe' }}
+  </button>
+
+  @if (hasVoice() && hasEncounter()) {
+    <button type="button" class="gho-btn gho-btn-icon sd-listen" [class.playing]="playing()"
+            [disabled]="voiceLoading()" (click)="toggleVoice()"
+            [attr.aria-label]="playing() ? 'Stop recording' : 'Listen to recording'"
+            [attr.aria-pressed]="playing()"
+            [title]="playing() ? 'Stop' : 'Listen to recording'">
+      <gho-icon>{{ voiceLoading() ? 'hourglass_top' : playing() ? 'stop_circle' : 'headphones' }}</gho-icon>
+    </button>
+    <button type="button" class="gho-btn gho-btn-icon sd-listen" [class.on]="detailOpen()"
+            [disabled]="detailLoading()" (click)="showDetail()"
+            aria-label="Scribe detail: original text, English text and SOAP" aria-haspopup="dialog"
+            title="Scribe detail">
+      <gho-icon>{{ detailLoading() ? 'hourglass_top' : 'description' }}</gho-icon>
+    </button>
+  }
+</div>
+
+<!-- Esc and outside clicks are ignored: only Close (or completion) closes it -->
+<ng-template #panel>
+<div class="sd-pane" role="dialog" aria-modal="true" aria-labelledby="sd-title">
+<div class="sd">
+
+  <!-- ============ title ============ -->
+  <header class="sd-title">
+    <gho-icon aria-hidden="true">stethoscope</gho-icon>
+    <h2 id="sd-title">{{ title() }}</h2>
+    <span class="sd-chip">ENC-{{ encounterId() }}</span>
+    <button type="button" class="gho-btn gho-btn-icon sd-close" (click)="close()" [disabled]="isBusy()"
+            aria-label="Close scribe"><gho-icon>close</gho-icon></button>
+  </header>
+
+  <!-- ============ consent ============ -->
+  <section class="sd-consent" [class.ok]="consent()">
+    <label class="gho-check"><input type="checkbox" [checked]="consent()" (change)="setConsent($any($event.target).checked)" [disabled]="consentLocked()"><span><b>Patient consent</b> — the patient agreed to this visit being recorded and transcribed.</span></label>
+    @if (consent()) { <span class="sd-chip on">Consent recorded</span> }
+  </section>
+
+  @if (!hasEncounter()) {
+    <div class="sd-warn" role="status"><gho-icon>info</gho-icon>A new encounter will be created when you press Finish.</div>
+  }
+
+  <!-- ============ recorder ============ -->
+  <section class="sd-rec" [class.live]="stage() === 'recording'" [class.locked]="!consent()">
+    <div class="sd-rec-info">
+      <div class="sd-status" [attr.data-stage]="stage()">
+        <span class="dot" aria-hidden="true"></span>{{ statusText() }}
+      </div>
+      <div class="sd-mode">Language: auto detect · {{ modeInfo().label }}</div>
+    </div>
+
+    <div class="sd-clock" aria-live="off">
+      <span class="sd-time">{{ time() }}</span>
+      <div class="sd-meter" role="meter" aria-label="Input level" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="level()">
+        <div class="sd-meter-fill" [style.width.%]="level()"></div>
+      </div>
+      <span class="sd-pct">{{ level() }}%</span>
+    </div>
+
+    <div class="sd-actions">
+      @switch (stage()) {
+        @case ('off') {
+          <button class="gho-btn gho-btn-filled" type="button" (click)="enableMic()" [disabled]="!consent()"><gho-icon>mic</gho-icon> Enable mic</button>
+        }
+        @case ('ready') {
+          <button type="button" class="gho-btn gho-btn-filled sd-start" (click)="start()" [disabled]="!consent() || creating()">
+            <gho-icon>fiber_manual_record</gho-icon> {{ creating() ? 'Creating encounter…' : 'Start' }}</button>
+        }
+        @case ('recording') {
+          <button type="button" class="gho-btn gho-btn-filled sd-pause" (click)="pause()"><gho-icon>pause</gho-icon> Pause</button>
+          <button type="button" class="gho-btn gho-btn-filled sd-finish blink" (click)="finish()"><gho-icon>stop</gho-icon> Finish</button>
+        }
+        @case ('paused') {
+          <button type="button" class="gho-btn gho-btn-filled sd-start" (click)="resume()"><gho-icon>play_arrow</gho-icon> Resume</button>
+          <button type="button" class="gho-btn gho-btn-filled sd-finish" (click)="finish()"><gho-icon>stop</gho-icon> Finish</button>
+        }
+        @case ('error') {
+          @if (hasAudio()) {
+            <button class="gho-btn gho-btn-filled" type="button" (click)="runPipeline()"><gho-icon>refresh</gho-icon> Retry</button>
+            <button class="gho-btn gho-btn-text" type="button" (click)="downloadAudio()"><gho-icon>download</gho-icon> Download audio</button>
+          } @else {
+            <button class="gho-btn gho-btn-filled" type="button" (click)="enableMic()" [disabled]="!consent()"><gho-icon>mic</gho-icon> Enable mic</button>
+          }
+        }
+      }
+    </div>
+  </section>
+
+  <p class="sd-hint" role="status">{{ hint() }} · {{ size() }} captured</p>
+
+  @if (error()) { <div class="sd-error" role="alert"><gho-icon>error</gho-icon>{{ error() }}</div> }
+
+  <!-- ============ processing steps ============ -->
+  @if (step() > 0) {
+    <section class="sd-steps" aria-label="Processing">
+      <div class="sd-progress-head">
+        <b>{{ statusText() }}</b>
+        @if (serverStatus()) { <span class="sd-server">Server: {{ serverStatus() }}</span> }
+        <span class="sd-pct-big">{{ percent() }}%</span>
+      </div>
+      <progress class="gho-bar" max="100" [value]="percent()" [attr.aria-label]="'Progress ' + percent() + '%'"></progress>
+      <ol>
+        <li [class.on]="step() >= 1" [class.ok]="step() > 1"><gho-icon>{{ step() > 1 ? 'check_circle' : 'cloud_upload' }}</gho-icon>Save audio</li>
+        <li [class.on]="step() >= 2" [class.ok]="step() > 2"><gho-icon>{{ step() > 2 ? 'check_circle' : 'subtitles' }}</gho-icon>Transcribe</li>
+        <li [class.on]="step() >= 3" [class.ok]="step() > 3"><gho-icon>{{ step() > 3 ? 'check_circle' : 'auto_awesome' }}</gho-icon>Create note</li>
+      </ol>
+    </section>
+  }
+
+  <!-- ============ panels ============ -->
+  @if (step() === 0) {
+  <div class="sd-panels">
+    <!-- audio setup -->
+    <section class="sd-panel">
+      <button type="button" class="sd-panel-head" (click)="showSetup.set(!showSetup())" [attr.aria-expanded]="showSetup()">
+        <gho-icon aria-hidden="true">mic</gho-icon><b>Audio setup</b>
+        <span class="sd-chip" [class.on]="stage() !== 'off'">{{ stage() === 'off' ? 'Mic off' : 'Mic on' }}</span>
+        <gho-icon class="sd-caret" aria-hidden="true">{{ showSetup() ? 'expand_less' : 'expand_more' }}</gho-icon>
+      </button>
+      @if (showSetup()) {
+      <div class="sd-panel-body">
+        <div class="sd-row">
+          <label class="gho-field sd-grow">
+            <span class="gho-field-label">Microphone</span>
+            <select class="gho-control" [(ngModel)]="deviceId" (change)="settingsChanged()" [disabled]="!consent() || isRecording()">
+              <option value="">Default microphone</option>
+              @for (d of devices; track d.deviceId) {
+                @if (d.deviceId && d.deviceId !== 'default') { <option [ngValue]="d.deviceId">{{ d.label || 'Microphone' }}</option> }
+              }
+            </select>
+          </label>
+          <button class="gho-btn gho-btn-text" type="button" (click)="enableMic()" [disabled]="!consent() || isRecording()">
+            <gho-icon>refresh</gho-icon> {{ stage() === 'off' ? 'Enable' : 'Re-open' }}
+          </button>
+        </div>
+        <div class="sd-toggles">
+          <label class="gho-check"><input type="checkbox" role="switch" [(ngModel)]="noiseSuppression" (change)="settingsChanged()" [disabled]="!consent() || isRecording()"><span>Noise suppression</span></label>
+          <label class="gho-check"><input type="checkbox" role="switch" [(ngModel)]="echoCancellation" (change)="settingsChanged()" [disabled]="!consent() || isRecording()"><span>Echo cancel</span></label>
+          <label class="gho-check"><input type="checkbox" role="switch" [(ngModel)]="autoGainControl" (change)="settingsChanged()" [disabled]="!consent() || isRecording()"><span>Auto gain</span></label>
+        </div>
+        <button class="gho-btn gho-btn-outline" type="button" (click)="addMeetingAudio()" [disabled]="!consent() || stage() === 'off' || meetingOn()">
+          <gho-icon>cast</gho-icon> {{ meetingOn() ? 'Meeting audio added' : 'Add meeting audio' }}
+        </button>
+        <p class="sd-small">{{ meetingOn() ? 'Connected' : 'Not connected' }} · Meet / Teams / telehealth tab with audio; video is discarded.</p>
+      </div>
+      }
+    </section>
+
+    <!-- output plan -->
+    <section class="sd-panel">
+      <button type="button" class="sd-panel-head" (click)="showPlan.set(!showPlan())" [attr.aria-expanded]="showPlan()">
+        <gho-icon aria-hidden="true">checklist</gho-icon><b>Output plan</b>
+        <span class="sd-chip">{{ modeInfo().label }}</span>
+        <span class="sd-chip info">{{ outputFields().length }} fields</span>
+        <gho-icon class="sd-caret" aria-hidden="true">{{ showPlan() ? 'expand_less' : 'expand_more' }}</gho-icon>
+      </button>
+      @if (showPlan()) {
+      <div class="sd-panel-body">
+        <ul class="sd-fields">
+          @for (f of outputFields(); track f) { <li>{{ f }}</li> }
+        </ul>
+        <div class="sd-tip">
+          <gho-icon aria-hidden="true">record_voice_over</gho-icon>
+          <span>For best results say: {{ modeInfo().tip }}</span>
+        </div>
+        <div class="sd-tip ok">
+          <gho-icon aria-hidden="true">info</gho-icon>
+          <span>Finish saves the audio, makes 1 transcription and 1 clinical note. Nothing is generated while recording.</span>
+        </div>
+      </div>
+      }
+    </section>
+  </div>
+  }
+
+  @if (stage() === 'done') {
+    <div class="sd-done" role="status"><gho-icon>task_alt</gho-icon>Note created. Closing…</div>
+  }
+</div>
+</div>
+</ng-template>
+
+<!-- ============ scribe detail popup: original text · English text · SOAP ============ -->
+<ng-template #detailPanel>
+<div class="sd-pane sdd" role="dialog" aria-modal="true" aria-labelledby="sdd-title">
+  <header class="sd-title">
+    <gho-icon aria-hidden="true">description</gho-icon>
+    <h2 id="sdd-title">Scribe detail</h2>
+    <span class="sd-chip">ENC-{{ encounterId() }}</span>
+    <button type="button" class="gho-btn gho-btn-icon sd-close" (click)="closeDetail()" aria-label="Close scribe detail"><gho-icon>close</gho-icon></button>
+  </header>
+
+  @if (detailError()) {
+    <div class="sd-warn sdd-msg" role="alert"><gho-icon>error_outline</gho-icon>{{ detailError() }}</div>
+  } @else {
+    <div class="sdd-tabs" role="tablist" aria-label="Scribe text">
+      @for (t of detailTabs; track t.key) {
+        <button type="button" role="tab" class="sdd-tab" [class.on]="detailTab() === t.key"
+                [attr.aria-selected]="detailTab() === t.key" (click)="detailTab.set(t.key)">
+          <gho-icon aria-hidden="true">{{ t.icon }}</gho-icon>{{ t.label }}
+        </button>
+      }
+      @if (detailTab() === 'soap') {
+        <button type="button" class="gho-btn gho-btn-text sdd-copy" [disabled]="!detailText()" (click)="copyDetail()">
+          <gho-icon>{{ copied() ? 'check' : 'content_copy' }}</gho-icon>{{ copied() ? 'Copied' : 'Copy' }}
+        </button>
+      }
+    </div>
+    <div class="sdd-body" role="tabpanel" tabindex="0">
+      @if (detailText()) { <pre>{{ detailText() }}</pre> }
+      @else { <p class="sdd-empty">No {{ detailLabel() }} for this encounter.</p> }
+    </div>
+  }
+</div>
+</ng-template>

@@ -1,0 +1,67 @@
+<div class="td">
+  @if (loadError) { <gho-load-error what="this hospital" [detail]="loadError" (retry)="loadTenantData()" /> }
+
+  <!-- ================= branding: cover + logo + name ================= -->
+  <section class="g-card td-brand">
+    <label class="td-cover" [class.busy]="uploadingSlot === 'cover'" title="Change cover image">
+      @if (tenantData?.coverImageUrl) {
+        <img [src]="tenantData.coverImageUrl" alt="Cover image" />
+      } @else {
+        <span class="td-cover-ph"><gho-icon>add_photo_alternate</gho-icon>Add a cover image<small>Wide image, 1600 × 400 works best</small></span>
+      }
+      <span class="td-change"><gho-icon>photo_camera</gho-icon>{{ tenantData?.coverImageUrl ? 'Change cover' : 'Upload' }}</span>
+      @if (uploadingSlot === 'cover') { <span class="td-busy"><span class="td-spinner"></span>Uploading…</span> }
+      <input type="file" accept="image/png,image/jpeg,image/webp" hidden [disabled]="isUploading" (change)="onCoverUpload($event)" />
+    </label>
+
+    <div class="td-id">
+      <label class="td-logo" [class.busy]="uploadingSlot === 'logo'" title="Change logo">
+        @if (tenantData?.logoUrl) { <img [src]="tenantData.logoUrl" alt="Logo" /> }
+        @else { <gho-icon>business</gho-icon> }
+        <span class="td-logo-cam"><gho-icon>photo_camera</gho-icon></span>
+        @if (uploadingSlot === 'logo') { <span class="td-busy"><span class="td-spinner"></span></span> }
+        <input type="file" accept="image/png,image/jpeg,image/webp" hidden [disabled]="isUploading" (change)="onLogoUpload($event)" />
+      </label>
+      <div class="td-name">
+        <h2>{{ tenantName || 'Hospital profile' }}</h2>
+        <span>{{ tenantSub || 'Logo, cover image, banners and details shown to patients' }}</span>
+      </div>
+    </div>
+
+    <!-- banners -->
+    <div class="td-banners-head">
+      <span><gho-icon>view_carousel</gho-icon>App banners <em>{{ tenantData?.banners?.length || 0 }} / {{ maxBanners }}</em></span>
+      <span class="g-sub">PNG / JPG / WebP, up to 5 MB</span>
+    </div>
+    <div class="td-banners">
+      @for (b of (tenantData?.banners || []).slice(0, maxBanners); track b.fileID) {
+        <div class="td-banner">
+          <img [src]="b.url" alt="Banner" />
+          <button type="button" class="td-del" [class.confirm]="confirmDeleteId === b.fileID" [disabled]="deletingFileId !== null"
+                  (click)="askDelete(b.fileID)" [attr.aria-label]="confirmDeleteId === b.fileID ? 'Click again to delete' : 'Delete banner'">
+            @if (deletingFileId === b.fileID) { <span class="td-spinner sm"></span> }
+            @else { <gho-icon>delete</gho-icon>@if (confirmDeleteId === b.fileID) { <span>Delete?</span> } }
+          </button>
+        </div>
+      }
+      @if ((tenantData?.banners?.length || 0) < maxBanners) {
+        <label class="td-banner add" [class.busy]="uploadingSlot === 'banner'">
+          @if (uploadingSlot === 'banner') { <span class="td-busy"><span class="td-spinner"></span>Uploading…</span> }
+          @else { <gho-icon>add_photo_alternate</gho-icon><span>Add banner</span> }
+          <input type="file" accept="image/png,image/jpeg,image/webp" hidden [disabled]="isUploading" (change)="onBannerUpload(0, $event)" />
+        </label>
+      }
+    </div>
+  </section>
+
+  <!-- ================= details form ================= -->
+  <section class="g-card">
+    <header class="g-card-head"><h3><gho-icon>edit_note</gho-icon>Hospital details</h3></header>
+    <gho-dw #editoj [key]="tenantId" tag="tenant" (saveSuccess)="onSaveSuccess($event)"></gho-dw>
+  </section>
+
+  <!-- ================= doctors ================= -->
+  @if (showDoctors) {
+    <doctors [tenantId]="tenantId"></doctors>
+  }
+</div>

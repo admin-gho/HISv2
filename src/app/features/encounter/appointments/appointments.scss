@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  /* space above the page content (app header + tab bar); change if your header is taller/shorter */
+  --ap-offset: 150px;
+}
+
+/* calendar + labs on the left, appointment list on the right */
+.ap-main {
+  display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 14px;
+  padding-top: 12px; box-sizing: border-box;
+  height: calc(100dvh - var(--ap-offset));     /* fills the screen; lists scroll inside their cards */
+}
+.ap-left { display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; }
+.ap-labs { flex: 1; min-height: 180px; }
+.ap-appts { min-height: 0; min-width: 0; }
+
+/* tablet: list on top, calendar + labs side by side under it */
+@media (max-width: 1099px) {
+  .ap-main { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .ap-appts { order: -1; height: 70dvh; }
+  .ap-left { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
+
+/* phone: everything stacked */
+@media (max-width: 760px) {
+  .ap-left { display: flex; }
+}
+
+/* children may shrink below their content (stops sideways overflow) */
+.ap-main > *, .ap-left > * { min-width: 0; }

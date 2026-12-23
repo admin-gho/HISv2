@@ -1,0 +1,58 @@
+<article class="ro">
+  <div class="ro-banner" role="status">
+    <gho-icon aria-hidden="true">lock</gho-icon>
+    <span>
+      <b>Signed off</b>
+      @if (data()?.SignedBy) { · {{ data().SignedBy }} }
+      @if (data()?.SignedAt) { · {{ data().SignedAt | date: 'd MMM y, h:mm a' }} }
+      · read only
+    </span>
+  </div>
+
+  <!-- Visit -->
+  <section class="ro-card">
+    <h3><gho-icon aria-hidden="true">assignment</gho-icon>Visit information</h3>
+    <dl class="ro-grid">
+      <div><dt>Visit type</dt><dd>{{ text(data()?.VisitType) || 'Not recorded' }}</dd></div>
+      <div><dt>Priority</dt><dd>{{ text(data()?.Priority) || 'Not recorded' }}</dd></div>
+      <div class="ro-wide"><dt>Reason for visit</dt><dd>{{ text(data()?.ReasonForVisit) || 'Not recorded' }}</dd></div>
+    </dl>
+  </section>
+
+  <!-- Vitals -->
+  <section class="ro-card">
+    <h3>
+      <gho-icon aria-hidden="true">monitor_heart</gho-icon>Vitals
+      @if (vitalsTime()) { <small>recorded {{ vitalsTime() | date: 'd MMM, h:mm a' }}</small> }
+    </h3>
+    @if (vitalsText().length) {
+      <ul class="ro-vitals">
+        @for (v of vitalsText(); track v.label) {
+          <li [class.ro-flag]="v.flag">
+            <span>{{ v.label }}</span>
+            <b>{{ v.value }} @if (v.flag) { <em>{{ v.flag }}</em> }</b>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="ro-empty">No vitals recorded.</p>
+    }
+  </section>
+
+  <!-- Assessment -->
+  <section class="ro-card">
+    <h3><gho-icon aria-hidden="true">clinical_notes</gho-icon>Additional assessment</h3>
+    <dl class="ro-grid ro-grid-3">
+      <div><dt>Symptoms / associated issues</dt><dd>{{ text(data()?.AssociatedSymptoms) || 'None recorded' }}</dd></div>
+      <div><dt>Known allergies</dt><dd>{{ text(data()?.Allergies) || 'None recorded' }}</dd></div>
+      <div><dt>Current medications</dt><dd>{{ text(data()?.CurrentMedications) || 'None recorded' }}</dd></div>
+      <div><dt>Existing medical conditions</dt><dd>{{ text(data()?.ExistingConditions) || 'None recorded' }}</dd></div>
+      <div><dt>General appearance</dt><dd>{{ text(data()?.GeneralAppearance) || 'Not assessed' }}</dd></div>
+      <div><dt>Mobility</dt><dd>{{ text(data()?.Mobility) || 'Not assessed' }}</dd></div>
+    </dl>
+    <dl class="ro-grid ro-grid-3">
+      <div class="ro-span-2"><dt>Nursing observations</dt><dd>{{ text(data()?.NursingObservations) || 'None recorded' }}</dd></div>
+      <div><dt>Additional issues / concerns</dt><dd>{{ text(data()?.AdditionalIssues) || 'None recorded' }}</dd></div>
+    </dl>
+  </section>
+</article>

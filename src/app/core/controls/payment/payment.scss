@@ -1,0 +1,92 @@
+@use '../ui/ui';
+:host { display: block; width: 100%; min-width: 0; background: #fff; color: #101828; container-type: inline-size; }
+
+.py { position: relative; }
+.py-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 1; }
+
+.py-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+@container (max-width: 720px) { .py-grid { grid-template-columns: 1fr; } }
+
+.py-card { border: 1px solid #eaecf0; border-radius: 12px; padding: 14px 16px; background: #fff; min-width: 0; }
+
+.py-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+  h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; color: #101828; flex: 1; }
+  h3 gho-icon { font-size: 18px; color: #1570ef; } }
+.py-head-2 { margin-top: 18px; padding-top: 14px; border-top: 1px solid #f2f4f7; }
+.py-count { min-width: 22px; padding: 1px 8px; border-radius: 999px; background: #f2f4f7; color: #475467; font-size: 12px; font-weight: 600; text-align: center; }
+
+.py-light { border: 1px solid #d0d5dd; height: 32px; padding: 0 12px; font-size: 13px; }
+
+/* charge lines */
+.py-lines, .py-disc { list-style: none; margin: 0; padding: 0; }
+.py-lines li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed #eaecf0; }
+.py-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.py-name { font-size: 14px; color: #101828; overflow-wrap: anywhere; }
+.py-qty { font-size: 12px; color: #667085; font-variant-numeric: tabular-nums; }
+.py-amt { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.py-minus { color: #079455; }
+.py-none { padding: 12px 0; color: #98a2b3; font-size: 13px; justify-content: flex-start !important; border: 0 !important; }
+.py-sub { display: flex; justify-content: space-between; padding: 10px 0 0; font-size: 14px; color: #475467; font-weight: 500; }
+
+/* discounts */
+.py-disc li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin: 0 -8px; border-radius: 10px;
+  &:hover { background: #f9fafb; }
+  &.py-confirm { background: #fef3f2; }
+  .py-item { flex-direction: row; align-items: center; gap: 8px; flex-wrap: wrap; }
+  button.gho-btn-icon { color: #667085; } }
+.py-disc-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; background: #ecfdf3; color: #079455; flex: none;
+  gho-icon { font-size: 17px; } }
+.py-pill { padding: 1px 8px; border-radius: 999px; background: #f2f4f7; color: #475467; font-size: 11.5px; font-weight: 500; }
+.py-del:hover { color: #d92d20 !important; }
+.py-ask { font-size: 13px; color: #b42318; font-weight: 500; }
+.py-danger { color: #d92d20; }
+
+/* summary */
+.py-status { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  gho-icon { font-size: 15px; }
+  &.ok { background: #ecfdf3; color: #067647; }
+  &.due { background: #fffaeb; color: #b54708; } }
+.py-refresh { color: #667085; margin: -6px -8px -6px 0; }
+
+.py-sum { margin: 4px 0 16px; padding: 0;
+  > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 14px; }
+  dt { color: #475467; } dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; } }
+.py-due { margin-top: 6px; padding-top: 12px !important; border-top: 1px solid #eaecf0;
+  dt { color: #101828 !important; font-weight: 600; align-self: center; }
+  dd { font-size: 22px; font-weight: 700 !important; color: #101828; } }
+
+.py-label { font-size: 12px; font-weight: 600; color: #667085; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+.py-methods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@container (max-width: 380px) { .py-methods { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.py-method { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 4px; border: 1px solid #d0d5dd; border-radius: 10px; font-size: 12.5px; font-weight: 500; color: #344054; text-align: center;
+  gho-icon { font-size: 20px; color: #667085; }
+  &:hover { background: #f9fafb; }
+  &:focus-visible { outline: 2px solid #1570ef; outline-offset: 2px; }
+  &.on { border-color: #1570ef; background: #eff8ff; color: #175cd3; box-shadow: inset 0 0 0 1px #1570ef; gho-icon { color: #1570ef; } } }
+.py-hint { display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 14px; font-size: 12.5px; color: #667085; line-height: 1.4;
+  gho-icon { font-size: 16px; flex: none; } }
+.py-collect { width: 100%; height: 44px; font-size: 15px; }
+.py-done { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 10px; background: #ecfdf3; color: #067647; font-size: 14px; font-weight: 500;
+  gho-icon { color: #079455; } }
+
+/* states */
+.py-skel { height: 40px; margin: 6px 0; border-radius: 8px; background: linear-gradient(90deg, #f2f4f7 25%, #f9fafb 50%, #f2f4f7 75%); background-size: 200% 100%; animation: py-sh 1.2s infinite; }
+@keyframes py-sh { to { background-position: -200% 0; } }
+.py-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 32px 16px; color: #98a2b3; text-align: center;
+  gho-icon { font-size: 32px; } p { margin: 0; font-size: 14px; } }
+.py-msg { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 10px; border-radius: 10px; background: #fef3f2; color: #b42318; font-size: 13.5px;
+  span { flex: 1; } }
+
+// buttons (no Angular Material)
+.py-btn { @include ui.btn-base; }
+.py-light { @include ui.btn-light; height: 36px; font-size: 13px; }
+.py-text { @include ui.btn-base; height: 32px; padding: 0 10px; font-size: 13px; color: var(--g-text, #344054);
+  &:hover:not(:disabled) { background: #f2f4f7; } }
+.py-text.py-danger { color: #b42318; &:hover:not(:disabled) { background: #fef3f2; } }
+.py-collect { @include ui.btn-primary; height: 46px; font-size: 15px; width: 100%; }
+.py-ibtn { @include ui.btn-icon(34px); }
+.py-del:hover:not(:disabled) { background: #fef3f2 !important; color: #b42318 !important; }
+.py-bar { position: relative; height: 3px; overflow: hidden; background: #d1e9ff; border-radius: 3px;
+  span { position: absolute; inset: 0 auto 0 0; width: 35%; background: #1570ef; border-radius: 3px; animation: py-bar 1.1s ease-in-out infinite; } }
+@keyframes py-bar { from { left: -35%; } to { left: 100%; } }

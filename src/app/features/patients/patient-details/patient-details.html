@@ -1,0 +1,117 @@
+<div class="patient-info-card">
+  @if (patient && patient['ID']) {
+  <div class="patient-photo">
+    <app-file-upload mode="action-buttons" [imageUrl]="image" [detailKey]="patient?.['Patient ID']"
+      [documentTypeId]="documentTypeId" (previewChanged)="onPatientPreviewChanged($event)"
+      (uploadCompleted)="onPatientImageUploaded($event)">
+    </app-file-upload>
+  </div>
+  <div class="patient-info">
+    <div class="patient-header">
+      <div class="value-lg">
+        {{ patient?.Name }}
+        <span class="patient-meta"> {{ patient?.Gender }} • {{ patient?.Age }} Years </span>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-column">
+        <div class="field">
+          <label class="label">Phone</label>
+          <span class="value">{{ patient?.Phone || '-' }}</span>
+        </div>
+        <div class="field">
+          <label class="label">Email</label>
+          <span class="value">{{ patient?.Email || '-' }}</span>
+        </div>
+        <div class="field">
+          <label class="label">Blood Group</label>
+          <span class="value red">
+            {{ patient?.['Blood Group'] || '-' }}
+          </span>
+        </div>
+      </div>
+      <div class="info-column">
+        <div class="field">
+          <label class="label">Occupation</label>
+          <span class="value">
+            {{ patient?.Occupation || '-' }}
+          </span>
+        </div>
+        <div class="field">
+          <label class="label">Nationality</label>
+          <span class="value">
+            {{ patient?.Nationality || '-' }}
+          </span>
+        </div>
+        <div class="field">
+          <label class="label">Address</label>
+          <span class="value">
+            {{ patient?.Address || '-' }}
+            @if (patient?.PostalCode) {
+            , {{ patient?.PostalCode }}
+            }
+          </span>
+        </div>
+      </div>
+      <div class="info-column">
+        <div class="field">
+          <label class="label">City</label>
+          <span class="value">
+            {{ patient?.City || '-' }}
+          </span>
+        </div>
+        <div class="field">
+          <label class="label">State</label>
+          <span class="value">
+            {{ patient?.State || '-' }}
+          </span>
+        </div>
+        <div class="field">
+          <label class="label">Country</label>
+          <span class="value">
+            {{ patient?.['Country of Residence'] || '-' }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+  @if (showActions) {
+  <div class="actions">
+    <span class="gho-label action-btn" (click)="bookapt()">
+      <gho-icon>event_available</gho-icon>
+      Book Appointment
+    </span>
+    <div class="action-icons">
+      <button (click)="edit.emit()" class="action-btn">
+        <gho-icon>edit</gho-icon>
+        <span>Edit</span>
+      </button>
+      <button (click)="add.emit()" class="action-btn">
+        <gho-icon>add</gho-icon>
+        <span>Add</span>
+      </button>
+
+    </div>
+    <button type="button" class="action-btn" (click)="messageClicked()">
+      <gho-icon>message</gho-icon>
+      <span>Message</span>
+    </button>
+  </div>
+  }
+  } @else {
+  <div class="loading">Loading patient details...</div>
+  }
+</div>
+@if (isbooking) {
+<div class="azure-blade-xl" [class.open]="isbooking">
+  <div class="azure-header edit-header">
+    <span class="gho-label"> New Appointment </span>
+    <gho-icon (click)="isbooking = false">close</gho-icon>
+  </div>
+  <!-- <appointment-booking [patientid]="patientid" [paxds]="patient"> </appointment-booking> -->
+  <div class="blade-content">
+    <appointment-booking [patientid]="patientid" [paxds]="patient">
+    </appointment-booking>
+  </div>
+</div>
+}

@@ -1,0 +1,37 @@
+<div class="overview-card">
+    <div class="card-header">
+        <div class="card-title">
+            IPD Overview
+        </div>
+        <!-- <a class="view-all">
+            View All
+        </a> -->
+    </div>
+    <div class="ipd-stats">
+        <div class="ipd-stat">
+            <span>Currently</span>
+            <strong>56</strong>
+            <small>Admitted</small>
+        </div>
+        <div class="ipd-stat">
+            <span>Today's</span>
+            <strong>7</strong>
+            <small>Admissions</small>
+        </div>
+        <div class="ipd-stat">
+            <span>Today's</span>
+            <strong>5</strong>
+            <small>Discharges</small>
+        </div>
+        <div class="ipd-stat">
+            <span>Available</span>
+            <strong>24</strong>
+            <small>Beds</small>
+        </div>
+    </div>
+    <div class="chart-container">
+        <apx-chart [series]="series" [chart]="chart" [plotOptions]="plotOptions" [dataLabels]="dataLabels"
+            [xaxis]="xaxis" [yaxis]="yaxis" [grid]="grid">
+        </apx-chart>
+    </div>
+</div>

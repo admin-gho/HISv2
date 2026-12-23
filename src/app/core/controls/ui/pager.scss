@@ -1,0 +1,18 @@
+@use 'ui';
+:host { @include ui.host; container-type: inline-size; }
+.pg { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; padding: 10px 4px 2px; font-size: 13px; color: var(--g-muted); }
+.pg-size { display: inline-flex; align-items: center; gap: 8px; margin-right: 12px;
+  select { @include ui.control; @include ui.select-arrow; width: auto; min-height: 32px; height: 32px; padding: 0 28px 0 10px; font-weight: 600; } }
+.pg-range { font-variant-numeric: tabular-nums; }
+.pg-gap { flex: 1; }
+.pg-btn { @include ui.btn-icon(32px); }
+.pg-num { all: unset; box-sizing: border-box; cursor: pointer; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 8px;
+  display: inline-grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--g-text); font-variant-numeric: tabular-nums;
+  &:hover { background: #f2f4f7; } &:focus-visible { @include ui.focus-ring; }
+  &.on { background: var(--g-primary-soft); color: var(--g-primary-strong); box-shadow: inset 0 0 0 1px var(--g-primary); } }
+.pg-dots { width: 20px; text-align: center; }
+@container (max-width: 460px) {
+  .pg { flex-wrap: nowrap; gap: 2px; }
+  .pg-size { margin-right: 6px; } .pg-lbl, .pg-fl, .pg-dots { display: none; }
+  .pg-num { display: none; &.on { display: inline-grid; } }
+}

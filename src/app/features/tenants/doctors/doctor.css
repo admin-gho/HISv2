@@ -1,0 +1,5 @@
+.dr { display: flex; flex-direction: column; gap: 1px; }
+
+.dr--profile { padding: 10px 20px; background: #f4f7fa; }
+
+.dr-tabs { min-width: 0; }

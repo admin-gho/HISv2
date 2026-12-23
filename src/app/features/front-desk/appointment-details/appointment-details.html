@@ -1,0 +1,64 @@
+<div class="appointment-card">
+  <div class="card-header">
+    <h2 class="card-title">Appointment Details</h2>
+    @if (appointment?.status) {
+    <span class="status-badge verified">
+      <gho-icon class="badge-icon">check_circle_outline</gho-icon>
+      {{ appointment.status }}
+    </span>
+    }
+  </div>
+
+  <div class="card-body">
+    <div class="detail-row">
+      <span class="label">Date & Time</span>
+      <span class="value date-time">{{ appointment?.Date }}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="label">Doctor</span>
+      <div class="value provider-info">
+        <span class="provider-name">{{ appointment?.Doctor }}</span>
+        <span class="sub-text">{{ appointment?.Specialty }}</span>
+      </div>
+    </div>
+
+    <div class="detail-row">
+      <span class="label">Department</span>
+      <span class="value">{{ appointment?.Department || "-" }}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="label">Visit Type</span>
+      <span class="value">{{ appointment?.Visit }}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="label">Reason for Visit</span>
+      <span class="value">{{ appointment?.Reason }}</span>
+    </div>
+  </div>
+
+  <div class="card-actions">
+    <button class="action-btn" (click)="onReschedule()">Reschedule</button>
+    <button class="action-btn action-btn-danger" (click)="onCancel()">
+      Cancel Appointment
+    </button>
+  </div>
+</div>
+
+@if (isbooking) {
+<div class="azure-blade-xl" [class.open]="isbooking">
+  <div class="azure-header edit-header">
+    <span class="title">Reschedule Appointment</span>
+    <gho-icon (click)="isbooking = false">close</gho-icon>
+  </div>
+  <div class="blade-content">
+    <appointment-booking
+      [apptid]="appointment?.id || appointment?.ID || '0'"
+      [patientid]="patient?.id || appointment?.PatientId"
+      [paxds]="patient || appointment">
+    </appointment-booking>
+  </div>
+</div>
+}

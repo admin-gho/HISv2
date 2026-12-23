@@ -1,0 +1,42 @@
+{
+  "Version": 1,
+  "Arrival": {
+    "ArrivalTime": "2026-12-09T18:42:00Z",
+    "Mode": "Ambulance",
+    "AccompaniedBy": "Son",
+    "TriageNurse": "Nurse Anu Thomas",
+    "Location": "Emergency — Triage 2"
+  },
+  "Complaint": {
+    "ChiefComplaint": "Central chest pain",
+    "Onset": "45 minutes ago, at rest",
+    "History": "Pressure-like pain radiating to the left arm with sweating. Known hypertension and diabetes. Took aspirin 300 mg in the ambulance."
+  },
+  "Vitals": {
+    "SystolicBp": 158, "DiastolicBp": 94, "HeartRate": 108, "RespRate": 22, "TempC": 36.9,
+    "SpO2": 94, "Glucose": 212, "Pain": 7, "WeightKg": 82,
+    "GcsE": 4, "GcsV": 5, "GcsM": 6
+  },
+  "RedFlags": ["Chest pain (possible cardiac)"],
+  "Resources": ["Labs", "ECG", "Imaging", "IV medication", "Specialist consult"],
+  "Screening": {
+    "Allergies": "No known drug allergies",
+    "Medications": "Amlodipine 5 mg daily, Metformin 1000 mg twice daily",
+    "Pregnancy": "Not applicable",
+    "Infection": "No fever, cough or recent travel",
+    "FallRisk": "Low",
+    "Safeguarding": "No concerns"
+  },
+  "Interventions": ["ECG within 10 min", "Glucose check", "IV access", "Analgesia"],
+  "InterventionNotes": "ECG at 18:49 shown to the ED doctor. Aspirin already given by EMS.",
+  "Acuity": { "Level": 2, "Override": false, "OverrideReason": "" },
+  "Disposition": {
+    "Area": "Resuscitation",
+    "DoctorNotified": true,
+    "ReassessMin": 15,
+    "Notes": "Cardiology alerted for possible ACS."
+  },
+  "Status": "Draft",
+  "SignedBy": "",
+  "SignedAt": ""
+}

@@ -1,0 +1,54 @@
+ <gho-tabs #sideTabs class="azure-tabs" [selectedIndex]="sideTabIndex"
+  (selectedIndexChange)="onIndexChange($event)">
+
+  <gho-tab>
+    <ng-template ghoTabLabel> Schedules </ng-template>
+
+    <app-work-schedules [employeeId]="employeeId" [handle]="shifthandle"
+      (addnew)="onAddNew('workhours', 'Work Schedule')"
+      (rowclicked)="onRowClicked('workhours', 'Work Schedule', $event)">
+    </app-work-schedules>
+
+  </gho-tab>
+  <gho-tab>
+    <ng-template ghoTabLabel> Out of office (leaves) </ng-template>
+    <gho-table id="empoutofoffice" name="empoutofoffice" tag="empoutofoffice" title="Out of Office" [allowadd]="true"
+      [isdetail]="true" [detailkey]="employeeId" [handle]="leavehandle" (addnew)="onAddNew('empoutofoffice', 'Leave')"
+      (rowclicked)="onRowClicked('empoutofoffice', 'Leave', $event)">
+    </gho-table>
+
+  </gho-tab>
+
+  <gho-tab>
+    <ng-template ghoTabLabel>Experience </ng-template>
+
+    <gho-table id="empxperience" name="empxperience" tag="empxperience" title="Experience" [allowadd]="true"
+      [isdetail]="true" [detailkey]="employeeId" [handle]="experiencehandle"
+      (addnew)="onAddNew('empxperience', 'Experience')"
+      (rowclicked)="onRowClicked('empxperience', 'Experience', $event)">
+    </gho-table>
+
+  </gho-tab>
+
+  <gho-tab>
+    <ng-template ghoTabLabel>Education </ng-template>
+
+    <gho-table id="empducation" name="empducation" tag="empducation" title="Education" [allowadd]="true"
+      [isdetail]="true" [detailkey]="employeeId" [handle]="educationhandle"
+      (addnew)="onAddNew('empducation', 'Education')" (rowclicked)="onRowClicked('empducation', 'Education', $event)">
+    </gho-table>
+
+  </gho-tab>
+
+  @if (isDoctor) {
+  <gho-tab>
+    <ng-template ghoTabLabel>Speciality</ng-template>
+    <gho-table id="empspecialty" name="empspecialty" tag="empspecialty" title="Speciality" [allowadd]="true"
+      [isdetail]="true" [detailkey]="employeeId" [handle]="specialityhandle"
+      (addnew)="onAddNew('empspecialty', 'Speciality')"
+      (rowclicked)="onRowClicked('empspecialty', 'Speciality', $event)">
+    </gho-table>
+  </gho-tab>
+  }
+
+</gho-tabs>

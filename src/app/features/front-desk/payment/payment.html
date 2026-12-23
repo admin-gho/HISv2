@@ -1,0 +1,75 @@
+<div class="payment-container">
+  <h1 class="payment-header">Payments</h1>
+
+  <div class="amount-due-banner">
+    <span class="label">Amount Due</span>
+    <span class="amount">$50.00</span>
+  </div>
+
+  <form class="payment-form">
+    <div class="form-section">
+      <label class="section-label">Payment Method</label>
+      <div class="method-selector">
+        
+        <input type="radio" id="method-cash" name="paymentMethod" value="cash" checked>
+        <label for="method-cash" class="method-tile">
+          <gho-icon>payments</gho-icon>
+          Cash
+        </label>
+
+        <input type="radio" id="method-card" name="paymentMethod" value="card">
+        <label for="method-card" class="method-tile">
+           <gho-icon>credit_card</gho-icon>
+          Card
+        </label>
+
+        <input type="radio" id="method-insurance" name="paymentMethod" value="insurance">
+        <label for="method-insurance" class="method-tile">
+           <gho-icon>health_and_safety</gho-icon>
+          Insurance
+        </label>
+
+        <input type="radio" id="method-pay-later" name="paymentMethod" value="payLater">
+        <label for="method-pay-later" class="method-tile">
+          <gho-icon>schedule</gho-icon>
+          Pay Later
+        </label>
+
+        <input type="radio" id="method-other" name="paymentMethod" value="other">
+        <label for="method-other" class="method-tile">
+          <gho-icon>add_circle_outline</gho-icon>
+          Other
+        </label>
+
+      </div>
+    </div>
+
+    <!-- Amount Received Input -->
+    <div class="form-group">
+      <label for="amountReceived" class="input-label">Amount Received</label>
+      <input type="text" id="amountReceived" class="form-control" value="50.00">
+    </div>
+
+    <!-- Reference ID Input -->
+    <div class="form-group">
+      <label for="referenceId" class="input-label">
+        Reference / Transaction ID <span class="optional">(Optional)</span>
+      </label>
+      <input type="text" id="referenceId" class="form-control" placeholder="Enter reference or transaction ID">
+    </div>
+
+    <!-- Receipt Checkbox -->
+    <div class="form-section receipt-section">
+      <label class="section-label">Receipt</label>
+      <div class="checkbox-wrapper">
+        <input type="checkbox" id="printReceipt" checked>
+        <label for="printReceipt">Print Receipt</label>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <button type="submit" class="btn-submit">
+      Receive Payment $50.00
+    </button>
+  </form>
+</div>

@@ -1,0 +1,38 @@
+<div class="lookup-wrapper" #trigger>
+  <div class="lookup-wrapper">
+    <div class="gho-input full-width">
+      <input
+        class="gho-control gho-input__field hand"
+        type="text"
+        autocomplete="nope"
+        readonly
+        [value]="row['txt'] !== '' ? row['txt'] :   settext()"
+        (click)="openPanel()"
+      />
+
+      @if (row['v'] != null && row['v'].length > 0) {
+        <gho-icon (click)="clear()" class="icon-sm">close_small</gho-icon>
+      }
+      <button class="gho-suffix gho-btn gho-btn-icon lookup-btn" type="button" (click)="openPanel()">
+        <gho-icon>{{ isOpen() ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}</gho-icon>
+      </button>
+    </div>
+  </div>
+</div>
+<gho-pop [anchor]="trigger" [(open)]="isOpen" align="end" width="anchor">
+  @if (isOpen()) {
+   <div class="lookup-panel ">
+      @if (loading()) {
+        <div class="lookup-loading">Loading...</div>
+      }
+      @for (t of ds; track t) {
+        <div class="lookup-row" (click)="selectItem(t)">
+          <div class="lookup-text">{{ t['t'] }}</div>
+        </div>
+      }
+      @if (!loading() && ds.length === 0) {
+        <div class="lookup-empty">No data found</div>
+      }
+    </div>
+  }
+</gho-pop>

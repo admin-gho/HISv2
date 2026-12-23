@@ -1,0 +1,54 @@
+<div class="toolbar">
+
+  <!-- Date navigation -->
+  <div class="date-nav">
+    <button type="button" class="arrow-btn" (click)="goToPrevious()" aria-label="Previous date">
+      &#8249;
+    </button>
+
+    <button #dateLabel type="button" class="date-label" aria-haspopup="dialog" [attr.aria-expanded]="calOpen()" (click)="calOpen.set(!calOpen())">
+      {{ formattedDate }}
+    </button>
+
+    <button type="button" class="arrow-btn" (click)="goToNext()" aria-label="Next date">
+      &#8250;
+    </button>
+
+    <gho-date-pop [anchor]="dateLabel" [(open)]="calOpen" [value]="selectedDate" (picked)="onDatePicked($event)" />
+  </div>
+
+  <!-- View buttons (single-select, highlighted when active) -->
+  <div class="view-group" role="group" aria-label="View">
+    @for (opt of viewOptions; track opt.key) {
+      <button
+        type="button"
+        class="view-btn"
+        [class.view-btn--active]="selectedView === opt.key"
+        (click)="onViewSelect(opt.key)"
+      >
+        <gho-icon>{{ opt.icon }}</gho-icon>
+        {{ opt.label }}
+      </button>
+    }
+  </div>
+
+  <!-- Interval radio group — only meaningful in Daily view -->
+  @if (selectedView === 'daily') {
+    <fieldset class="group group--right">
+      <legend>Interval</legend>
+      @for (opt of intervalOptions; track opt) {
+        <label class="option">
+          <input
+            type="radio"
+            name="interval"
+            [value]="opt"
+            [checked]="intervalMinutes === opt"
+            (change)="onIntervalChange(opt)"
+          />
+          {{ opt }} min
+        </label>
+      }
+    </fieldset>
+  }
+
+</div>

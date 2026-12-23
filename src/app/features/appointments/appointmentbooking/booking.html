@@ -1,0 +1,235 @@
+<div class="bk">
+
+  <!-- ============ header: steps ============ -->
+  <header class="bk-head">
+    <ol class="bk-steps" aria-label="Booking steps">
+      <li [class.on]="step === 1" [class.done]="step > 1"><span>@if (step > 1) { <gho-icon>check</gho-icon> } @else { 1 }</span>Patient</li>
+      <li [class.on]="step === 2" [class.done]="step > 2"><span>@if (step > 2) { <gho-icon>check</gho-icon> } @else { 2 }</span>Doctor &amp; time</li>
+      <li [class.on]="step === 3"><span>3</span>Visit details</li>
+    </ol>
+  </header>
+
+  <!-- ============ step 1: find or register the patient ============ -->
+  @if (!hasPatient && isNew) {
+    <section class="bk-card bk-find">
+      <div class="bk-card-head">
+        <gho-icon>person_search</gho-icon><h3>Who is the appointment for?</h3>
+      </div>
+
+      <div class="bk-find-row">
+        <div class="bk-search">
+          <gho-icon>search</gho-icon>
+          <input type="search" placeholder="Search patient by name or phone" [(ngModel)]="searchText"
+                 (keyup.enter)="searchPatients()" aria-label="Search patient by name or phone" autofocus />
+          @if (isSearching) { <gho-spinner [diameter]="18" /> }
+        </div>
+        <button type="button" class="gho-btn gho-btn-filled bk-btn" (click)="searchPatients()"
+                [disabled]="isSearching || searchText.trim().length < 2">Search</button>
+        <span class="bk-or">or</span>
+        <button type="button" class="gho-btn gho-btn-outline bk-btn" (click)="chooseNew()">
+          <gho-icon>person_add</gho-icon>New patient
+        </button>
+      </div>
+      <p class="bk-hint">Type at least 2 characters and press Enter.</p>
+
+      @if (searchResults?.length) {
+        <div class="bk-count">{{ searchResults.length }} patient{{ searchResults.length > 1 ? 's' : '' }} found</div>
+      }
+      <div class="bk-results" role="list">
+        @for (p of searchResults; track p['ID']) {
+          <button type="button" class="bk-result" role="listitem" (click)="selectPatient(p)">
+            <span class="bk-avatar sm" [class.unnamed]="!(p['Name'] || '').trim()">{{ initials(p['Name']) }}</span>
+            <span class="bk-result-main">
+              <strong [class.unnamed]="!(p['Name'] || '').trim()">{{ (p['Name'] || 'Unnamed patient').trim() }}</strong>
+              <span class="bk-result-meta">
+                <span><gho-icon>call</gho-icon>{{ p['Phone'] || '–' }}</span>
+                <span><gho-icon>cake</gho-icon>{{ p['Date Of Birth'] || '–' }}</span>
+              </span>
+            </span>
+            <span class="bk-pick">Select<gho-icon>chevron_right</gho-icon></span>
+          </button>
+        } @empty {
+          @if (searchDone) {
+            <div class="bk-empty">
+              <gho-icon>search_off</gho-icon>
+              <span>No patients found for “{{ searchText }}”.</span>
+              <button class="gho-btn gho-btn-text" type="button" (click)="chooseNew()"><gho-icon>person_add</gho-icon>Register as new patient</button>
+            </div>
+          }
+        }
+      </div>
+    </section>
+  }
+
+  @if (hasPatient) {
+    <div class="bk-grid">
+
+      <!-- ============ patient ============ -->
+      <section class="bk-card bk-person">
+        <div class="bk-card-head">
+          <gho-icon>person</gho-icon><h3>Patient</h3>
+          @if (isNew) {
+            <button type="button" class="gho-btn gho-btn-text bk-link" (click)="changePatient()"><gho-icon>swap_horiz</gho-icon>Change</button>
+          }
+        </div>
+        <div class="bk-person-body">
+          @if (patientPreviewUrl || dspat?.['pimg']) {
+            <img class="bk-avatar" [src]="patientPreviewUrl || dspat?.['pimg']" alt="" />
+          } @else {
+            <span class="bk-avatar">{{ initials(dspat?.['pat']) }}</span>
+          }
+          <div class="bk-person-text">
+            <div class="bk-name">{{ dspat?.['pat'] || 'Loading…' }}</div>
+            <div class="bk-tags">
+              @if (dspat?.['Gender']) { <span class="bk-tag">{{ dspat?.['Gender'] }}</span> }
+              <span class="bk-tag muted">ID {{ dspat?.['i'] || patientid }}</span>
+              @if (paxds?.['MID Number']) { <span class="bk-tag muted">MID {{ paxds?.['MID Number'] }}</span> }
+            </div>
+            <div class="bk-line"><gho-icon>call</gho-icon>{{ dspat?.['pph'] || '–' }}</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ doctor & time ============ -->
+      <section class="bk-card bk-person" [class.need]="!hasDoctor || !hasSlot">
+        <div class="bk-card-head">
+          <gho-icon>medical_services</gho-icon><h3>Doctor &amp; time</h3>
+          @if (hasDoctor && hasSlot) {
+            <button type="button" class="gho-btn gho-btn-text bk-link" (click)="shwodrs()"><gho-icon>edit_calendar</gho-icon>Change</button>
+          }
+        </div>
+
+        @if (hasDoctor || hasSlot) {
+          <div class="bk-person-body">
+            @if (doctorImage && doctorImage !== 'doctor-icon.png') {
+              <img class="bk-avatar dr" [src]="doctorImage" alt="" />
+            } @else {
+              <span class="bk-avatar dr">{{ initials(doctorName) }}</span>
+            }
+            <div class="bk-person-text">
+              <div class="bk-name">{{ doctorName ? 'Dr ' + doctorName : 'Doctor' }}</div>
+              <div class="bk-tags">
+                @if (doctorSpecialty) { <span class="bk-tag">{{ doctorSpecialty }}</span> }
+                @if (doctorPhone) { <span class="bk-tag muted"><gho-icon>call</gho-icon>{{ doctorPhone }}</span> }
+              </div>
+            </div>
+          </div>
+          @if (hasSlot) {
+            <div class="bk-when" [class.new]="!!slotinfo">
+              <gho-icon>schedule</gho-icon>
+              <div>
+                <strong>{{ apptdate | date: 'EEE, d MMM y' }}</strong>
+                <span>{{ apptdate | date: 'h:mm a' }}</span>
+              </div>
+              @if (slotinfo) { <span class="bk-new">New time</span> }
+            </div>
+          } @else {
+            <button type="button" class="gho-btn gho-btn-tonal bk-slot-cta" (click)="shwodrs()">
+              <gho-icon>event</gho-icon>Choose a time slot
+            </button>
+          }
+        } @else {
+          <button type="button" class="bk-choose" (click)="shwodrs()">
+            <gho-icon>event_available</gho-icon>
+            <strong>Choose doctor and time</strong>
+            <span>See today's free slots for every doctor</span>
+          </button>
+        }
+      </section>
+    </div>
+
+    <!-- ============ visit details ============ -->
+    <section class="bk-card">
+      <div class="bk-card-head"><gho-icon>edit_note</gho-icon><h3>Visit details</h3></div>
+
+      <div class="bk-visit">
+        <div class="bk-field">
+          <span class="bk-label">Visit type</span>
+          <div class="bk-seg" role="radiogroup" aria-label="Visit type">
+            <button type="button" role="radio" [class.on]="!followup" [attr.aria-checked]="!followup" (click)="followup = false">
+              <gho-icon>add_circle_outline</gho-icon>New visit
+            </button>
+            <button type="button" role="radio" [class.on]="followup" [attr.aria-checked]="followup" (click)="followup = true">
+              <gho-icon>replay</gho-icon>Follow-up
+            </button>
+          </div>
+        </div>
+
+        <div class="bk-field">
+          <label class="bk-label" for="bk-reason">Reason for visit</label>
+          <textarea id="bk-reason" class="gho-autosize bk-input"
+                    placeholder="Symptoms or reason in the patient's words" [(ngModel)]="reason" rows="2" style="--min-rows: 2; --max-rows: 8"></textarea>
+          <div class="bk-chips">
+            @for (r of reasonPicks; track r) {
+              <button type="button" class="bk-chip" [class.on]="hasReason(r)" [attr.aria-pressed]="hasReason(r)" (click)="toggleReason(r)">
+                @if (hasReason(r)) { <gho-icon>check</gho-icon> }{{ r }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="bk-field">
+          <label class="bk-label" for="bk-notes">Notes to doctor <span class="opt">optional</span></label>
+          <textarea id="bk-notes" class="gho-autosize bk-input"
+                    placeholder="Anything the doctor should know before the visit" [(ngModel)]="notes" rows="2" style="--min-rows: 2; --max-rows: 8"></textarea>
+        </div>
+      </div>
+    </section>
+
+    @if (!isNew) {
+      <section class="bk-card">
+        <div class="bk-card-head"><gho-icon>payments</gho-icon><h3>Payment</h3></div>
+        <div class="bk-pay"><payment [apptid]="apptid"></payment></div>
+      </section>
+    }
+
+    <!-- ============ footer: summary · cancel · save ============ -->
+    <footer class="bk-foot">
+      <div class="bk-summary">
+        @if (hasDoctor && hasSlot) {
+          <gho-icon>event_available</gho-icon>
+          <span><strong>{{ doctorName ? 'Dr ' + doctorName : 'Doctor' }}</strong> · {{ apptdate | date: 'EEE d MMM, h:mm a' }}{{ followup ? ' · Follow-up' : '' }}</span>
+        } @else {
+          <gho-icon>info</gho-icon><span>Choose a doctor and time to book.</span>
+        }
+      </div>
+      <button type="button" class="bk-fbtn bk-cancel" (click)="closeAppointment.emit()">Cancel</button>
+      <button type="button" class="bk-fbtn bk-save" (click)="save()" [disabled]="isSaving">
+        <span class="bk-save-in">
+          @if (isSaving) {
+            <gho-spinner [diameter]="18" /> Saving…
+          } @else if (!slotinfo) {
+            <gho-icon>event</gho-icon>{{ isNew ? 'Choose time slot' : 'Choose new time slot' }}
+          } @else {
+            <gho-icon>check</gho-icon>{{ isNew ? 'Create appointment' : 'Update appointment' }}
+          }
+        </span>
+      </button>
+    </footer>
+  }
+
+  <!-- ============ side panels (unchanged behaviour) ============ -->
+  @if (istimeslots) {
+    <div class="azure-blade-xl" [class.open]="istimeslots">
+      <div class="azure-header edit-header">
+        <span class="gho-label">Select doctor and time</span>
+        <button type="button" class="gho-icon-btn" aria-label="Close" (click)="istimeslots = false"><gho-icon>close</gho-icon></button>
+      </div>
+      <div class="blade-content">
+        <timeslots [doctors]="dsdr" [doctorId]="drid" [scheduleDate]="hasSlot ? apptdate : null" (scheduleselected)="getdrinfo($event)"></timeslots>
+      </div>
+    </div>
+  }
+
+  @if (ispatients) {
+    <div class="azure-blade-xl" [class.open]="ispatients">
+      <div class="azure-header edit-header">
+        <span class="gho-label">New patient</span>
+        <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closePatientTab()"><gho-icon>close</gho-icon></button>
+      </div>
+      <div class="blade-content">
+        <gho-dw #patientoj (closeedit)="closePatientTab()" (saveSuccess)="onPatientSaveSuccess($event)"></gho-dw>
+      </div>
+    </div>
+  }
+</div>

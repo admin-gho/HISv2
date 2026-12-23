@@ -1,0 +1,86 @@
+<div class="day-calendar">
+  <header class="toolbar">
+    <div class="heading">
+      <div class="heading-icon"><gho-icon>calendar_today</gho-icon></div>
+      <div>
+        <h2>Doctor Schedule</h2>
+        <p><span class="separator">/</span> Day view</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="icon-btn" type="button" (click)="previousDay()" aria-label="Previous day">
+        <gho-icon>chevron_left</gho-icon>
+      </button>
+      <div class="date-control">
+        <button class="date-btn" type="button" #dateBtn aria-haspopup="dialog" [attr.aria-expanded]="calOpen()" (click)="calOpen.set(!calOpen())" aria-label="Choose date">
+          <gho-icon>event</gho-icon><span>{{ shortLabel() }}</span><gho-icon class="chevron">expand_more</gho-icon>
+        </button>
+        <gho-date-pop [anchor]="dateBtn" [(open)]="calOpen" [value]="selectedDate()" (picked)="pickDate($event)" />
+      </div>
+      <button class="icon-btn" type="button" (click)="nextDay()" aria-label="Next day">
+        <gho-icon>chevron_right</gho-icon>
+      </button>
+      <button class="today-btn" type="button" (click)="goToday()">Today</button>
+      <button class="primary" type="button" (click)="addAppointment.emit(selectedDate())">
+        <gho-icon>add</gho-icon><span>New Appointment</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="summary">
+    <div class="date-summary">
+      <div class="eyebrow">DAILY OVERVIEW</div>
+      <h3>{{ dayLabel() }}</h3>
+      <p><gho-icon>schedule</gho-icon> 8:00 AM - 5:00 PM <span class="separator">·</span> 30-minute slots</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="stat-icon blue"><gho-icon>event_available</gho-icon></span><div><b>{{ visitCount() }}</b><small>Appointments</small></div></div>
+      <div class="stat"><span class="stat-icon teal"><gho-icon>how_to_reg</gho-icon></span><div><b>{{ checkedInCount() }}</b><small>Arrived</small></div></div>
+      <div class="stat"><span class="stat-icon green"><gho-icon>task_alt</gho-icon></span><div><b>{{ completedCount() }}</b><small>Completed</small></div></div>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="loading"><span class="loading-dot"></span> Loading appointments...</div>
+  }
+
+  <div class="calendar-scroll">
+    <div class="grid-head"><span>TIME</span><span>APPOINTMENTS <small>Click an empty slot to add</small></span></div>
+    <div class="grid-body" [style.height.px]="timelineHeight">
+      <div class="times">
+        @for (time of times; track time; let i = $index) {
+          <span [style.top.px]="i * slotHeight">{{ formatTime(time) }}</span>
+        }
+      </div>
+      <div class="schedule">
+        @for (time of times.slice(0, -1); track time; let i = $index) {
+          <button class="slot" type="button" [style.top.px]="i * slotHeight" [style.height.px]="slotHeight"
+                  (click)="onSlotClick(i)" [attr.aria-label]="'Time slot ' + formatTime(time)">
+            <span><gho-icon>add_circle_outline</gho-icon> Add appointment</span>
+          </button>
+        }
+        @for (visit of dayVisits(); track visit.id) {
+          <button class="visit" type="button"
+                  [class.follow-up]="visit.type === 'Follow-up'"
+                  [class.new-patient]="visit.type === 'New Patient'"
+                  [class.procedure]="visit.type === 'Procedure'"
+                  [ngStyle]="visitStyle(visit)" (click)="aptselected.emit(visit['id'].toString())"> 
+            <div class="visit-heading"><strong>{{ visit.patientName }}</strong><span class="visit-status">{{ visit.status }}</span></div>
+            <div class="visit-meta">
+              <gho-icon>schedule</gho-icon>{{ formatTime(visit.start) }} <span>·</span> {{ visit.durationMinutes }} min <span>·</span> {{ visit.type }}
+              @if (visit.reason) { <span>·</span> {{ visit.reason }} }
+            </div>
+          </button>
+        }
+        @if (nowTop !== null) { <div class="now-line" [style.top.px]="nowTop"><span class="now-dot"></span></div> }
+      </div>
+    </div>
+  </div>
+  <footer class="legend">
+    <span><i class="dot consultation"></i> Consultation</span>
+    <span><i class="dot follow"></i> Follow-up</span>
+    <span><i class="dot new"></i> New Patient</span>
+    <span><i class="dot procedure"></i> Procedure</span>
+  </footer>
+</div>

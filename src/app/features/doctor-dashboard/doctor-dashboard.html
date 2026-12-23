@@ -1,0 +1,95 @@
+<app-doctor-home></app-doctor-home>
+<!-- 
+<div class="db" [class.db-full]="fullScreen()">
+  <header class="db-head">
+    <div class="db-hello">
+      <h1>{{ greeting() }}@if (doctorName()) {, Dr. {{ doctorName() }} }</h1>
+      <p>{{ isToday() ? 'Today · ' : '' }}{{ date() | date: 'EEEE, d MMMM y' }}</p>
+    </div>
+
+    <div class="db-date" role="group" aria-label="Choose day">
+      <button type="button" class="db-icon-btn" (click)="shiftDay(-1)" aria-label="Previous day" title="Previous day">
+        <gho-icon>chevron_left</gho-icon>
+      </button>
+      <label class="db-date-pick">
+        <gho-icon aria-hidden="true">calendar_today</gho-icon>
+        <input type="date" [value]="dateValue()" (change)="onDateInput($any($event.target).value)" aria-label="Date" />
+      </label>
+      <button type="button" class="db-icon-btn" (click)="shiftDay(1)" aria-label="Next day" title="Next day">
+        <gho-icon>chevron_right</gho-icon>
+      </button>
+      <button type="button" class="db-today" (click)="goToday()" [disabled]="isToday()">Today</button>
+      <button type="button" class="db-icon-btn" (click)="getDashContent()" [disabled]="loading()" aria-label="Refresh" title="Refresh">
+        <gho-icon [class.spin]="loading()">refresh</gho-icon>
+      </button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="db-error" role="alert">
+      <gho-icon>error_outline</gho-icon><span>{{ error() }}</span>
+      <button type="button" (click)="getDashContent()">Try again</button>
+    </div>
+  }
+
+  <section class="db-cards" aria-label="Summary">
+    @for (c of cards; track c.key) {
+      @let t = trend(c);
+      @let d = delta(c);
+      <button type="button" class="db-card" [class]="'db-card tone-' + c.tone" (click)="navigateTo(c.route)"
+        [attr.aria-label]="c.label + ': ' + (value(c) ?? 'not available') + '. Open'">
+        <span class="db-card-icon"><gho-icon aria-hidden="true">{{ c.icon }}</gho-icon></span>
+        <span class="db-card-body">
+          <span class="db-card-label">{{ c.label }}</span>
+          @if (statistics() === null && loading()) {
+            <span class="db-skel"></span>
+          } @else {
+            <span class="db-card-value">{{ value(c) ?? '—' }}</span>
+          }
+          <span class="db-card-foot">
+            @if (t) {
+              <span class="db-trend" [class]="'db-trend ' + t">
+                <gho-icon aria-hidden="true">{{ t === 'up' ? 'trending_up' : t === 'down' ? 'trending_down' : 'trending_flat' }}</gho-icon>
+                {{ t === 'same' ? 'Same' : (d! > 0 ? '+' : '') + d }}
+              </span>
+              <span class="db-prev">vs {{ previous(c) }} the day before</span>
+            } @else {
+              <span class="db-prev">No comparison</span>
+            }
+          </span>
+        </span>
+        <gho-icon class="db-card-go" aria-hidden="true">arrow_forward</gho-icon>
+      </button>
+    }
+  </section>
+
+  <section class="db-schedule">
+    <div class="db-schedule-head">
+      <h2><gho-icon aria-hidden="true">event_note</gho-icon>My schedule</h2>
+      <div class="db-schedule-tools">
+      <div class="db-seg" role="tablist" aria-label="Schedule view">
+        <button type="button" role="tab" [class.on]="view() === 'day'" [attr.aria-selected]="view() === 'day'" (click)="view.set('day')">
+          <gho-icon aria-hidden="true">view_day</gho-icon>Day
+        </button>
+        <button type="button" role="tab" [class.on]="view() === 'week'" [attr.aria-selected]="view() === 'week'" (click)="view.set('week')">
+          <gho-icon aria-hidden="true">view_week</gho-icon>Week
+        </button>
+      </div>
+      @if (fullScreen()) { <span class="db-full-date">{{ date() | date: 'EEE, d MMM' }}</span> }
+      <button type="button" class="db-icon-btn" (click)="fullScreen.set(!fullScreen())" [attr.aria-pressed]="fullScreen()"
+        [attr.aria-label]="fullScreen() ? 'Exit full screen' : 'Full screen'" [title]="fullScreen() ? 'Exit full screen (Esc)' : 'Full screen'">
+        <gho-icon>{{ fullScreen() ? 'close_fullscreen' : 'open_in_full' }}</gho-icon>
+      </button>
+      </div>
+    </div>
+    @if (loading()) { <progress class="gho-bar" aria-label="Loading"></progress> }
+
+    <div class="db-schedule-body" role="tabpanel">
+      @switch (view()) {
+        @case ('day') { <hourdr (aptselected)="onAppointmentRowClick($event)"></hourdr> }
+        @case ('week') { <weekdr (aptselected)="onAppointmentRowClick($event)"></weekdr> }
+      }
+    </div>
+  </section>
+</div>
+ -->

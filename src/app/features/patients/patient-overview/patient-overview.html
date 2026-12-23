@@ -1,0 +1,241 @@
+@if (loadError()) { <gho-load-error what="this patient" [detail]="loadError()" (retry)="get()" /> }
+<div class="po" [class.dim]="loading()" [hidden]="loadError()">
+
+  <!-- ================= tabs ================= -->
+  <nav class="po-tabs" role="tablist" aria-label="Patient sections">
+    @for (t of tabs(); track t.key) {
+      <button type="button" role="tab" class="po-tab" [class.on]="tab() === t.key" [attr.aria-selected]="tab() === t.key" (click)="tab.set(t.key)">
+        <gho-icon>{{ t.icon }}</gho-icon>{{ t.label }}
+        @if (t.count) { <span class="po-badge">{{ t.count }}</span> }
+      </button>
+    }
+  </nav>
+
+  <!-- ================= OVERVIEW ================= -->
+  @if (tab() === 'overview') {
+    <section class="po-tiles" aria-label="Patient summary">
+
+      <!-- balance -->
+      <article class="po-tile" data-tone="blue" [class.alert]="paymentDue() > 0">
+        <button type="button" class="po-tile-main" (click)="tab.set('billing')">
+          <span class="po-tile-icon"><gho-icon>account_balance_wallet</gho-icon></span>
+          <span class="po-tile-label">Balance due<gho-icon class="po-go">chevron_right</gho-icon></span>
+          <strong class="po-tile-value">{{ (pat()['due'] ?? 0) | currency:'USD' }}</strong>
+          <span class="po-tile-sub">{{ paymentDue() > 0 ? 'Payment pending' : 'No balance due' }}</span>
+        </button>
+        @if (paymentDue() > 0) {
+          <button type="button" class="po-tile-act" (click)="tab.set('billing')"><gho-icon>payments</gho-icon>Collect payment</button>
+        }
+      </article>
+
+      <!-- next appointment -->
+      <article class="po-tile" data-tone="green">
+        <button type="button" class="po-tile-main" (click)="tab.set('appointments')">
+          <span class="po-tile-icon"><gho-icon>event_available</gho-icon></span>
+          <span class="po-tile-label">Next appointment<gho-icon class="po-go">chevron_right</gho-icon></span>
+          <strong class="po-tile-value" [class.none]="!pat()['nextdt']">{{ pat()['nextdt'] || 'None scheduled' }}</strong>
+          <span class="po-tile-sub">
+            {{ pat()['nextdr'] || '' }}{{ pat()['nextdr'] && pat()['nextsp'] ? ' · ' : '' }}{{ pat()['nextsp'] || '' }}
+          </span>
+        </button>
+        @if (canCheckIn()) {
+          <button type="button" class="po-tile-act" [disabled]="checkingIn()" (click)="checkInNextAppointment()">
+            <gho-icon>how_to_reg</gho-icon>Check in<span class="po-pill green">{{ pat()['AptStatus'] }}</span>
+          </button>
+        } @else if (pat()['AptStatus'] && pat()['nextdt']) {
+          <span class="po-tile-foot"><span class="po-pill" [attr.data-tone]="tone(pat()['AptStatus'])">{{ pat()['AptStatus'] }}</span></span>
+        }
+      </article>
+
+      <!-- last visit -->
+      <article class="po-tile" data-tone="violet">
+        <button type="button" class="po-tile-main" (click)="tab.set('appointments')">
+          <span class="po-tile-icon"><gho-icon>history</gho-icon></span>
+          <span class="po-tile-label">Last visit<gho-icon class="po-go">chevron_right</gho-icon></span>
+          <strong class="po-tile-value" [class.none]="!pat()['lastdt']">{{ pat()['lastdt'] || 'No past visits' }}</strong>
+          <span class="po-tile-sub">
+            {{ pat()['lastdr'] || '' }}{{ pat()['lastdr'] && pat()['lastsp'] ? ' · ' : '' }}{{ pat()['lastsp'] || '' }}
+          </span>
+        </button>
+      </article>
+
+      <!-- labs -->
+      <article class="po-tile" data-tone="amber">
+        <button type="button" class="po-tile-main" (click)="tab.set('labs')">
+          <span class="po-tile-icon"><gho-icon>biotech</gho-icon></span>
+          <span class="po-tile-label">Lab tests<gho-icon class="po-go">chevron_right</gho-icon></span>
+          <strong class="po-tile-value" [class.none]="!lab().length">{{ lab().length ? lab().length + ' ordered' : 'None ordered' }}</strong>
+          <span class="po-tile-sub">{{ recentLabs()[0]?.['TestName'] || '' }}{{ recentLabs()[0]?.['Order Date'] ? ' · ' + recentLabs()[0]['Order Date'] : '' }}</span>
+        </button>
+      </article>
+    </section>
+
+    <div class="po-grid">
+      <!-- upcoming -->
+      <section class="po-card">
+        <header class="po-card-head">
+          <h2><gho-icon>calendar_month</gho-icon>Upcoming appointments<span class="po-count">{{ upcoming().length }}</span></h2>
+          @if (upcoming().length) { <button type="button" class="po-link" (click)="tab.set('appointments')">View all</button> }
+        </header>
+        @if (upcoming().length) {
+          <ul class="po-list">
+            @for (a of upcoming().slice(0, 4); track $index) {
+              <li>
+                <button type="button" class="po-row" (click)="openAppointmentSummary(a)">
+                  <span class="po-date-chip" data-tone="green"><gho-icon>event</gho-icon></span>
+                  <span class="po-row-main">
+                    <strong>{{ when(a) || 'Appointment' }}</strong>
+                    <span>{{ who(a) }}{{ dept(a) ? ' · ' + dept(a) : '' }}</span>
+                  </span>
+                  @if (status(a)) { <span class="po-pill" [attr.data-tone]="tone(status(a))">{{ status(a) }}</span> }
+                  <gho-icon class="po-go">chevron_right</gho-icon>
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="po-empty"><gho-icon>event_busy</gho-icon>No upcoming appointments</div>
+        }
+      </section>
+
+      <!-- notes -->
+      <section class="po-card">
+        <header class="po-card-head">
+          <h2><gho-icon>sticky_note_2</gho-icon>Notes<span class="po-count">{{ notes().length }}</span></h2>
+          <button type="button" class="po-btn" (click)="openAddNoteDialog()"><gho-icon>add</gho-icon>Add note</button>
+        </header>
+        @if (noteView().length) {
+          <ul class="po-notes">
+            @for (n of noteView().slice(0, 5); track $index) {
+              <li>
+                <p>{{ n.text }}</p>
+                <span class="po-note-meta">
+                  @if (n.cat) { <span class="po-pill" data-tone="blue">{{ n.cat }}</span> }
+                  @if (n.by) { <span><gho-icon>person</gho-icon>{{ n.by }}</span> }
+                  @if (n.date) { <span><gho-icon>schedule</gho-icon>{{ n.date }}</span> }
+                </span>
+              </li>
+            }
+          </ul>
+          @if (noteView().length > 5) { <span class="po-more">+{{ noteView().length - 5 }} more notes</span> }
+        } @else {
+          <div class="po-empty">
+            <gho-icon>sticky_note_2</gho-icon>No notes yet
+            <button type="button" class="po-link" (click)="openAddNoteDialog()">Add the first note</button>
+          </div>
+        }
+      </section>
+    </div>
+
+    <!-- recent visits -->
+    <section class="po-card">
+      <header class="po-card-head">
+        <h2><gho-icon>history</gho-icon>Recent visits<span class="po-count">{{ past().length }}</span></h2>
+        @if (past().length > 5) { <button type="button" class="po-link" (click)="tab.set('appointments')">View all</button> }
+      </header>
+      <ng-container *ngTemplateOutlet="table; context: { rows: recentVisits(), cols: pastCols(), kind: 'appt', empty: 'No past visits' }" />
+    </section>
+  }
+
+  <!-- ================= APPOINTMENTS ================= -->
+  @if (tab() === 'appointments') {
+    <section class="po-card">
+      <header class="po-card-head">
+        <h2><gho-icon>calendar_month</gho-icon>Upcoming<span class="po-count">{{ upcomingFiltered().length }}</span></h2>
+        <label class="po-search">
+          <gho-icon>search</gho-icon>
+          <input type="search" placeholder="Search appointments" [value]="apptQuery()" (input)="apptQuery.set($any($event.target).value)" />
+        </label>
+      </header>
+      <ng-container *ngTemplateOutlet="table; context: { rows: upcomingFiltered(), cols: upcomingCols(), kind: 'appt', empty: 'No upcoming appointments' }" />
+    </section>
+    <section class="po-card">
+      <header class="po-card-head">
+        <h2><gho-icon>history</gho-icon>History<span class="po-count">{{ pastFiltered().length }}</span></h2>
+      </header>
+      <ng-container *ngTemplateOutlet="table; context: { rows: pastFiltered(), cols: pastCols(), kind: 'appt', empty: apptQuery() ? 'No visits match “' + apptQuery() + '”' : 'No past visits' }" />
+    </section>
+  }
+
+  <!-- ================= LABS ================= -->
+  @if (tab() === 'labs') {
+    <section class="po-card">
+      <header class="po-card-head">
+        <h2><gho-icon>biotech</gho-icon>Labs &amp; results<span class="po-count">{{ labFiltered().length }}</span></h2>
+        @if (lab().length) {
+          <label class="po-search">
+            <gho-icon>search</gho-icon>
+            <input type="search" placeholder="Search tests" [value]="labQuery()" (input)="labQuery.set($any($event.target).value)" />
+          </label>
+        }
+      </header>
+      <ng-container *ngTemplateOutlet="table; context: { rows: labFiltered(), cols: labCols(), kind: 'lab', empty: labQuery() ? 'No tests match “' + labQuery() + '”' : 'No lab tests ordered' }" />
+    </section>
+  }
+
+  <!-- ================= BILLING ================= -->
+  @if (tab() === 'billing') {
+    <section class="po-card">
+      <header class="po-card-head">
+        <h2><gho-icon>receipt_long</gho-icon>Billing</h2>
+        <span class="po-due" [class.alert]="paymentDue() > 0">Balance due <strong>{{ (pat()['due'] ?? 0) | currency:'USD' }}</strong></span>
+      </header>
+      @if (invs().length) {
+        <patient-invoices [invoices]="invs()"></patient-invoices>
+      } @else {
+        <div class="po-empty"><gho-icon>receipt_long</gho-icon>No bills found</div>
+      }
+    </section>
+  }
+</div>
+
+<!-- ================= shared table ================= -->
+<ng-template #table let-rows="rows" let-cols="cols" let-kind="kind" let-empty="empty">
+  @if (rows.length) {
+    <div class="po-table-wrap">
+      <table class="po-table">
+        <thead><tr>@for (c of cols; track c) { <th>{{ label(c) }}</th> }<th></th></tr></thead>
+        <tbody>
+          @for (r of rows; track $index) {
+            <tr tabindex="0" (click)="kind === 'lab' ? openLabResult(r) : openAppointmentSummary(r)"
+                (keydown.enter)="kind === 'lab' ? openLabResult(r) : openAppointmentSummary(r)">
+              @for (c of cols; track c) {
+                <td>
+                  @if (isStatus(c)) { <span class="po-pill" [attr.data-tone]="tone(r[c])">{{ r[c] }}</span> }
+                  @else { {{ r[c] }} }
+                </td>
+              }
+              <td class="po-go-cell"><gho-icon>chevron_right</gho-icon></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="po-empty"><gho-icon>{{ kind === 'lab' ? 'science' : 'event_busy' }}</gho-icon>{{ empty }}</div>
+  }
+</ng-template>
+
+<!-- ================= side panels ================= -->
+@if (isSummary()) {
+  <div class="azure-blade-xl open">
+    <div class="azure-header edit-header">
+      <span class="gho-label">Appointment Summary</span>
+      <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isSummary.set(false)"><gho-icon>close</gho-icon></button>
+    </div>
+    <div class="blade-content">
+      <appointment-summary [appointmentID]="aptid()"></appointment-summary>
+    </div>
+  </div>
+}
+@if (isLabResult()) {
+  <div class="azure-blade-xl open">
+    <div class="azure-header edit-header">
+      <span class="gho-label">Lab Result</span>
+      <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isLabResult.set(false)"><gho-icon>close</gho-icon></button>
+    </div>
+    <div class="blade-content">
+      <gho-lab-appointment-details tag="labreport" [key]="labOrderID()"></gho-lab-appointment-details>
+    </div>
+  </div>
+}

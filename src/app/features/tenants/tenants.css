@@ -1,0 +1,2 @@
+/* Tenants page: layout comes from shared/gho-ui.css; branding styles live in tenant-details.scss. */
+.g-tab:disabled { opacity: .45; cursor: default; }

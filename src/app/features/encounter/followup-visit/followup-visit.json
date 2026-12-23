@@ -1,0 +1,74 @@
+{
+  "Version": 1,
+  "Visit": {
+    "VisitDate": "2026-12-09T15:30:00Z",
+    "Doctor": "Dr. Anita Rao",
+    "Specialty": "Internal Medicine",
+    "VisitMode": "In person",
+    "Reason": "Follow-up of hypertension and type 2 diabetes after medication change",
+    "PreviousVisitDate": "2026-11-11T16:00:00Z",
+    "PreviousDiagnosis": "Essential hypertension; Type 2 diabetes mellitus without complications",
+    "ReferredFrom": ""
+  },
+  "IntervalHistory": {
+    "Overall": "Improved",
+    "Summary": "Home BP readings now mostly 128–136/80–86. Fasting sugars 110–140. Walking 30 minutes, 5 days a week.",
+    "NewSymptoms": "Mild ankle swelling in the evenings for 1 week.",
+    "Hospitalizations": "None",
+    "PatientConcerns": "Asks whether amlodipine is causing the ankle swelling."
+  },
+  "Vitals": [
+    { "Key": "bp", "Label": "Blood pressure", "Unit": "mmHg", "Previous": "148/94", "Current": "132/84" },
+    { "Key": "hr", "Label": "Heart rate", "Unit": "bpm", "Previous": "88", "Current": "76" },
+    { "Key": "temp", "Label": "Temperature", "Unit": "°C", "Previous": "36.8", "Current": "36.7" },
+    { "Key": "spo2", "Label": "SpO₂", "Unit": "%", "Previous": "97", "Current": "98" },
+    { "Key": "weight", "Label": "Weight", "Unit": "kg", "Previous": "86.4", "Current": "84.9" },
+    { "Key": "glucose", "Label": "Fasting glucose", "Unit": "mg/dL", "Previous": "168", "Current": "126" }
+  ],
+  "Medications": [
+    { "Name": "Amlodipine", "Dose": "5 mg", "Frequency": "Once daily", "Action": "Change", "Adherence": "Good", "SideEffects": "Ankle swelling", "Note": "Reduce to 2.5 mg, add losartan" },
+    { "Name": "Losartan", "Dose": "50 mg", "Frequency": "Once daily", "Action": "New", "Adherence": "", "SideEffects": "", "Note": "Check potassium and creatinine in 2 weeks" },
+    { "Name": "Metformin", "Dose": "1000 mg", "Frequency": "Twice daily", "Action": "Continue", "Adherence": "Good", "SideEffects": "None", "Note": "" },
+    { "Name": "Atorvastatin", "Dose": "20 mg", "Frequency": "At night", "Action": "Continue", "Adherence": "Partial", "SideEffects": "None", "Note": "Missed about 2 doses a week" }
+  ],
+  "Results": [
+    { "Test": "HbA1c", "Previous": "8.4", "Current": "7.3", "Unit": "%", "Range": "< 7.0", "Flag": "High" },
+    { "Test": "Creatinine", "Previous": "0.9", "Current": "0.9", "Unit": "mg/dL", "Range": "0.6–1.2", "Flag": "Normal" },
+    { "Test": "Potassium", "Previous": "4.3", "Current": "4.4", "Unit": "mmol/L", "Range": "3.5–5.1", "Flag": "Normal" },
+    { "Test": "LDL cholesterol", "Previous": "132", "Current": "108", "Unit": "mg/dL", "Range": "< 100", "Flag": "High" }
+  ],
+  "Examination": "Alert, well. Heart sounds normal, no murmur. Chest clear. Mild bilateral pitting oedema at the ankles. Feet: pulses present, sensation intact, no ulcers.",
+  "Goals": [
+    { "Goal": "Blood pressure", "Target": "< 130/80 mmHg", "Current": "132/84", "Status": "On track" },
+    { "Goal": "HbA1c", "Target": "< 7.0 %", "Current": "7.3 %", "Status": "On track" },
+    { "Goal": "Weight loss", "Target": "80 kg", "Current": "84.9 kg", "Status": "On track" },
+    { "Goal": "Statin adherence", "Target": "Daily", "Current": "5 of 7 days", "Status": "Not met" }
+  ],
+  "Assessment": {
+    "Progress": "Improving",
+    "Summary": "BP and glucose improving with treatment. Ankle oedema likely from amlodipine.",
+    "Diagnoses": [
+      { "Code": "I10", "Description": "Essential (primary) hypertension", "Status": "Improving" },
+      { "Code": "E11.9", "Description": "Type 2 diabetes mellitus without complications", "Status": "Improving" },
+      { "Code": "R60.0", "Description": "Localized oedema", "Status": "New" }
+    ]
+  },
+  "Plan": {
+    "Summary": "Reduce amlodipine to 2.5 mg and start losartan 50 mg. Continue metformin. Reinforce statin adherence.",
+    "Orders": "Basic metabolic panel in 2 weeks. HbA1c and lipid profile in 3 months.",
+    "Referrals": "Dietitian for weight and carbohydrate plan.",
+    "Education": "Home BP twice daily for 2 weeks; bring the log. Take atorvastatin with the evening meal.",
+    "Precautions": "Return earlier for dizziness, BP above 180/110, chest pain or worsening swelling."
+  },
+  "NextFollowUp": {
+    "Interval": "4 weeks",
+    "Date": "2027-01-06",
+    "With": "Dr. Anita Rao",
+    "Mode": "In person",
+    "Reason": "Review BP on new regimen and lab results",
+    "TestsBefore": "Basic metabolic panel"
+  },
+  "Status": "Draft",
+  "SignedBy": "",
+  "SignedAt": ""
+}

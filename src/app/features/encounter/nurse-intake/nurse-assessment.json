@@ -1,0 +1,18 @@
+{
+  "PatientName": "",
+  "VisitType": "Follow-up",
+  "Priority": "Routine",
+  "ReasonForVisit": "",
+  "VitalID": "0",
+  "AssociatedSymptoms": "Fatigue, mild cough and body aches.",
+  "Allergies": "",
+  "CurrentMedications": "Amlodipine 5 mg daily",
+  "ExistingConditions": "Hypertension",
+  "GeneralAppearance": "Alert",
+  "Mobility": "Independent",
+  "NursingObservations": "Patient appears mildly fatigued.",
+  "AdditionalIssues": "",
+  "Status": "Draft",
+  "Vitals": [],
+  "VitalsAt": null
+}

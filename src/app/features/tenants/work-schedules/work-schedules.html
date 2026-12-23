@@ -1,0 +1,80 @@
+<div class="ws">
+  <!-- Weekly total -->
+  <header class="ws-head">
+    <div class="ws-total">
+      <strong>{{ formatMinutes(workMinutes()) }} per week</strong>
+      @let breaks = shifts.length - workShifts.length;
+      <span>
+        {{ workShifts.length }} shift{{ workShifts.length === 1 ? '' : 's' }} over {{ workingDays }} day{{ workingDays === 1 ? '' : 's' }}@if (breaks) {, plus {{ breaks }} break{{ breaks === 1 ? '' : 's' }} not counted}
+      </span>
+    </div>
+    <button type="button" class="g-btn primary" (click)="openAddShift()" [disabled]="!employeeId() || employeeId() === '0'">Add shift</button>
+  </header>
+
+  <!-- Overlap warning -->
+  @let clash = conflict;
+  @if (clash) {
+    <div class="ws-alert" role="status">
+      <p>
+        <strong>{{ fullDay(clash.shift.day) }} has an overlap.</strong>
+        {{ clash.shift.workCategory || 'Shift' }} {{ clash.shift.start }} – {{ clash.shift.end }}
+        ({{ formatHours(clash.shift.start, clash.shift.end) }}) clashes with {{ clash.count }} other {{ clash.count === 1 ? 'entry' : 'entries' }}.
+      </p>
+      <button type="button" (click)="openEditShift(clash.shift)">Edit time</button>
+      <button type="button" [disabled]="deletingId !== null" (click)="removeShift(clash.shift.id)">
+        {{ deletingId === clash.shift.id ? 'Removing…' : confirmId === clash.shift.id ? 'Click again to remove' : 'Remove entry' }}
+      </button>
+    </div>
+  }
+
+  <!-- Week -->
+  <div class="ws-week" [class.g-dim]="loading">
+    @for (day of DAYS; track day) {
+      @let list = byDay[day] ?? [];
+      <section class="ws-day" [class.today]="day === todayAbbr" [class.off]="!list.length" [attr.aria-label]="fullDay(day)">
+        <header class="ws-day-head">
+          <div>
+            <span class="ws-day-name">{{ day }}@if (day === todayAbbr) { <em>Today</em> }</span>
+            <span class="ws-day-hours">{{ list.length ? formatMinutes(workMinutes(day)) : 'Off' }}</span>
+          </div>
+          <button type="button" class="ws-add" (click)="openAddShift(day)" [disabled]="!employeeId() || employeeId() === '0'" [attr.aria-label]="'Add shift on ' + fullDay(day)">
+            <gho-icon>add</gho-icon>
+          </button>
+        </header>
+
+        <div class="ws-shifts">
+          @for (s of list; track s.id) {
+            <div class="ws-shift" [attr.data-tone]="clash?.shift?.id === s.id ? 'warn' : toneName(s.workCategory)" [class.confirm]="confirmId === s.id">
+              <button type="button" class="ws-shift-main" (click)="openEditShift(s)" [attr.aria-label]="'Edit ' + day + ' ' + s.workCategory + ' shift ' + (s.hoursDisplay || s.start + ' to ' + s.end)">
+                <span class="ws-cat">
+                  <strong>{{ s.workCategory || 'Shift' }}</strong>
+                  @if (s.start && s.end) { <span>{{ formatHours(s.start, s.end) }}</span> }
+                </span>
+                <span class="ws-time">{{ s.start || '…' }} – {{ s.end || '…' }}</span>
+                @if (clash?.shift?.id === s.id) { <span class="ws-warn">Overlaps other shifts</span> }
+              </button>
+              <button type="button" class="ws-del" [disabled]="deletingId !== null" (click)="removeShift(s.id)"
+                      [attr.aria-label]="confirmId === s.id ? 'Click again to delete' : 'Delete shift on ' + fullDay(day)"
+                      [title]="confirmId === s.id ? 'Click again to delete' : 'Delete'">
+                @if (deletingId === s.id) { <gho-icon class="g-spin">progress_activity</gho-icon> }
+                @else if (confirmId === s.id) { <span>Delete?</span> }
+                @else { <gho-icon>delete</gho-icon> }
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</div>
+
+<!-- Add / edit blade (unchanged) -->
+<div class="azure-blade-xl" [class.open]="isEdit">
+  <div class="azure-header edit-header">
+    <span>{{ edittitle }}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="onCloseEdit()"><gho-icon class="close-btn">close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #editoj [title]="edittitle" (closeedit)="onCloseEdit()" (saveSuccess)="onSaveSuccess($event)" (presave)="onPresave($event)"></gho-dw>
+  </div>
+</div>

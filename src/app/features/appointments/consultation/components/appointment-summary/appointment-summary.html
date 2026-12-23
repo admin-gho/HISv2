@@ -1,0 +1,183 @@
+<div class="print-actions"> <button class="print-btn" type="button" [disabled]="isPdfLoading" (click)="downloadPdf()">
+    @if (isPdfLoading) { <gho-icon class="loading-icon">sync</gho-icon> <span>Generating PDF...</span> } @else {
+    <gho-icon>picture_as_pdf</gho-icon> <span>Download PDF</span> } </button> <button class="print-btn secondary"
+    type="button" [disabled]="isPdfLoading" (click)="printSummary()"> <gho-icon>print</gho-icon> <span>Print</span>
+  </button> </div>
+<div class="consultation-summary">
+  <app-hospital-header />
+  <div class="patient-info">
+    <div class="info-item"> <gho-icon>person</gho-icon>
+      <div> <span class="info-label">Patient Name</span> <span class="separator">:</span> <span class="info-value"> {{
+          summary.AppointmentInfo?.Patient }} </span> </div>
+    </div>
+    <div class="info-item"> <gho-icon>calendar_today</gho-icon>
+      <div> <span class="info-label">Date of Visit</span> <span class="separator">:</span> <span class="info-value"> {{
+          summary.AppointmentInfo?.AppointmentDate | date:'dd/MM/yyyy, hh:mm a' }}
+        </span> </div>
+    </div>
+    <div class="info-item"> <gho-icon>person_outline</gho-icon>
+      <div> <span class="info-label">Age / Gender</span> <span class="separator">:</span> <span class="info-value"> {{
+          summary.AppointmentInfo?.Age }} / {{ summary.AppointmentInfo?.Gender }}
+        </span> </div>
+    </div>
+    <div class="info-item"> <gho-icon>person</gho-icon>
+      <div> <span class="info-label">Consulted By</span> <span class="separator">:</span> <span class="info-value"> {{
+          summary.AppointmentInfo?.Title }} {{ summary.AppointmentInfo?.Doctor }}
+        </span> </div>
+    </div>
+    <div class="info-item">
+      <gho-icon>phone</gho-icon>
+      <div>
+        <span class="info-label">Contact No.</span>
+        <span class="separator">:</span>
+        <span class="info-value phone-number">
+          {{ summary.AppointmentInfo?.PPhone }}
+        </span>
+      </div>
+    </div>
+    <div class="info-item"> <gho-icon>medical_services</gho-icon>
+      <div> <span class="info-label">Specialty</span> <span class="separator">:</span> <span class="info-value">
+          {{ summary.AppointmentInfo?.Specialty }} </span> </div>
+    </div>
+  </div>
+  @if (summary.PresentComplaints) { <div class="summary-card complaint">
+    <div class="card-header"> <gho-icon>assignment</gho-icon> <span>CHIEF COMPLAINT / SYMPTOMS</span> </div>
+    <div class="card-content">
+      <p> {{ summary.PresentComplaints }} </p>
+    </div>
+  </div> }
+  @if (summary.PhysicalExaminations)
+  { <div class="summary-card examination">
+    <div class="card-header"> <gho-icon>accessibility</gho-icon> <span>PHYSICAL EXAMINATION</span> </div>
+    <div class="card-content">
+      <p class="preserve-line-breaks"> {{ summary.PhysicalExaminations }} </p>
+    </div>
+  </div> }
+  @if (summary.Diagnosis) { <div class="summary-card diagnosis">
+    <div class="card-header"> <gho-icon>medical_information</gho-icon> <span>CURRENT DIAGNOSIS</span> </div>
+    <div class="card-content">
+      <p> {{ summary.Diagnosis }} </p>
+    </div>
+  </div> }
+  @if (summary.TreatmentSummary) { <div class="summary-card treatment">
+    <div class="card-header"> <gho-icon>clinical_notes</gho-icon> <span>CLINICAL NOTES</span> </div>
+    <div class="card-content">
+      <p class="preserve-line-breaks"> {{ summary.TreatmentSummary }} </p>
+    </div>
+  </div> }
+
+  @if (summary.AIDiagnosis) {
+  <div class="summary-card ai-diagnosis">
+    <div class="card-header">
+      <gho-icon>auto_awesome</gho-icon>
+      <span>Summary</span>
+    </div>
+
+    <div class="card-content ai-diagnosis-content" [innerHTML]="formatAiDiagnosis(summary.AIDiagnosis)">
+    </div>
+  </div>
+  }
+
+  @if (summary.FollowUpInfo) { <div class="summary-card followup">
+    <div class="card-header"> <gho-icon>event</gho-icon> <span>FOLLOW-UP</span> </div>
+    <div class="card-content">
+      <p class="preserve-line-breaks"> {{ summary.FollowUpInfo }} </p>
+    </div>
+  </div> }
+  @if (summary.TreatmentPlan) { <div class="summary-card treatment-plan">
+    <div class="card-header"> <gho-icon>event</gho-icon> <span>TREATMENT PLAN</span> </div>
+    <div class="card-content">
+      <p class="preserve-line-breaks"> {{ summary.TreatmentPlan }} </p>
+    </div>
+  </div> }
+
+
+  @if (prescriptionList.length > 0) {
+  <div class="summary-card prescription-card">
+    <div class="card-header">
+      <gho-icon>medication</gho-icon>
+      <span>PRESCRIPTION ORDERS</span>
+    </div>
+    <div class="card-content table-wrapper">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th class="serial-column">S.No</th>
+            <th>Medicine</th>
+            <th>Dosage</th>
+            <th>Medicine Route</th>
+            <th>Duration</th>
+            <th class="quantity-column">Qty</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of prescriptionList; track $index) {
+          <tr>
+            <td class="serial-column">
+              {{ $index + 1 }}
+            </td>
+            <td>
+              {{ item.medicine }}
+            </td>
+            <td class="quantity-column">
+              {{ item.dosage }}
+            </td>
+            <td class="quantity-column">
+              {{ item.medicineRoute }}
+            </td>
+            <td class="quantity-column">
+              {{ item.duration }}
+            </td>
+            <td class="quantity-column">
+              {{ item.quantity }}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  }
+  @if (labList.length > 0) {
+  <div class="summary-card lab-card">
+    <div class="card-header">
+      <gho-icon>science</gho-icon>
+      <span>LAB ORDERS</span>
+    </div>
+    <div class="card-content table-wrapper">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th class="serial-column">S.No</th>
+            <th>Test</th>
+            <th>Provider Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of labList; track $index) {
+          <tr>
+            <td class="serial-column">
+              {{ $index + 1 }}
+            </td>
+
+            <td>
+              {{ item.testName }}
+            </td>
+
+            <td>
+              {{ item.notes || '—' }}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  }
+  <div class="doctor-signature">
+    <img class="signature-image" [src]="summary.AppointmentInfo?.sig" alt="Doctor signature">
+    <div class="signature-line"></div>
+    <strong>{{ summary.AppointmentInfo?.Doctor }}</strong>
+    <span> {{summary.AppointmentInfo?.Specialty}}</span>
+  </div>
+</div>

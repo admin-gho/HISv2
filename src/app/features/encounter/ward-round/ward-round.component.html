@@ -1,0 +1,239 @@
+<div class="wr">
+
+  <!-- ===== sticky header: patient, status, scribe ===== -->
+  <header class="wr-head">
+    <div class="wr-patient">
+      <span class="wr-avatar" aria-hidden="true">{{ initials() }}</span>
+      <div class="wr-id">
+        <div class="wr-name">{{ patientName() || patientId() }}</div>
+        <div class="wr-meta">
+          @if (ageSex()) { <span>{{ ageSex() }}</span> }
+          @if (ward() || bedNo()) { <span><gho-icon>bed</gho-icon>{{ ward() }}@if (bedNo()) { · Bed {{ bedNo() }} }</span> }
+          <span><gho-icon>badge</gho-icon>{{ patientId() }}</span>
+          @if (doctorName()) { <span><gho-icon>person</gho-icon>Dr. {{ doctorName() }}</span> }
+        </div>
+      </div>
+
+      <span class="wr-status" [class]="'wr-status wr-st-' + status().cls">
+        <gho-icon>{{ status().icon }}</gho-icon>{{ status().text }}
+        @if (status().cls === 'saved' && lastSaved()) { <small>{{ lastSaved() | date: 'h:mm a' }}</small> }
+      </span>
+
+      <gs-scribe-menu class="wr-scribe" [(encounterId)]="encounterId" [mode]="WardRound" [mrn]="patientId()"
+        [isvoiceexists]="isScribe()" [disabled]="locked()" (encounterCreated)="refresh($event)" (completed)="refresh($event)" />
+    </div>
+
+    @if (busy()) { <progress class="gho-bar" aria-label="Loading"></progress> }
+  </header>
+
+  <!-- ===== messages ===== -->
+  @if (!encounterId()) {
+    <div class="wr-note wr-info"><gho-icon>info</gho-icon>Start the encounter from the scribe menu to record and save this ward round.</div>
+  }
+  @if (signOff(); as so) {
+    <div class="wr-note wr-info"><gho-icon>verified</gho-icon>
+      Signed off@if (so.by) { by <strong>{{ so.by }}</strong> }@if (so.at) { on {{ so.at | date: 'MMM d, y · h:mm a' }} } — the ward round is read-only.</div>
+  } @else if (done()) {
+    <div class="wr-note wr-info"><gho-icon>lock</gho-icon>This encounter is completed — the ward round is read-only.</div>
+  }
+  @if (error()) {
+    <div class="wr-note wr-error" role="alert"><gho-icon>error</gho-icon><span>{{ error() }}</span>
+      <button class="gho-btn gho-btn-icon" type="button" (click)="error.set('')" aria-label="Dismiss"><gho-icon>close</gho-icon></button></div>
+  }
+  @if (message()) {
+    <div class="wr-note wr-ok" role="status"><gho-icon>check_circle</gho-icon><span>{{ message() }}</span></div>
+  }
+
+  @if (!(locked() && savedVitals().length)) {
+  <!-- ===== vitals (gs-vitals-menu) ===== -->
+  <section class="wr-card wr-vitals" [class.wr-ro-vitals]="locked()" [attr.inert]="locked() ? '' : null">
+    <gs-vitals-menu [patientId]="patientId()" [encounterId]="encounterId()" (postsave)="setvitalid($event)" />
+  </section>
+  }
+
+  <!-- ===== AI review + transcript ===== -->
+  @if (!locked() && (scribeCount() || transcript())) {
+    <section class="wr-ai">
+      @if (scribeCount()) {
+        <div class="wr-ai-row">
+          <gho-icon>auto_awesome</gho-icon>
+          <span><strong>{{ scribeCount() }}</strong> field(s) have scribe notes — shown in blue in each field title.</span>
+        </div>
+      }
+      @if (transcript()) {
+        <details class="wr-transcript">
+          <summary><gho-icon>subject</gho-icon>Transcript</summary>
+          <p>{{ transcript() }}</p>
+          <button class="gho-btn gho-btn-text" type="button" (click)="copyTranscript()"><gho-icon>content_copy</gho-icon>Copy</button>
+        </details>
+      }
+    </section>
+  }
+
+  @if (locked()) {
+  <!-- ===== read-only note (signed off / completed) ===== -->
+  <div class="wr-read">
+    @if (savedVitals().length) {
+      <section class="wr-rcard">
+        <h3 class="wr-rhead"><gho-icon>monitor_heart</gho-icon>Vitals
+          @if (data().VitalsAt) { <span class="wr-rtime"><gho-icon>schedule</gho-icon>{{ data().VitalsAt | date: 'MMM d, y · h:mm a' }}</span> }
+        </h3>
+        <div class="wr-vgrid">
+          @for (v of savedVitals(); track v.Key) {
+            <div class="wr-vital">
+              <div class="wr-rlabel">{{ v.Label }}</div>
+              <div class="wr-vcur">{{ v.Current }}@if (v.Unit) { <span class="wr-runit">{{ v.Unit }}</span> }</div>
+              @if (v.Previous) { <div class="wr-vprev">Previous {{ v.Previous }}</div> }
+            </div>
+          }
+        </div>
+      </section>
+    }
+    @for (sec of readView(); track sec.name) {
+      <section class="wr-rcard">
+        <h3 class="wr-rhead"><gho-icon>{{ sec.icon }}</gho-icon>{{ sec.name }}</h3>
+        <div class="wr-rgrid">
+          @for (f of sec.fields; track f.key) {
+            @let v = val(f.key);
+            @let ls = lines(v);
+            <div class="wr-ritem" [class.wide]="isWide(f, v)">
+              @if (!sameAsTitle(f.label, sec.name)) { <div class="wr-rlabel">{{ f.label }}</div> }
+            @if (f.type === 'choice') {
+              <div class="wr-rpills">@for (x of items(v); track $index) { <span class="wr-rpill">{{ x }}</span> }</div>
+            } @else if (ls.length > 1) {
+              <ul class="wr-rlist">@for (l of ls; track $index) { <li>{{ l }}</li> }</ul>
+            } @else {
+              <p class="wr-rval">{{ v }}@if (f.suffix) { <span class="wr-runit">{{ f.suffix }}</span> }</p>
+            }
+            </div>
+          }
+        </div>
+      </section>
+    } @empty {
+      @if (!savedVitals().length) { <div class="wr-rcard wr-rempty"><gho-icon>notes</gho-icon>Nothing was recorded in this note.</div> }
+    }
+  </div>
+  } @else {
+  <div class="wr-body">
+    <!-- ===== sections ===== -->
+    <div class="wr-sections">
+      @for (g of groups; track g.name) {
+        @let p = progress()[g.name];
+        <section class="wr-card">
+          <h3 class="wr-card-title">
+            <gho-icon>{{ g.icon }}</gho-icon>{{ g.name }}
+            <span class="wr-count" [class.complete]="p.filled === p.total">{{ p.filled }}/{{ p.total }}</span>
+            @if (g.name === 'Intake & Output' && balance() !== null) {
+              <span class="wr-balance" [class.neg]="balance()! < 0">
+                Balance {{ balance()! > 0 ? '+' : '' }}{{ balance() }} ml
+              </span>
+            }
+          </h3>
+
+          <div class="wr-grid">
+            @for (f of fieldsOf(g.name); track f.key) {
+              @let v = data()[f.key];
+              @let src = sources()[f.key];
+              @let sc = scribe()[f.key];
+              <div class="wr-field" [class.wide]="f.type === 'area' || f.type === 'choice' || !!sc">
+
+                <!-- title: label + scribed text in colour -->
+                <div class="wr-title">
+                  <span class="wr-label">{{ f.label }}@if (f.suffix) { <small>({{ f.suffix }})</small> }</span>
+                  @if (src) { <span class="wr-src" title="Entered manually">M</span> }
+                  @if (sc) {
+                    <span class="wr-scribed" title="From scribe (read-only)">
+                      <gho-icon aria-hidden="true">auto_awesome</gho-icon>{{ sc }}@if (f.suffix) { {{ ' ' + f.suffix }} }
+                    </span>
+                  }
+                </div>
+
+                @if (f.type === 'choice') {
+                  <div class="wr-choices" role="radiogroup" [attr.aria-label]="f.label">
+                    @for (o of f.options; track o) {
+                      <button type="button" role="radio" class="wr-choice" [class.on]="v === o"
+                        [attr.aria-checked]="v === o" [disabled]="locked()" (click)="pick(f, o)">
+                        @if (v === o) { <gho-icon>check</gho-icon> }{{ o }}
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <div class="gho-field">
+                    @switch (f.type) {
+                      @case ('area') {
+                        <textarea class="gho-autosize gho-control"
+                          [placeholder]="f.placeholder ?? ''" [disabled]="locked()" [attr.aria-label]="f.label"
+                          [value]="v" (input)="setField(f.key, $any($event.target).value)" rows="2" style="--min-rows: 2; --max-rows: 12"></textarea>
+                      }
+                      @case ('number') {
+                        <input class="gho-control" type="number" inputmode="numeric" min="0" [placeholder]="f.placeholder ?? ''"
+                          [disabled]="locked()" [attr.aria-label]="f.label" [value]="v" (input)="setField(f.key, $any($event.target).value)">
+                      }
+                      @default {
+                        <input class="gho-control" [placeholder]="f.placeholder ?? ''" [disabled]="locked()" [attr.aria-label]="f.label"
+                          [value]="v" (input)="setField(f.key, $any($event.target).value)">
+                      }
+                    }
+                    @if (f.suffix) { <span class="gho-suffix">{{ f.suffix }}</span> }
+                    @if (v && !locked()) {
+                      <button type="button" class="gho-suffix gho-btn gho-btn-icon wr-clear" (click)="clearField(f.key)"
+                        [attr.aria-label]="'Clear ' + f.label"><gho-icon>close</gho-icon></button>
+                    }
+                  </div>
+
+                  @if (f.quick && !locked()) {
+                    <div class="wr-quick">
+                      @for (q of f.quick; track q) {
+                        <button type="button" class="wr-chip" [class.on]="v.split(', ').includes(q)" (click)="pick(f, q)">{{ q }}</button>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- ===== sticky footer ===== -->
+  <footer class="wr-foot">
+    <span class="wr-foot-info">
+      {{ totalFilled() }} field(s) filled
+      @if (scribeCount() && !locked()) { · <span class="wr-ai-text">{{ scribeCount() }} from scribe</span> }
+      @if (dirty() && !locked()) { · <strong>unsaved changes</strong> }
+    </span>
+    @if (!locked()) { <span class="wr-hint">Ctrl + S</span> }
+    @if (!locked()) {
+      <button class="gho-btn gho-btn-filled" type="button" (click)="save()" [disabled]="!canSave()">
+      <gho-icon>save</gho-icon>Save ward round
+    </button>
+      <button type="button" class="gho-btn gho-btn-outline wr-signoff" (click)="signoff()" [disabled]="!canSignOff()">
+        <gho-icon>verified</gho-icon>Sign off
+      </button>
+    } @else {
+      <span class="wr-ro"><gho-icon>lock</gho-icon>Read-only</span>
+    }
+  </footer>
+</div>
+
+<!-- ===== sign off dialog ===== -->
+@if (confirmOpen()) {
+  <div class="wr-dlg-back" (click)="cancelSignOff()">
+    <div class="wr-dlg" role="alertdialog" aria-modal="true" aria-labelledby="wr-dlg-title" aria-describedby="wr-dlg-msg"
+         ghoModal (click)="$event.stopPropagation()">
+      <span class="wr-dlg-icon"><gho-icon>verified</gho-icon></span>
+      <h2 id="wr-dlg-title">Sign off {{ noteName }}?</h2>
+      <p id="wr-dlg-msg">Once signed off, this {{ noteName }} is locked and can't be edited. The vitals currently shown are saved with it.</p>
+
+      <div class="wr-dlg-actions">
+        <button type="button" class="gho-btn gho-btn-outline wr-dlg-cancel" (click)="cancelSignOff()">Cancel</button>
+        <button type="button" class="gho-btn gho-btn-filled wr-dlg-ok" data-autofocus [disabled]="signLoading()" (click)="confirmSignOff()">
+          <gho-icon>verified</gho-icon>Sign off
+        </button>
+      </div>
+    </div>
+  </div>
+}

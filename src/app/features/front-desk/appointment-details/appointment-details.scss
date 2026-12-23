@@ -1,0 +1,77 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.appointment-card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+
+    .card-title {
+     font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+
+      .badge-icon {
+        font-size: 12px;
+        width: 18px;
+        height: 18px;
+      }
+
+      &.verified {
+        background-color: #ecfdf5;
+        color: #10b981;
+      }
+    }
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      align-items: baseline;
+
+      .provider-info {
+        display: flex;
+        flex-direction: column;
+
+        .provider-name {
+          color: #334155;
+        }
+
+       
+      }
+    }
+  }
+
+  .card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+
+  }
+}

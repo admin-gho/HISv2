@@ -1,0 +1,22 @@
+<header class="scribe-header">
+  <div class="brand">
+    <strong>GHOScribe</strong>
+    <span>Clinical documentation</span>
+  </div>
+  <div class="scribe-actions">
+    <button class="gho-btn gho-btn-outline" type="button" (click)="openInNewWindow()" aria-label="Open GHOScribe in a new window">
+      Open in new window
+    </button>
+    <button type="button" class="close-button" (click)="close()" aria-label="Close GHOScribe">&times;</button>
+  </div>
+</header>
+
+<section class="scribe-body">
+  <iframe
+    [src]="safeUrl"
+    title="GHOScribe consultation"
+    allow="microphone; camera"
+    loading="eager"
+    referrerpolicy="no-referrer"
+  ></iframe>
+</section>

@@ -1,0 +1,331 @@
+<section class="dc" aria-label="Drug chart">
+  <!-- ===== header ===== -->
+  <header class="dc-head">
+    <div class="dc-title">
+      <h2>Drug chart</h2>
+      <div class="dc-pt">
+        @if (patientName()) { <b>{{ patientName() }}</b> }
+        @if (ageSex()) { <span>{{ ageSex() }}</span> }
+        @if (patientId()) { <span>MRN {{ patientId() }}</span> }
+        @if (bed()) { <span><gho-icon>bed</gho-icon>{{ bed() }}</span> }
+        @if (allergies()) { <span class="dc-allergy"><gho-icon>warning</gho-icon>Allergy: {{ allergies() }}</span> }
+      </div>
+    </div>
+    <span class="dc-spacer"></span>
+    <div class="dc-date">
+      <button class="gho-btn gho-btn-icon" type="button" (click)="shiftDay(-1)" aria-label="Previous day"><gho-icon>chevron_left</gho-icon></button>
+      <label class="dc-date-pick">
+        <gho-icon>calendar_today</gho-icon>
+        <span>{{ isToday() ? 'Today, ' : '' }}{{ day() + 'T12:00:00' | date: 'EEE, MMM d' }}</span>
+        <input type="date" [value]="day()" (change)="pickDay($any($event.target).value)" aria-label="Chart date">
+      </label>
+      <button class="gho-btn gho-btn-icon" type="button" (click)="shiftDay(1)" aria-label="Next day"><gho-icon>chevron_right</gho-icon></button>
+      @if (!isToday()) { <button type="button" class="gho-btn gho-btn-text dc-today" (click)="today()">Today</button> }
+    </div>
+    <button type="button" class="gho-btn gho-btn-outline dc-light" (click)="openAdd()" [disabled]="!admissionId()">
+      <gho-icon>add</gho-icon>Add medication
+    </button>
+  </header>
+
+  <!-- ===== summary + filters ===== -->
+  <div class="dc-bar">
+    <div class="dc-stats">
+      <span class="dc-stat due"><i></i><b>{{ counts().due }}</b> due now</span>
+      <span class="dc-stat overdue" [class.zero]="!counts().overdue"><i></i><b>{{ counts().overdue }}</b> overdue</span>
+      <span class="dc-stat given"><i></i><b>{{ counts().given }}</b> given</span>
+      @if (isToday() && counts().review) {
+        <span class="dc-stat review"><gho-icon>rate_review</gho-icon><b>{{ counts().review }}</b> to review</span>
+      }
+    </div>
+    <span class="dc-spacer"></span>
+    <div class="dc-seg" role="tablist" aria-label="Show">
+      <button type="button" role="tab" [class.on]="filter() === 'active'" [attr.aria-selected]="filter() === 'active'" (click)="filter.set('active')">Active <span>{{ counts().active }}</span></button>
+      <button type="button" role="tab" [class.on]="filter() === 'stopped'" [attr.aria-selected]="filter() === 'stopped'" (click)="filter.set('stopped')">Stopped <span>{{ counts().stopped }}</span></button>
+      <button type="button" role="tab" [class.on]="filter() === 'all'" [attr.aria-selected]="filter() === 'all'" (click)="filter.set('all')">All <span>{{ counts().all }}</span></button>
+    </div>
+    <label class="dc-search">
+      <gho-icon>search</gho-icon>
+      <input type="search" placeholder="Search drug" aria-label="Search drug" [value]="search()" (input)="search.set($any($event.target).value)">
+    </label>
+  </div>
+
+  @if (loading()) { <progress class="gho-bar dc-progress" aria-label="Loading"></progress> }
+  @if (error()) {
+    <div class="dc-error" role="alert"><gho-icon>error_outline</gho-icon><span>{{ error() }}</span>
+      <button class="gho-btn gho-btn-text" type="button" (click)="load()">Retry</button></div>
+  }
+
+  <!-- ===== chart ===== -->
+  @let cols = columns();
+  @let scheduled = scheduledRows();
+  @let prnRows = prnList();
+
+  <div class="dc-grid" role="table" aria-label="Scheduled medications" [style.--dc-cols]="cols.length || 1">
+    <div class="dc-row dc-hrow" role="row">
+      <span role="columnheader">Medication</span>
+      @for (t of cols; track t) { <span role="columnheader" class="dc-hcell">{{ clock(t) }}</span> }
+      @if (!cols.length) { <span role="columnheader" class="dc-hcell">Doses</span> }
+    </div>
+
+    @if (loading() && !meds().length) {
+      @for (s of [1, 2, 3, 4]; track s) { <div class="dc-skel"><i></i><i></i></div> }
+    }
+
+    @for (r of scheduled; track r.med.DrugChartId) {
+      <div class="dc-row" role="row" [class.stopped]="r.stopped">
+        <ng-container *ngTemplateOutlet="medCell; context: { $implicit: r }" />
+        @for (t of cols; track t) {
+          @let s = slotAt(r, t);
+          <span role="cell" class="dc-cellwrap">
+            @if (s) {
+              <button type="button" class="dc-cell" [attr.data-s]="s.state" [disabled]="!!s.admin || s.state === 'stopped' || s.state === 'off' || isFuture()"
+                [title]="slotTip(r, s)" (click)="openGive(r, s)" [attr.aria-label]="r.med.DrugName + ' ' + clock(t) + ': ' + stateLabel(s.state)">
+                <span class="dc-ctime">{{ clock(t) }}</span>
+                @switch (s.state) {
+                  @case ('given') { <gho-icon>check_circle</gho-icon><small>{{ timeOf(s.admin?.AdministeredAt) }}</small> }
+                  @case ('held') { <gho-icon>pause_circle</gho-icon><small>Held</small> }
+                  @case ('refused') { <gho-icon>cancel</gho-icon><small>Refused</small> }
+                  @case ('due') { <gho-icon>vaccines</gho-icon><small>Give</small> }
+                  @case ('overdue') { <gho-icon>schedule</gho-icon><small>Overdue</small> }
+                  @case ('missed') { <gho-icon>remove_circle_outline</gho-icon><small>Not given</small> }
+                  @case ('stopped') { <gho-icon>block</gho-icon><small>Stopped</small> }
+                  @default { <gho-icon>radio_button_unchecked</gho-icon> }
+                }
+              </button>
+            }
+          </span>
+        }
+        @if (!cols.length) { <span role="cell" class="dc-cellwrap dc-muted">No times set</span> }
+      </div>
+    } @empty {
+      @if (!loading() && !prnRows.length) {
+        <div class="dc-empty">
+          <span class="dc-empty-icon"><gho-icon>medication</gho-icon></span>
+          <b>{{ search() ? 'No medications match' : filter() === 'stopped' ? 'No stopped medications' : 'No medications charted' }}</b>
+          @if (!search() && filter() !== 'stopped' && admissionId()) {
+            <button type="button" class="gho-btn gho-btn-outline dc-light" (click)="openAdd()"><gho-icon>add</gho-icon>Add medication</button>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <!-- ===== PRN / STAT ===== -->
+  @if (prnRows.length) {
+    <h3 class="dc-sub"><gho-icon>schedule_send</gho-icon>As needed (PRN / STAT)</h3>
+    <div class="dc-prn">
+      @for (r of prnRows; track r.med.DrugChartId) {
+        <div class="dc-row dc-prow" [class.stopped]="r.stopped">
+          <ng-container *ngTemplateOutlet="medCell; context: { $implicit: r }" />
+          <div class="dc-doses">
+            @for (a of r.prnDoses; track a.AdminId) {
+              <span class="dc-dose" [attr.data-s]="a.Status.toLowerCase()" [title]="'Instructed by ' + (a.InstructedBy || '—') + (a.Notes ? ' · ' + a.Notes : '')">
+                <gho-icon>{{ a.Status === 'Given' ? 'check_circle' : a.Status === 'Held' ? 'pause_circle' : 'cancel' }}</gho-icon>
+                {{ timeOf(a.AdministeredAt) }}@if (a.Dose) { · {{ a.Dose }} }
+              </span>
+            } @empty { <span class="dc-muted">Not given {{ isToday() ? 'today' : 'this day' }}</span> }
+            @if (canGivePrn(r)) {
+              <button type="button" class="gho-btn gho-btn-outline dc-light dc-give" (click)="openGive(r, null)"><gho-icon>vaccines</gho-icon>Give dose</button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- legend -->
+  @if (scheduled.length) {
+    <div class="dc-legend" aria-hidden="true">
+      <span data-s="given"><gho-icon>check_circle</gho-icon>Given</span>
+      <span data-s="due"><gho-icon>vaccines</gho-icon>Due (±1 h)</span>
+      <span data-s="overdue"><gho-icon>schedule</gho-icon>Overdue</span>
+      <span data-s="held"><gho-icon>pause_circle</gho-icon>Held</span>
+      <span data-s="refused"><gho-icon>cancel</gho-icon>Refused</span>
+      <span data-s="upcoming"><gho-icon>radio_button_unchecked</gho-icon>Scheduled</span>
+    </div>
+  }
+
+  @if (toast()) { <div class="dc-toast" role="status"><gho-icon>check_circle</gho-icon>{{ toast() }}</div> }
+</section>
+
+<!-- ===== medication cell (name, dose, day, review, actions) ===== -->
+<ng-template #medCell let-r>
+  <div class="dc-med" role="cell">
+    <div class="dc-med-main">
+      <div class="dc-name">
+        <span>{{ r.med.DrugName }}</span>
+        @if (r.stopped) { <em class="dc-pill stop">Stopped</em> }
+        @else if (r.continued) { <em class="dc-pill ok" [title]="'Continued by ' + (r.med.LastContinuedBy || '—') + ' at ' + timeOf(r.med.LastContinuedAt)"><gho-icon>done</gho-icon>Continued</em> }
+        @else if (isToday()) { <em class="dc-pill review">Review</em> }
+      </div>
+      <div class="dc-rx">
+        <b>{{ r.med.Dose }}</b><span>{{ r.med.Route }}</span><span>{{ r.med.Frequency }}</span>
+        @if (r.day > 0) { <span>Day {{ r.day }}</span> }
+      </div>
+      @if (r.stopped) {
+        <div class="dc-note stop">Stopped {{ r.med.StoppedAt | date: 'MMM d, h:mm a' }}@if (r.med.StoppedBy) { · {{ r.med.StoppedBy }} }@if (r.med.StopReason) { · {{ r.med.StopReason }} }</div>
+      } @else {
+        <div class="dc-note">
+          @if (r.med.PrescribedBy) { {{ r.med.PrescribedBy }} }
+          @if (r.med.Instructions) { · {{ r.med.Instructions }} }
+        </div>
+      }
+    </div>
+    @if (!r.stopped) {
+      <div class="dc-acts">
+        @if (isToday() && !r.continued) {
+          <button type="button" class="gho-btn gho-btn-outline dc-light dc-sm" (click)="openContinue(r.med)"><gho-icon>update</gho-icon>Continue</button>
+        }
+        <gho-menu label="More actions" align="end">
+          <button trigger class="gho-btn gho-btn-icon" type="button" aria-label="More actions"><gho-icon>more_vert</gho-icon></button>
+          @if (isToday() && r.continued) { <button role="menuitem" type="button" class="gho-menu-item" (click)="openContinue(r.med)"><gho-icon>update</gho-icon>Continue again</button> }
+          <button role="menuitem" type="button" class="gho-menu-item dc-danger" (click)="openStop(r.med)"><gho-icon>block</gho-icon>Stop medication</button>
+        </gho-menu>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<!-- ===== dialog ===== -->
+@if (dialog(); as d) {
+  <div class="dc-back" (click)="closeDialog()">
+    <form class="dc-dlg" role="dialog" aria-modal="true" aria-labelledby="dc-dlg-title" ghoModal
+      (click)="$event.stopPropagation()" (submit)="$event.preventDefault(); submit()">
+      <header class="dc-dlg-head" [attr.data-k]="d.kind">
+        <span class="dc-dlg-icon"><gho-icon>{{ d.kind === 'give' ? 'vaccines' : d.kind === 'continue' ? 'update' : d.kind === 'stop' ? 'block' : 'medication' }}</gho-icon></span>
+        <div>
+          <h2 id="dc-dlg-title">
+            @switch (d.kind) {
+              @case ('give') { {{ d.time ? 'Record dose · ' + clock(d.time) : 'Give dose' }} }
+              @case ('continue') { Continue medication }
+              @case ('stop') { Stop medication }
+              @default { Add medication }
+            }
+          </h2>
+          @if (d.med) { <p><b>{{ d.med.DrugName }}</b> · {{ d.med.Dose }} {{ d.med.Route }} {{ d.med.Frequency }}</p> }
+        </div>
+        <button type="button" class="gho-btn gho-btn-icon dc-x" (click)="closeDialog()" aria-label="Close"><gho-icon>close</gho-icon></button>
+      </header>
+
+      <div class="dc-dlg-body">
+        @switch (d.kind) {
+          @case ('give') {
+            <div class="dc-f">
+              <span class="dc-l">Outcome</span>
+              <div class="dc-seg dc-seg-full">
+                @for (o of ['Given', 'Held', 'Refused']; track o) {
+                  <button type="button" [class.on]="d.status === o" [attr.data-o]="o" (click)="patch({ status: $any(o) })">{{ o }}</button>
+                }
+              </div>
+            </div>
+            <div class="dc-two">
+              <label class="dc-f"><span class="dc-l">Time</span><input type="time" required [value]="d.givenAt" (input)="patch({ givenAt: $any($event.target).value })"></label>
+              @if (d.status === 'Given') {
+                <label class="dc-f"><span class="dc-l">Dose given</span><input required [value]="d.dose" (input)="patch({ dose: $any($event.target).value })"></label>
+              }
+            </div>
+          }
+          @case ('continue') {
+            <p class="dc-msg">Continue <b>{{ d.med?.DrugName }}</b> as charted. This records that it was reviewed today.</p>
+          }
+          @case ('stop') {
+            <p class="dc-msg dc-warn"><gho-icon>warning</gho-icon>No further doses can be given after it is stopped.</p>
+            <div class="dc-f">
+              <span class="dc-l">Reason <i>*</i></span>
+              <div class="dc-chips">
+                @for (q of ['Course completed', 'Adverse reaction', 'Changed to oral', 'Not effective', 'Discharged']; track q) {
+                  <button type="button" [class.on]="d.reason === q" (click)="patch({ reason: q })">{{ q }}</button>
+                }
+              </div>
+              <input placeholder="Or type a reason" [value]="d.reason" (input)="patch({ reason: $any($event.target).value })" aria-label="Stop reason">
+            </div>
+          }
+          @default {
+            <label class="dc-f"><span class="dc-l">Drug <i>*</i></span><input required placeholder="e.g. Ceftriaxone" [value]="d.drug" (input)="patch({ drug: $any($event.target).value })"></label>
+            <div class="dc-two">
+              <label class="dc-f"><span class="dc-l">Dose <i>*</i></span><input required placeholder="1 g" [value]="d.dose" (input)="patch({ dose: $any($event.target).value })"></label>
+              <label class="dc-f"><span class="dc-l">Route</span>
+                <select [value]="d.route" (change)="patch({ route: $any($event.target).value })">
+                  @for (o of routes; track o) { <option [value]="o" [selected]="o === d.route">{{ o }}</option> }
+                </select></label>
+            </div>
+            <div class="dc-two">
+              <label class="dc-f"><span class="dc-l">Frequency</span>
+                <select [value]="d.frequency" (change)="setFrequency($any($event.target).value)">
+                  @for (o of frequencies; track o) { <option [value]="o" [selected]="o === d.frequency">{{ o }}</option> }
+                </select></label>
+              <label class="dc-f"><span class="dc-l">Start date</span><input type="date" [value]="d.startDate" (input)="patch({ startDate: $any($event.target).value })"></label>
+            </div>
+            @if (d.frequency !== 'PRN' && d.frequency !== 'STAT') {
+              <div class="dc-f">
+                <div class="dc-l dc-lrow">
+                  <span>Times</span>
+                  @if (freqDefaults().length) {
+                    <button type="button" class="dc-mini-link" (click)="useDefaultTimes()">Use {{ d.frequency }} defaults</button>
+                  }
+                </div>
+                <div class="dc-opts" role="group" aria-label="Times">
+                  @for (t of timeButtons(); track t) {
+                    <button type="button" class="dc-opt" [class.on]="hasTime(t)" [class.def]="freqDefaults().includes(t)"
+                      [attr.aria-pressed]="hasTime(t)" (click)="toggleTime(t)">
+                      @if (hasTime(t)) { <gho-icon>check</gho-icon> }{{ clock(t) }}
+                    </button>
+                  }
+                </div>
+                <input placeholder="Or type times, e.g. 06:00, 18:00" aria-label="Times" [value]="d.times"
+                  (input)="patch({ times: $any($event.target).value })">
+                @if (timesWarning()) { <span class="dc-hintline"><gho-icon>info</gho-icon>{{ timesWarning() }}</span> }
+              </div>
+            }
+            <div class="dc-f">
+              <span class="dc-l">Instructions</span>
+              @for (g of instructionGroups; track g.title) {
+                <div class="dc-opt-group">
+                  <span class="dc-opt-title">{{ g.title }}</span>
+                  <div class="dc-opts" role="group" [attr.aria-label]="g.title">
+                    @for (x of g.items; track x) {
+                      <button type="button" class="dc-opt" [class.on]="hasInstruction(x)" [attr.aria-pressed]="hasInstruction(x)"
+                        (click)="toggleInstruction(x)">
+                        @if (hasInstruction(x)) { <gho-icon>check</gho-icon> } @else { <gho-icon>add</gho-icon> }{{ x }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+              <textarea rows="2" placeholder="Pick above or type, e.g. after food, check BP before" aria-label="Instructions"
+                [value]="d.instructions" (input)="patch({ instructions: $any($event.target).value })"></textarea>
+            </div>
+          }
+        }
+
+        <label class="dc-f">
+          <span class="dc-l">{{ d.kind === 'add' ? 'Prescribed by' : 'Instructed by' }} <i>*</i></span>
+          <input required list="dc-instructors" placeholder="Doctor's name" [value]="d.instructedBy" (input)="patch({ instructedBy: $any($event.target).value })">
+          <datalist id="dc-instructors">@for (n of instructors(); track n) { <option [value]="n"></option> }</datalist>
+        </label>
+
+        @if (d.kind === 'give' || d.kind === 'continue') {
+          <label class="dc-f">
+            <span class="dc-l">{{ d.kind === 'give' && d.status !== 'Given' ? 'Reason' : 'Notes' }} @if (d.kind === 'give' && d.status !== 'Given') { <i>*</i> }</span>
+            <input [placeholder]="d.kind === 'give' && d.status !== 'Given' ? 'Why was it ' + d.status.toLowerCase() + '?' : 'Optional'"
+              [value]="d.notes" (input)="patch({ notes: $any($event.target).value })">
+          </label>
+        }
+        @if (userName() && d.kind === 'give') { <p class="dc-by"><gho-icon>person</gho-icon>Recorded by {{ userName() }}</p> }
+        @if (dialogError()) { <p class="dc-dlg-err" role="alert"><gho-icon>error_outline</gho-icon>{{ dialogError() }}</p> }
+      </div>
+
+      <footer class="dc-dlg-foot">
+        <button type="button" class="gho-btn gho-btn-outline dc-light" (click)="closeDialog()" [disabled]="saving()">Cancel</button>
+        <button type="submit" class="gho-btn gho-btn-filled dc-ok" [attr.data-k]="d.kind" [disabled]="!dialogValid() || saving()">
+          @switch (d.kind) {
+            @case ('give') { <span>{{ d.status === 'Given' ? 'Record dose' : 'Mark ' + d.status.toLowerCase() }}</span> }
+            @case ('continue') { <span>Continue</span> }
+            @case ('stop') { <span>Stop medication</span> }
+            @default { <span>Add to chart</span> }
+          }
+        </button>
+      </footer>
+    </form>
+  </div>
+}

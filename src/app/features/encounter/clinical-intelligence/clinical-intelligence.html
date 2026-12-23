@@ -1,0 +1,383 @@
+<div class="ci" [class.busy]="loading()">
+
+  <!-- ================= header ================= -->
+  <header class="ci-head">
+    <div class="ci-title">
+      <span class="ci-title-icon"><gho-icon>psychology</gho-icon></span>
+      <div>
+        <h2>Clinical intelligence</h2>
+        <span>{{ patientName() || 'Patient' }}{{ ageSex() ? ' · ' + ageSex() : '' }}@if (updatedAt()) { · updated {{ updatedAt() | date:'h:mm a' }} }</span>
+      </div>
+    </div>
+
+    @if (allergies().length) {
+      <div class="ci-allergy" role="note">
+        <gho-icon>warning</gho-icon><strong>Allergies:</strong>
+        @for (a of allergies(); track a.item; let last = $last) { <span>{{ a.item }}{{ last ? '' : ',' }}</span> }
+      </div>
+    }
+
+    <button type="button" class="ci-icon-btn" (click)="load()" [disabled]="loading()" aria-label="Refresh" title="Refresh">
+      <gho-icon [class.spin]="loading()">refresh</gho-icon>
+    </button>
+  </header>
+
+  <!-- ================= summary strip ================= -->
+  <section class="ci-strip" aria-label="Summary">
+    <button type="button" class="ci-stat" data-tone="red" (click)="tab.set('overview')">
+      <gho-icon>notification_important</gho-icon>
+      <strong>{{ criticalCount() }}</strong><span>Critical alerts</span>
+    </button>
+    <button type="button" class="ci-stat" data-tone="amber" (click)="tab.set('vitals')">
+      <gho-icon>monitor_heart</gho-icon>
+      <strong>{{ vitalsOut() }}</strong><span>Vitals out of range</span>
+    </button>
+    <button type="button" class="ci-stat" data-tone="violet" (click)="tab.set('labs'); labFilter.set('abnormal')">
+      <gho-icon>biotech</gho-icon>
+      <strong>{{ labsAbnormal().length }}</strong><span>Abnormal lab results</span>
+    </button>
+    <button type="button" class="ci-stat" data-tone="blue" (click)="tab.set('history')">
+      <gho-icon>event_note</gho-icon>
+      <strong>{{ visits12m() }}</strong><span>Visits in 12 months</span>
+    </button>
+  </section>
+
+  <!-- ================= tabs ================= -->
+  <nav class="ci-tabs" role="tablist" aria-label="Clinical intelligence">
+    @for (t of [{ k: 'overview', l: 'Insights', i: 'auto_awesome' }, { k: 'vitals', l: 'Vitals', i: 'monitor_heart' }, { k: 'labs', l: 'Labs', i: 'biotech' }, { k: 'history', l: 'History', i: 'history' }]; track t.k) {
+      <button type="button" role="tab" class="ci-tab" [class.on]="tab() === t.k" [attr.aria-selected]="tab() === t.k" (click)="tab.set($any(t.k))">
+        <gho-icon>{{ t.i }}</gho-icon>{{ t.l }}
+        @if (t.k === 'overview' && insights().length) { <span class="ci-badge" [class.red]="criticalCount()">{{ insights().length }}</span> }
+      </button>
+    }
+  </nav>
+
+  <!-- ============================================================
+       INSIGHTS
+       ============================================================ -->
+  @if (tab() === 'overview') {
+    <div class="ci-grid">
+      <section class="ci-card ci-insights">
+        <header class="ci-card-head"><h3><gho-icon>auto_awesome</gho-icon>Insights</h3><span class="ci-note">rule-based checks on recorded data</span></header>
+        @if (insights().length) {
+          <ul>
+            @for (i of shownInsights(); track $index) {
+              <li>
+                <button type="button" class="ci-insight" [attr.data-sev]="i.severity" (click)="goInsight(i)">
+                  <gho-icon class="ci-sev">{{ sevIcon(i.severity) }}</gho-icon>
+                  <span class="ci-insight-text"><strong>{{ i.title }}</strong><span>{{ i.detail }}</span></span>
+                  <span class="ci-src"><gho-icon>{{ i.icon }}</gho-icon>{{ i.section }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+          @if (insights().length > 6) {
+            <button type="button" class="ci-link" (click)="showAllInsights.set(!showAllInsights())">
+              {{ showAllInsights() ? 'Show fewer' : 'Show all ' + insights().length }}
+            </button>
+          }
+        } @else if (loading()) {
+          <div class="ci-skel">@for (n of [1,2,3]; track n) { <span></span> }</div>
+        } @else {
+          <div class="ci-empty"><gho-icon>verified</gho-icon><strong>Nothing flagged</strong><span>No out-of-range vitals or lab results in the recorded data.</span></div>
+        }
+      </section>
+
+      <div class="ci-col">
+        <!-- latest vitals -->
+        <section class="ci-card">
+          <header class="ci-card-head">
+            <h3><gho-icon>monitor_heart</gho-icon>Latest vitals</h3>
+            @if (latestReading()?.at) { <span class="ci-note">{{ latestReading()!.at | date:'d MMM y, h:mm a' }}</span> }
+          </header>
+          @if (latestReading()) {
+            <div class="ci-mini">
+              @for (s of vitalTiles().slice(0, 8); track s.key) {
+                <button type="button" class="ci-mini-v" [attr.data-level]="s.level" (click)="tab.set('vitals'); pickVital(s.key)">
+                  <span>{{ s.key === 'Systolic' ? 'BP' : s.def.Label }}</span>
+                  <strong>@if (s.key === 'Systolic') { {{ fmt(bp().sys?.latest) }}/{{ fmt(bp().dia?.latest) }} } @else { {{ fmt(s.latest, s.def.Step) }} }<small>{{ s.def.Unit }}</small></strong>
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="ci-empty sm"><gho-icon>monitor_heart</gho-icon>No vitals recorded</div>
+          }
+        </section>
+
+        <!-- problems -->
+        <section class="ci-card">
+          <header class="ci-card-head"><h3><gho-icon>medical_information</gho-icon>Active problems</h3></header>
+          @if (conditions().length) {
+            <div class="ci-tags">@for (c of conditions(); track c.item) { <span class="ci-tag">{{ c.item }}@if (c.since) { <em>{{ c.since }}</em> }</span> }</div>
+          } @else {
+            <div class="ci-empty sm"><gho-icon>medical_information</gho-icon>{{ part().history.error ? 'Medical history not set up yet' : 'No conditions recorded' }}</div>
+          }
+        </section>
+      </div>
+    </div>
+  }
+
+  <!-- ============================================================
+       VITALS
+       ============================================================ -->
+  @if (tab() === 'vitals') {
+    @if (!readings().length) {
+      <section class="ci-card"><div class="ci-empty">
+        <gho-icon>monitor_heart</gho-icon>
+        <strong>{{ part().vitals.loading ? 'Loading vitals…' : 'No vitals recorded' }}</strong>
+        <span>{{ part().vitals.error || 'Vitals saved from the vitals menu appear here with trends.' }}</span>
+      </div></section>
+    } @else {
+      <div class="ci-vtiles">
+        @for (s of vitalTiles(); track s.key) {
+          @let sp = spark(s);
+          <button type="button" class="ci-vtile" [attr.data-level]="s.level" [class.on]="selectedVital()?.key === s.key" (click)="pickVital(s.key)">
+            <span class="ci-vtile-top">
+              <gho-icon>{{ s.def.Icon }}</gho-icon>{{ s.key === 'Systolic' ? 'Blood pressure' : s.def.Label }}
+              @if (s.level !== 'normal' && s.level !== 'none') { <span class="ci-lvl" [attr.data-level]="s.level">{{ levelText(s.level) }}</span> }
+            </span>
+            <span class="ci-vtile-val">
+              @if (s.key === 'Systolic') { {{ fmt(bp().sys?.latest) }}<span class="slash">/</span>{{ fmt(bp().dia?.latest) }} } @else { {{ fmt(s.latest, s.def.Step) }} }
+              <small>{{ s.def.Unit }}</small>
+              @if (trendIcon(s.trend)) { <gho-icon class="ci-trend" [attr.data-t]="s.trend">{{ trendIcon(s.trend) }}</gho-icon> }
+            </span>
+            @if (sp) {
+              <svg class="ci-spark" viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true">
+                @if (sp.band) { <rect x="0" [attr.y]="sp.band.y" width="120" [attr.height]="sp.band.h" class="band" /> }
+                <path [attr.d]="sp.path" class="line" />
+                @for (d of sp.dots.slice(-1); track $index) { <circle [attr.cx]="d.x" [attr.cy]="d.y" r="2.6" class="dot" /> }
+              </svg>
+            }
+            <span class="ci-vtile-foot">{{ s.points.length }} reading{{ s.points.length > 1 ? 's' : '' }}@if (s.def.Low !== null && s.def.High !== null) { · normal {{ s.def.Low }}–{{ s.def.High }} }</span>
+          </button>
+        }
+      </div>
+
+      @if (derived().length) {
+        <section class="ci-card">
+          <header class="ci-card-head"><h3><gho-icon>calculate</gho-icon>Calculated from latest vitals</h3></header>
+          <div class="ci-derived">
+            @for (d of derived(); track d.label) {
+              <div class="ci-der" [attr.data-level]="d.level"><span>{{ d.label }}</span><strong>{{ d.value }}</strong><em>{{ d.note }}</em></div>
+            }
+          </div>
+        </section>
+      }
+
+      @if (selectedVital(); as s) {
+        @let c = bigChart(s);
+        @let dc = diaChart(s);
+        <section class="ci-card">
+          <header class="ci-card-head">
+            <h3><gho-icon>{{ s.def.Icon }}</gho-icon>{{ s.key === 'Systolic' ? 'Blood pressure' : s.def.Label }} trend</h3>
+            <span class="ci-note">shaded = normal {{ s.key === 'Systolic' ? 'systolic ' : '' }}range · last {{ s.points.slice(-30).length }} readings</span>
+          </header>
+          @if (c) {
+            <div class="ci-chart">
+              <svg viewBox="0 0 600 180" preserveAspectRatio="none" role="img" [attr.aria-label]="s.def.Label + ' trend'">
+                @if (c.band) { <rect x="0" [attr.y]="c.band.y" width="600" [attr.height]="c.band.h" class="band" /> }
+                <path [attr.d]="c.area" class="area" />
+                <path [attr.d]="c.path" class="line" />
+                @if (dc) { <path [attr.d]="dc.path" class="line dia" /> }
+              </svg>
+              @for (d of c.dots; track $index) {
+                <span class="ci-pt" [attr.data-level]="d.level" [style.left.%]="d.x / 6" [style.top.%]="d.y / 1.8" [title]="d.label"></span>
+              }
+              @if (dc) { @for (d of dc.dots; track $index) { <span class="ci-pt dia" [attr.data-level]="d.level" [style.left.%]="d.x / 6" [style.top.%]="d.y / 1.8" [title]="d.label"></span> } }
+              <span class="ci-axis top">{{ fmt(c.max, s.def.Step) }}</span><span class="ci-axis bottom">{{ fmt(c.min, s.def.Step) }}</span>
+            </div>
+            <div class="ci-chart-x">
+              <span>{{ s.points.slice(-30)[0].at | date:'d MMM y' }}</span>
+              @if (dc) { <span class="ci-legend"><i class="sys"></i>Systolic <i class="dia"></i>Diastolic</span> }
+              <span>{{ s.points[s.points.length - 1].at | date:'d MMM y' }}</span>
+            </div>
+          }
+        </section>
+      }
+
+      <section class="ci-card">
+        <header class="ci-card-head"><h3><gho-icon>table_rows</gho-icon>Readings</h3><span class="ci-note">latest 20</span></header>
+        <div class="ci-table-wrap">
+          <table class="ci-table">
+            <thead><tr><th>Date</th>@for (d of vitalCols(); track d.Key) { <th class="num">{{ d.Label }}<small>{{ d.Unit }}</small></th> }<th>By</th></tr></thead>
+            <tbody>
+              @for (r of vitalRows(); track $index) {
+                <tr>
+                  <td>{{ r.at | date:'d MMM y, h:mm a' }}</td>
+                  @for (d of vitalCols(); track d.Key) {
+                    <td class="num" [attr.data-level]="vitalLevelOf(d.Key, r.values[d.Key])">{{ fmt(r.values[d.Key], d.Step) }}</td>
+                  }
+                  <td class="muted">{{ r.by }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+
+  <!-- ============================================================
+       LABS
+       ============================================================ -->
+  @if (tab() === 'labs') {
+    <section class="ci-card">
+      <header class="ci-card-head">
+        <h3><gho-icon>biotech</gho-icon>Lab results<span class="ci-count">{{ lSeries().length }}</span></h3>
+        @if (lastLabDate()) { <span class="ci-note">latest {{ lastLabDate() | date:'d MMM y' }}</span> }
+        <div class="ci-chips">
+          @for (f of [{ k: 'all', l: 'All', n: lSeries().length }, { k: 'abnormal', l: 'Abnormal', n: labsAbnormal().length }, { k: 'critical', l: 'Critical', n: labsCritical().length }]; track f.k) {
+            <button type="button" class="ci-chip" [class.on]="labFilter() === f.k" (click)="labFilter.set($any(f.k))">{{ f.l }}<span>{{ f.n }}</span></button>
+          }
+        </div>
+        <label class="ci-search"><gho-icon>search</gho-icon>
+          <input type="search" placeholder="Search tests" [value]="labQuery()" (input)="labQuery.set($any($event.target).value)" />
+        </label>
+      </header>
+
+      @if (part().labs.loading && !labRows().length) {
+        <div class="ci-skel">@for (n of [1,2,3,4]; track n) { <span></span> }</div>
+      } @else if (!labRows().length) {
+        <div class="ci-empty">
+          <gho-icon>science</gho-icon>
+          <strong>No lab results</strong>
+          <span>{{ part().labs.error ? 'Lab results are not available yet (encounter c10 ' + labsMode() + ' — see README).' : 'Results appear here once reported.' }}</span>
+        </div>
+      } @else if (!labGroups().length) {
+        <div class="ci-empty sm"><gho-icon>filter_alt_off</gho-icon>No results match.<button type="button" class="ci-link" (click)="labFilter.set('all'); labQuery.set('')">Show all</button></div>
+      } @else {
+        @for (g of labGroups(); track g.panel) {
+          <div class="ci-panel">
+            <div class="ci-panel-head"><strong>{{ g.panel }}</strong>@if (g.date) { <span>{{ g.date | date:'d MMM y' }}</span> }</div>
+            <div class="ci-table-wrap">
+              <table class="ci-table ci-labs">
+                <colgroup><col class="c-test" /><col class="c-res" /><col class="c-ref" /><col class="c-prev" /><col class="c-chg" /><col class="c-trend" /><col class="c-date" /></colgroup>
+                <thead><tr><th>Test</th><th class="num">Result</th><th>Reference</th><th class="num">Previous</th><th>Change</th><th>Trend</th><th></th></tr></thead>
+                <tbody>
+                  @for (s of g.items; track s.key) {
+                    @let sp = labSpark(s);
+                    <tr class="click" [class.sel]="labKey() === s.key" tabindex="0" (click)="pickLab(s)" (keydown.enter)="pickLab(s)">
+                      <td><strong>{{ s.name }}</strong></td>
+                      <td class="num" [attr.data-level]="s.level">
+                        {{ s.latest.v !== null ? (s.latest.v | number:'1.0-2') : s.latest.text }} <small>{{ s.unit }}</small>
+                        @if (s.level !== 'normal' && s.level !== 'none') { <span class="ci-lvl" [attr.data-level]="s.level">{{ levelText(s.level) }}</span> }
+                      </td>
+                      <td class="muted">{{ s.range }}</td>
+                      <td class="num muted">{{ s.previous ? (s.previous.v !== null ? (s.previous.v | number:'1.0-2') : s.previous.text) : '—' }}</td>
+                      <td>
+                        @if (s.direction === 'worse') { <span class="ci-dir worse"><gho-icon>{{ (s.change ?? 0) >= 0 ? 'north_east' : 'south_east' }}</gho-icon>Worse {{ signed(s.change) }}</span> }
+                        @else if (s.direction === 'better') { <span class="ci-dir better"><gho-icon>{{ (s.change ?? 0) >= 0 ? 'north_east' : 'south_east' }}</gho-icon>Better {{ signed(s.change) }}</span> }
+                        @else if (s.change !== null) { <span class="muted">{{ signed(s.change) }}</span> }
+                      </td>
+                      <td>
+                        @if (sp) {
+                          <svg class="ci-spark sm" viewBox="0 0 90 26" preserveAspectRatio="none" aria-hidden="true">
+                            @if (sp.band) { <rect x="0" [attr.y]="sp.band.y" width="90" [attr.height]="sp.band.h" class="band" /> }
+                            <path [attr.d]="sp.path" class="line" />
+                          </svg>
+                        }
+                      </td>
+                      <td class="muted">{{ s.latest.at | date:'d MMM y' }}</td>
+                    </tr>
+                    @if (labKey() === s.key) {
+                      @let c = labChart(s);
+                      <tr class="ci-detail"><td colspan="7">
+                        @if (c) {
+                          <div class="ci-chart sm">
+                            <svg viewBox="0 0 600 160" preserveAspectRatio="none" role="img" [attr.aria-label]="s.name + ' trend'">
+                              @if (c.band) { <rect x="0" [attr.y]="c.band.y" width="600" [attr.height]="c.band.h" class="band" /> }
+                              <path [attr.d]="c.area" class="area" /><path [attr.d]="c.path" class="line" />
+                            </svg>
+                            @for (d of c.dots; track $index) {
+                              <span class="ci-pt" [attr.data-level]="d.level" [style.left.%]="d.x / 6" [style.top.%]="d.y / 1.6" [title]="d.label"></span>
+                            }
+                          </div>
+                        }
+                        <div class="ci-hist">
+                          @for (p of s.points.slice().reverse(); track $index) {
+                            <span [attr.data-level]="p.level"><em>{{ p.at | date:'d MMM y' }}</em>{{ p.v ?? p.text }} {{ s.unit }}</span>
+                          }
+                          @if (s.orderId) {
+                            <button type="button" class="ci-link" (click)="openLab.emit(s.orderId)">Open report</button>
+                          }
+                        </div>
+                      </td></tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+      }
+    </section>
+  }
+
+  <!-- ============================================================
+       HISTORY
+       ============================================================ -->
+  @if (tab() === 'history') {
+    <div class="ci-grid">
+      <section class="ci-card">
+        <header class="ci-card-head"><h3><gho-icon>assignment_ind</gho-icon>Medical history</h3></header>
+        @if (historyGroups().length) {
+          <div class="ci-hgroups">
+            @for (g of historyGroups(); track g.category) {
+              <div class="ci-hgroup" [attr.data-cat]="g.category">
+                <div class="ci-hgroup-head"><gho-icon>{{ g.icon }}</gho-icon>{{ g.category }}<span>{{ g.items.length }}</span></div>
+                <ul>
+                  @for (h of g.items; track $index) {
+                    <li [class.inactive]="isInactive(h.status)">
+                      <strong>{{ h.item }}</strong>
+                      @if (h.detail) { <span>{{ h.detail }}</span> }
+                      <em>{{ h.since }}{{ h.since && h.status ? ' · ' : '' }}{{ h.status }}</em>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="ci-empty">
+            <gho-icon>assignment_ind</gho-icon>
+            <strong>{{ part().history.loading ? 'Loading…' : 'No medical history recorded' }}</strong>
+            <span>{{ part().history.error ? 'Medical history is not available yet (encounter c10 ' + historyMode() + ' — see README).' : 'Conditions, allergies, medications and surgeries appear here.' }}</span>
+          </div>
+        }
+      </section>
+
+      <section class="ci-card">
+        <header class="ci-card-head">
+          <h3><gho-icon>timeline</gho-icon>Timeline</h3>
+          <span class="ci-note">{{ encounters().length }} encounters@if (lastVisit()) { · last {{ lastVisit() | date:'d MMM y' }} }</span>
+        </header>
+        @if (timeline().length) {
+          <div class="ci-tl">
+            @for (m of timeline(); track m.label) {
+              <div class="ci-tl-month">{{ m.label }}</div>
+              <ul>
+                @for (e of m.items; track $index) {
+                  <li [attr.data-kind]="e.kind">
+                    <span class="ci-tl-dot"><gho-icon>{{ e.icon }}</gho-icon></span>
+                    @if (e.kind === 'encounter' && e.id) {
+                      <button type="button" class="ci-tl-body" (click)="openEncounter.emit(e.id!)">
+                        <strong>{{ e.title }}</strong><span>{{ e.at | date:'d MMM, h:mm a' }}{{ e.sub ? ' · ' + e.sub : '' }}</span>
+                        <em [class.open]="!e.done">{{ e.done ? 'Completed' : 'Open' }}</em>
+                      </button>
+                    } @else {
+                      <div class="ci-tl-body"><strong>{{ e.title }}</strong><span>{{ e.at | date:'d MMM, h:mm a' }} · {{ e.sub }}</span></div>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        } @else {
+          <div class="ci-empty sm"><gho-icon>timeline</gho-icon>No encounters yet</div>
+        }
+      </section>
+    </div>
+  }
+
+  <p class="ci-disclaimer"><gho-icon>info</gho-icon>Automated checks against recorded values and reference ranges. They support, and do not replace, clinical judgement.</p>
+</div>

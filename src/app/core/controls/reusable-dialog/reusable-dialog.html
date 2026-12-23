@@ -1,0 +1,27 @@
+<div class="mb" [attr.role]="isQuestion ? 'alertdialog' : 'dialog'" aria-modal="true" [attr.aria-labelledby]="uid + '-title'"
+     [attr.aria-describedby]="uid + '-msg'" [attr.data-type]="type">
+  <header class="mb-top">
+    <img class="mb-logo" [src]="logo" alt="" />
+    <button type="button" class="mb-x" aria-label="Close" [disabled]="isLoading()" (click)="close()"><gho-icon>close</gho-icon></button>
+  </header>
+
+  <div class="mb-body">
+    <span class="mb-ic" aria-hidden="true"><gho-icon>{{ icons[type] }}</gho-icon></span>
+    <div class="mb-text">
+      <h2 [id]="uid + '-title'">{{ data.title }}</h2>
+      @if (data.html) { <div class="mb-msg" [id]="uid + '-msg'" [innerHTML]="data.message"></div> }
+      @else { <div class="mb-msg plain" [id]="uid + '-msg'">{{ data.message }}</div> }
+    </div>
+  </div>
+
+  <footer class="mb-foot">
+    @if (isQuestion) {
+      <button type="button" class="mb-btn cancel" [disabled]="isLoading()" (click)="cancel()">{{ data.cancelText || 'Cancel' }}</button>
+      <button type="button" class="mb-btn ok" [disabled]="isLoading()" (click)="confirm()" data-autofocus>
+        @if (isLoading()) { <gho-spinner [diameter]="16" /> Working… } @else { {{ data.confirmText || 'Confirm' }} }
+      </button>
+    } @else {
+      <button type="button" class="mb-btn ok" (click)="close()" data-autofocus>{{ type === 'error' ? 'Close' : 'OK' }}</button>
+    }
+  </footer>
+</div>

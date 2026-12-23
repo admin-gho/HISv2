@@ -1,0 +1,36 @@
+<div class="p10">
+  <gho-tabs class="azure-tabs" [(selectedIndex)]="idx">
+
+    <gho-tab>
+      <ng-template ghoTabLabel>
+        <gho-icon>event_note</gho-icon>
+        Appointment Listfghfghfg
+      </ng-template>
+      <doctor-schedule (rowclicked)="aptselected($event)" (createAppointment)="createAppointment()">
+      </doctor-schedule>
+    </gho-tab>
+
+    <gho-tab [disabled]="!appointmentId">
+      <ng-template ghoTabLabel>
+        <gho-icon>medical_services</gho-icon>
+        Consultation
+      </ng-template>
+
+      <doctor-consultations [aptid]="appointmentId"></doctor-consultations>
+    </gho-tab>
+
+  </gho-tabs>
+</div>
+
+@if (isAppointment) {
+<div class="azure-blade-xl" [class.open]="isAppointment">
+  <div class="azure-header edit-header">
+    <span class="gho-label">New Appointment</span>
+    <gho-icon (click)="isAppointment = false">close</gho-icon>
+  </div>
+
+  <div class="blade-content">
+    <appointment-booking (closeAppointment)="isAppointment = false"></appointment-booking>
+  </div>
+</div>
+}

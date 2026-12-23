@@ -1,0 +1,55 @@
+<div class="p10">
+  <gho-tabs class="azure-tabs" [(selectedIndex)]="idx">
+
+    <gho-tab>
+      <ng-template ghoTabLabel>
+        <gho-icon>event_note</gho-icon>
+        Appointments
+      </ng-template>
+
+      <div class="ap-main">
+        <!-- ===== left: calendar + labs ===== -->
+        <aside class="ap-left">
+          <app-appt-calendar [(selected)]="selected" (dateSelected)="onDateSelected($event)" />
+
+          <app-lab-list class="ap-labs" [date]="today()"
+            (labClick)="openLab($event)" (loaded)="labs.set($event)" />
+        </aside>
+
+        <!-- ===== right: appointment list ===== -->
+        <app-appt-list class="ap-appts" [(date)]="selected" [(filter)]="filter"
+          (apptClick)="openAppt($event)"
+          (create)="newAppt($event)"
+          (slotClick)="newAppt($event.date, $event.time)" />
+      </div>
+    </gho-tab>
+
+    <gho-tab [disabled]="!appointmentId()">
+      <ng-template ghoTabLabel>
+        <gho-icon>medical_services</gho-icon>
+        Consultation
+      </ng-template>
+
+      @if (appointmentId(); as aptId) {
+        <!-- rebuilt for each appointment, so no data of the previous patient stays -->
+        @for (id of [aptId]; track id) { <doctor-consultations [aptid]="id.toString()" /> }
+      }
+    </gho-tab>
+
+  </gho-tabs>
+</div>
+
+@if (isAppointment()) {
+  <div class="azure-blade-xl" [class.open]="isAppointment()">
+    <div class="azure-header edit-header">
+      <span class="gho-label">New Appointment
+        @if (bookingTime()) { · {{ bookingTime() }} }
+      </span>
+      <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeBooking()"><gho-icon>close</gho-icon></button>
+    </div>
+
+    <div class="blade-content">
+      <appointment-booking (closeAppointment)="closeBooking()"></appointment-booking>
+    </div>
+  </div>
+}

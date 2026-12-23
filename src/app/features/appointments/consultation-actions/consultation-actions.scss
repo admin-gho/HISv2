@@ -1,0 +1,301 @@
+
+.apt-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+}
+
+
+.quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+    padding: 5px;
+}
+
+
+.patient-card,
+.panel,
+.patient-tabs {
+    background: #fff;
+    border: 1px solid #d5e3f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px #b8cce030
+}
+
+.patient-card {
+    min-width: 0;
+    align-self: stretch;
+    overflow: hidden
+}
+
+.patient-heading {
+    padding: 22px 17px 15px;
+    display: flex;
+    gap: 12px;
+    position: relative;
+    align-items: flex-start
+}
+
+.patient-photo {
+    width: 86px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 12px;
+    background: #e1edf8;
+    flex: none
+}
+
+.patient-heading-text {
+    min-width: 0;
+    padding-top: 3px
+}
+
+.patient-heading h1 {
+    font-size: 19px;
+    letter-spacing: -.5px;
+    margin: 0 17px 7px 0;
+    color: #1c2738
+}
+
+.patient-id {
+    font-weight: 400;
+    white-space: nowrap
+}
+
+.patient-meta {
+    font-size: 11px;
+    margin-top: 10px;
+    color: #65778b;
+    white-space: normal
+}
+
+.patient-meta span {
+    margin: 0 3px
+}
+
+.inpatient {
+    display: inline-block;
+    padding: 4px 9px;
+    background: #fa4802;
+    color: #fdfeff;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 4px 9px;
+    background: #e7f0fb;
+    color: #366ea0;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap
+}
+
+.status-pill.active {
+    color: #177443;
+    background: #def6e6
+}
+
+.status-pill.pending {
+    color: #a75d05;
+    background: #fff1db
+}
+
+.patient-id .status-pill {
+    margin-left: 5px
+}
+
+.icon-action {
+    border: 0;
+    background: transparent;
+    color: #1974bb;
+    font-size: 22px
+}
+
+.edit-patient {
+    position: absolute;
+    right: 11px;
+    top: 17px
+}
+
+.patient-details {
+    padding: 0 17px 17px
+}
+
+.detail-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    border-bottom: 1px solid #e5edf4;
+    line-height: 1.4;
+    overflow-wrap: anywhere
+}
+
+.detail-row:last-child {
+    border-bottom: 0
+}
+
+.text-sm
+{
+    font-size: 13px;
+    color: #000811
+}
+.detail-icon {
+    color: #2b72a9;
+    font-size: 21px;
+    width: 23px;
+    height: 23px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    text-align: center;
+    flex: none
+}
+
+.detail-icon svg,
+.detail-icon img {
+    width: 100%;
+    height: 100%;
+    display: block
+}
+
+.detail-row>span:nth-child(2) {
+    min-width: 0
+}
+
+.detail-row small {
+    display: block
+}
+
+.mini-link,
+.muted-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    line-height: 1;
+    flex: none;
+    margin-left: auto;
+    color: #2182ce;
+    background: none;
+    border: none;
+}
+
+
+.primary-button,
+.outline-button,
+.collect-button {
+    border-radius: 8px;
+    font-weight: 650;
+    padding: 11px 14px;
+    min-height: 43px
+}
+
+.primary-button,
+.collect-button {
+    background: #1479d4;
+    color: white;
+    border: 1px solid #1479d4
+}
+
+.primary-button:hover,
+.collect-button:hover {
+    background: #0863b2
+}
+
+.outline-button {
+    color: #244a72;
+    background: #fff;
+    border: 1px solid #b7d0e6
+}
+
+.outline-button:hover {
+    background: #f1f8ff
+}
+
+.quick-actions {
+    border-top: 1px solid #e2ecf7;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    padding: 22px 18px
+}
+
+.quick-actions button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    width: auto;
+    padding: 0;
+    min-height: 43px
+}
+
+.quick-actions button span {
+    font-size: 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    min-width: 0;
+    line-height: 1;
+    flex: none
+}
+
+.quick-actions button::after {
+    content: attr(data-label);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s;
+    z-index: 10
+}
+
+ .apt-actions
+ {display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+ }
+
+.quick-actions button:hover::after,
+.quick-actions button:focus-visible::after {
+    opacity: 1
+}
+
+.quick-actions button:first-child::after {
+    left: 0;
+    transform: none
+}
+
+.quick-actions button:last-child::after {
+    left: auto;
+    right: 0;
+    transform: none
+}
+
+.patient-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px
+}

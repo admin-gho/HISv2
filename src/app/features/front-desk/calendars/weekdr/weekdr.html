@@ -1,0 +1,88 @@
+<div class="schedule-card">
+  <header class="schedule-toolbar">
+    <div class="title-block">
+      <div class="title-icon">▦</div>
+      <div>
+        <h2>Doctor Schedule</h2>
+        <p>Weekly appointments · 30-minute intervals</p>
+      </div>
+    </div>
+
+    <div class="toolbar-controls">
+<!--       <label class="doctor-field">
+        <span>Doctor</span>
+        <select [ngModel]="selectedDoctorId()" (ngModelChange)="setDoctor($event)">
+          @for (doctor of doctors; track doctor.id) {
+            <option [ngValue]="doctor.id">{{ doctor.name }} · {{ doctor.specialty }}</option>
+          }
+        </select>
+      </label> -->
+
+      <div class="week-nav" aria-label="Week navigation">
+        <button type="button" (click)="changeWeek(-1)" aria-label="Previous week">‹</button>
+        <span>{{ weekLabel() }}</span>
+        <button type="button" (click)="changeWeek(1)" aria-label="Next week">›</button>
+      </div>
+
+      <button type="button" class="today-button" (click)="goToday()">Today</button>
+      <span class="week-badge">Week</span>
+    </div>
+  </header>
+
+  <!-- <div class="summary-strip">
+    <span><strong>{{ selectedDoctor().name }}</strong> · {{ selectedDoctor().specialty }}</span>
+    <span class="appointment-count">{{ appointments().length }} appointments this week</span>
+  </div> -->
+
+  <div class="scroll-area">
+    <div class="week-grid">
+      <div class="day-heading time-heading">TIME</div>
+      @for (day of days(); track dateKey(day)) {
+        <div class="day-heading" [class.is-today]="isToday(day)">
+          <span>{{ day | date:'EEE' }}</span>
+          <strong>{{ day | date:'MMM d' }}</strong>
+          @if (isToday(day)) { <small>Today</small> }
+        </div>
+      }
+
+      @for (time of slots; track time) {
+        <div class="time-label">{{ formatTime(time) }}</div>
+        @for (day of days(); track dateKey(day)) {
+          @let appointment = getAppointment(day, time);
+          <button 
+            type="button"
+            class="calendar-slot"
+            [class.today-column]="isToday(day)"
+            [class.lunch-slot]="isLunch(time)"
+            [class.available-slot]="!appointment && !isLunch(time)"
+            [disabled]="isLunch(time)"
+            [attr.aria-label]="dateKey(day) + ' ' + formatTime(time) + (appointment ? ' ' + appointment.patientName : isLunch(time) ? ' Lunch break' : ' Available')"
+            (click)="aptselected.emit(appointment['id'].toString())">
+            @if (appointment) {
+              <span class="visit" [ngClass]="{
+                'consultation': appointment.type === 'Consultation',
+                'follow-up': appointment.type === 'Follow-up',
+                'new-patient': appointment.type === 'New Patient',
+                'procedure': appointment.type === 'Procedure'
+              }">
+                <strong>{{ appointment.patientName }}</strong>
+                <small>{{ appointment.type }} · 30 min</small>
+              </span>
+            } @else if (isLunch(time) && day.getDay() !== 0) {
+              <span class="lunch-label">☕ Lunch</span>
+            }
+          </button>
+        }
+      }
+    </div>
+  </div>
+
+  <footer class="legend">
+    <span><i class="legend-dot consultation-dot"></i> Consultation</span>
+    <span><i class="legend-dot followup-dot"></i> Follow-up</span>
+    <span><i class="legend-dot newpatient-dot"></i> New Patient</span>
+    <span><i class="legend-dot procedure-dot"></i> Procedure</span>
+    <span><i class="legend-dot lunch-dot"></i> Lunch / Blocked</span>
+    <span class="footer-hint">Select an appointment or empty slot</span>
+  </footer>
+</div>

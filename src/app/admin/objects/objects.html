@@ -1,0 +1,15 @@
+<div class="azure-card">
+  <div class="edit-header azure-header db-head">
+    <label class="db-field"><span class="gho-label value">Filter</span>
+      <input class="gho-input" placeholder="enter table name" [value]="filter()" (input)="filter.set($any($event.target).value)" /></label>
+    <form class="db-field" (submit)="$event.preventDefault(); data()">
+      <label class="db-field"><span class="gho-label value">Object Name to Add/Update</span>
+        <input class="gho-input" name="DefaultValue" [(ngModel)]="newobjname" /></label>
+      <button type="submit" class="gho-btn gho-btn-outline">Update</button>
+    </form>
+  </div>
+  @if (loadError()) { <gho-load-error what="the database objects" [detail]="loadError()" (retry)="data()" /> }
+  @else {
+  <gho-grid label="Database objects" [rows]="rows()" [cols]="cols()" [filter]="filter()" [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]" (rowClick)="onRowClick($event)" />
+  }
+</div>

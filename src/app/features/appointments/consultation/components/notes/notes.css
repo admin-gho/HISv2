@@ -1,0 +1,57 @@
+.responseData {
+  font-size: 12px;
+}
+
+.clinical-card {
+  margin-top: 10px;
+}
+
+.note-editor {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 14px;
+  resize: none;
+  overflow-y: hidden;
+}
+
+.note-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.note-description {
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px 0;
+}
+.note-description {
+  cursor: text;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 24px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.note-description:hover {
+  border-color: #dbe3ef;
+  background-color: #f8fafc;
+}
+
+.note-editor {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 80px;
+  resize: vertical;
+}

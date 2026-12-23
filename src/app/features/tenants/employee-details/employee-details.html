@@ -1,0 +1,95 @@
+<section class="g-card hd">
+  <!-- Photo -->
+  <app-file-upload [detailKey]="employeeId" [imageUrl]="profileImageUrl" [showCameraIcon]="showCameraIcon"
+    [documentTypeId]="documentTypeId" [isMulti]="isMulti" (uploadCompleted)="onUploadCompleted($event)">
+  </app-file-upload>
+
+  <!-- Name and details -->
+  <div class="hd-id">
+    <div class="hd-row">
+      <h2>{{ name || 'Unnamed' }}</h2>
+      @if (status) { <span class="g-pill" [attr.data-tone]="statusTone"><i class="g-dot"
+          [attr.data-tone]="statusTone"></i>{{ status }}</span> }
+    </div>
+    <div class="hd-row hd-meta">
+      @if (dept) { <strong>{{ dept }}</strong> }
+      @if (role) { <span>{{ role }}</span> }
+      <span>ID {{ employeeId || employee['ID'] || '—' }}</span>
+      @if (phone) { <a [href]="'tel:' + phone">{{ phone }}</a> }
+      @if (email) { <a [href]="'mailto:' + email">{{ email }}</a> }
+      @if (!phone && !email) { <span>No phone or email on file</span> }
+    </div>
+  </div>
+
+  <!-- Signature (doctors only) -->
+  @if (employeeId && isDoctor) {
+  <div class="hd-sign">
+    <gho-icon aria-hidden="true">draw</gho-icon>
+    <div class="hd-sign-text">
+      <strong>Doctor signature</strong>
+      <span>{{ signatureUrl ? 'Used on prescriptions and reports' : 'JPG or PNG, for prescriptions and reports'
+        }}</span>
+    </div>
+    <app-file-upload mode="document" [compact]="true" [detailKey]="employeeId" [documentTypeId]="signatureDocumentTypeId"
+      [isMulti]="false" [showCameraIcon]="false" allowedTypes=".jpg,.jpeg,.png" [existingFileUrl]="signatureUrl"
+      [existingFileName]="signatureFileName" (uploadCompleted)="onSignatureUploaded($event)">
+    </app-file-upload>
+  </div>
+  }
+
+  <!-- Actions -->
+  <div class="hd-row">
+    @if (showAddButton) { <button type="button" class="g-btn" (click)="onAdd()">Add new</button> }
+    @if (showKeyButton) { <button type="button" class="g-btn" (click)="openPassword()">Password</button> }
+    <button type="button" class="g-btn hd-edit" (click)="onEdit()" [disabled]="!employeeId">Edit</button>
+  </div>
+</section>
+
+<div class="azure-blade" [class.open]="showChangePassword">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Change password</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closePassword()"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    @if (showChangePassword) {
+    <form class="ed-pw" (ngSubmit)="changePassword()">
+      <p class="g-note"><gho-icon>lock</gho-icon>Set a new password for {{ name || 'this user' }}. They will use it at
+        their next sign-in.</p>
+
+      <label class="g-field">
+        <span class="g-label">New password</span>
+        <span class="ed-pw-input">
+          <input class="g-input" [type]="showNew ? 'text' : 'password'" name="pnew" autocomplete="new-password"
+            [(ngModel)]="password.new" [attr.aria-invalid]="tooShort" />
+          <button type="button" (click)="showNew = !showNew"
+            [attr.aria-label]="showNew ? 'Hide password' : 'Show password'">
+            <gho-icon>{{ showNew ? 'visibility_off' : 'visibility' }}</gho-icon>
+          </button>
+        </span>
+        <span class="ed-hint" [class.bad]="tooShort">At least {{ minLength }} characters</span>
+      </label>
+
+      <label class="g-field">
+        <span class="g-label">Confirm password</span>
+        <span class="ed-pw-input">
+          <input class="g-input" [type]="showConfirm ? 'text' : 'password'" name="pconfirm" autocomplete="new-password"
+            [(ngModel)]="password.confirm" [attr.aria-invalid]="mismatch" />
+          <button type="button" (click)="showConfirm = !showConfirm"
+            [attr.aria-label]="showConfirm ? 'Hide password' : 'Show password'">
+            <gho-icon>{{ showConfirm ? 'visibility_off' : 'visibility' }}</gho-icon>
+          </button>
+        </span>
+        @if (mismatch) { <span class="ed-hint bad">Passwords do not match</span> }
+        @else if (password.confirm && password.new === password.confirm) { <span
+          class="ed-hint ok"><gho-icon>check_circle</gho-icon>Passwords match</span> }
+      </label>
+
+      <div class="ed-pw-actions">
+        <button type="button" class="g-btn" (click)="closePassword()">Cancel</button>
+        <button type="submit" class="g-btn primary" [disabled]="!canSave"><gho-icon>check</gho-icon>{{ saving ?
+          'Saving…' : 'Save password' }}</button>
+      </div>
+    </form>
+    }
+  </div>
+</div>

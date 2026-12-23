@@ -1,0 +1,193 @@
+<gho-tabs class="azure-tabs" [(selectedIndex)]="idx">
+
+  <!-- ================= Tab 1: tiles ================= -->
+  <gho-tab>
+    <ng-template ghoTabLabel>
+      <gho-icon>hotel</gho-icon>
+      Inpatients
+      @if (summary().total) { <span class="ip-tab-count">{{ summary().total }}</span> }
+    </ng-template>
+
+    <section class="ip">
+      <!-- top bar: which admissions to show -->
+      <nav class="ip-views" role="tablist" aria-label="Admission overview">
+        @for (v of views; track v.key) {
+        @let on = view() === v.key;
+        <div class="ip-view" [class.on]="on">
+          <button type="button" role="tab" [attr.aria-selected]="on" (click)="setView(v.key)">
+            <gho-icon aria-hidden="true">{{ v.icon }}</gho-icon>
+            <span class="ip-view-text">
+              {{ v.label }}
+              @if (v.dated && !on) { <small>{{ viewDate() | date: 'd MMM y' }}</small> }
+            </span>
+          </button>
+        </div>
+        }
+
+        @if (viewInfo().dated) {
+        <span class="ip-views-sep" aria-hidden="true"></span>
+        <!-- date picker: ‹ previous day · date (opens calendar) · next day › · Today -->
+        <div class="ip-date" role="group" aria-label="Admission date">
+          <button type="button" class="ip-date-step" (click)="shiftDate(-1)" aria-label="Previous day"
+            title="Previous day">
+            <gho-icon>chevron_left</gho-icon>
+          </button>
+
+          <button type="button" class="ip-date-btn" #dateBtn
+            (click)="calendarOpen.set(!calendarOpen())" [attr.aria-expanded]="calendarOpen()" aria-haspopup="dialog"
+            [attr.aria-label]="'Change date, ' + (viewDate() | date: 'fullDate')">
+            <gho-icon class="ip-date-cal">event</gho-icon>
+            <span class="ip-date-text">
+              <b>{{ viewDate() | date: 'EEE, d MMM y' }}</b>
+              <small>{{ pickedAgo() }}</small>
+            </span>
+            <gho-icon class="ip-date-more">{{ calendarOpen() ? 'expand_less' : 'expand_more' }}</gho-icon>
+          </button>
+
+          <!-- calendar dropdown under the date button -->
+          <gho-pop modal [anchor]="dateBtn" [(open)]="calendarOpen" [offset]="6">
+            @if (calendarOpen()) {
+            <div class="ip-cal-panel" role="dialog" aria-label="Pick admission date">
+              <div class="ip-cal-quick">
+                <span class="ip-cal-quick-title">Quick pick</span>
+                @for (q of quickDays; track q.back) {
+                <button type="button" [class.on]="isDaysAgo(q.back)" (click)="pickDaysAgo(q.back)">{{ q.label
+                  }}</button>
+                }
+              </div>
+              <gho-cal [value]="viewDate()" [max]="today" (picked)="pickFromCalendar($event)" />
+            </div>
+            }
+          </gho-pop>
+
+          <button type="button" class="ip-date-step" (click)="shiftDate(1)" [disabled]="isPickedToday()"
+            aria-label="Next day" title="Next day">
+            <gho-icon>chevron_right</gho-icon>
+          </button>
+
+          @if (!isPickedToday()) {
+          <button type="button" class="ip-date-today" (click)="pickToday()">Today</button>
+          }
+        </div>
+        }
+      </nav>
+
+      <div class="ip-head">
+        <div class="ip-title">
+          <h2>{{ viewInfo().label }}@if (viewInfo().dated) { <small> · {{ viewDate() | date: 'd MMM y' }}</small> }</h2>
+          <span class="ip-sub">
+            {{ summary().total }} {{ summary().total === 1 ? 'patient' : 'patients' }}
+            @if (summary().today) { · {{ summary().today }} admitted today }
+            @if (summary().long) { · {{ summary().long }} staying 7+ days }
+            @if (summary().total) { · average {{ summary().avg }} days }
+          </span>
+        </div>
+        <span class="ip-spacer"></span>
+        <label class="ip-search">
+          <gho-icon>search</gho-icon>
+          <input type="search" placeholder="Search name, MRN, ward, bed" aria-label="Search inpatients"
+            [value]="search()" (input)="search.set($any($event.target).value)">
+        </label>
+        <div class="ip-sort" role="tablist" aria-label="Sort">
+          <button type="button" role="tab" [class.on]="sortBy() === 'days'" [attr.aria-selected]="sortBy() === 'days'"
+            (click)="sortBy.set('days')">Longest stay</button>
+          <button type="button" role="tab" [class.on]="sortBy() === 'name'" [attr.aria-selected]="sortBy() === 'name'"
+            (click)="sortBy.set('name')">Name</button>
+          <button type="button" role="tab" [class.on]="sortBy() === 'ward'" [attr.aria-selected]="sortBy() === 'ward'"
+            (click)="sortBy.set('ward')">Ward / bed</button>
+        </div>
+        <button class="gho-btn gho-btn-icon" type="button" (click)="load()" aria-label="Refresh"><gho-icon>refresh</gho-icon></button>
+      </div>
+
+      @if (loading()) { <progress class="gho-bar ip-bar" aria-label="Loading"></progress> }
+      @if (error()) {
+      <div class="ip-error" role="alert"><gho-icon>error_outline</gho-icon>{{ error() }}
+        <button class="gho-btn gho-btn-text" type="button" (click)="load()">Retry</button>
+      </div>
+      }
+
+      <ul class="ip-tiles">
+        @for (p of visible(); track p.Id) {
+        <li>
+          <button type="button" class="ip-tile" [class.sel]="selected()?.Id === p.Id" (click)="open(p)"
+            [attr.aria-label]="p.name + ', ' + p.ageSex + ', ' + daysText(p.days)">
+            <span class="ip-avatar" [class]="'g-' + (gender(p.ageSex) ?? 'unknown')" aria-hidden="true">{{
+              initials(p.name) }}</span>
+            <span class="ip-main">
+              <b>{{ p.name }}</b>
+              <small>{{ p.ageSex }}@if (p.ward || p.bed) { · {{ p.ward }}@if (p.bed) { · Bed {{ p.bed }} } }</small>
+            </span>
+            <span class="ip-days" [class]="stayClass(p.days)">
+              @if (p.days > 0) { <b>{{ p.days }}</b><small>{{ p.days === 1 ? 'day' : 'days' }}</small> }
+              @else { <b>New</b><small>today</small> }
+            </span>
+            <span class="ip-foot">
+              <gho-icon aria-hidden="true">event</gho-icon>
+              Admitted {{ p.admitted ? (p.admitted | date: 'MMM d, y') : p.admittedOn }}
+            </span>
+          </button>
+        </li>
+        } @empty {
+        @if (!loading()) {
+        <li class="ip-empty">
+          <gho-icon>bed</gho-icon>
+          {{ error() ? 'Inpatients not loaded' : search() ? 'No inpatients match' : 'No admitted patients' }}
+        </li>
+        }
+        }
+      </ul>
+    </section>
+  </gho-tab>
+
+  <!-- ================= Tab 2: admission detail ================= -->
+  <gho-tab [disabled]="!selected()">
+    <ng-template ghoTabLabel>
+      <gho-icon>assignment_ind</gho-icon>
+      {{ selected() ? selected()!.name : 'Admission' }}
+    </ng-template>
+
+
+
+    @if (selected(); as open) {
+    <!-- rebuilt for each admission, so nothing of the previous patient stays -->
+    @for (p of [open]; track p.Id) {
+
+    <div class="ip-adm">
+      <!-- column 1: patient information -->
+      <aside class="ip-col-info">
+        <patient-info-vertical [patid]="p.patientId" [admissionid]="p.Id.toString()"
+          [showActions]="true" [isInpatient]="true">
+        </patient-info-vertical>
+      </aside>
+
+      <!-- column 2: clinic consultation for this admission -->
+
+      <section class="ip-col-main"> <gho-tabs>
+          <gho-tab>
+            <ng-template ghoTabLabel>
+              <gho-icon>recent_patient</gho-icon> Encounter {{p.Id}}
+            </ng-template>
+            <ng-template ghoTabContent>
+              <app-encounter [patientId]="p.patientId"> </app-encounter>
+            </ng-template>
+          </gho-tab>
+          <gho-tab>
+            <ng-template ghoTabLabel>
+              <gho-icon>recent_patient</gho-icon>Drug Chart
+            </ng-template>
+            <ng-template ghoTabContent>
+              <app-drug-chart [admissionId]="p.Id.toString()" [patientId]="p.patientId"
+                [patientName]="p.name" ageSex="54 F" bed="Ward 2 · Bed 14" allergies="Penicillin" [userName]=""
+                [doctors]="['Dr. Rao', 'Dr. Iyer']" />
+            </ng-template>
+          </gho-tab>
+        </gho-tabs>
+      </section>
+    </div>
+
+    }
+    }
+
+  </gho-tab>
+
+</gho-tabs>

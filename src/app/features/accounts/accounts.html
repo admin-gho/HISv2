@@ -1,0 +1,73 @@
+<section class="schedule-shell">
+  <div class="main-layout">
+    <aside class="left-panel">
+      <div class="side-card">
+        <div class="title-block pb10">
+          <div class="">
+            <gho-icon>people_size_decrease</gho-icon>
+          </div>
+          <div>
+            <h3>Accounts</h3>
+          </div>
+        </div>
+
+        <div class="side-title">
+          <gho-icon>event_note</gho-icon>
+          <span>Summary</span>
+        </div>
+
+        <button type="button" class="summary-item" (click)="setfilter('','')">
+          <span class="summary-icon all">
+            <gho-icon>arrow_right</gho-icon>
+          </span>
+          <span>Accounts</span>
+          <strong>{{totalCount()}}</strong>
+        </button>
+
+        @for (st of statusCounts(); track st.status) {
+        <button type="button" class="summary-item" (click)="setfilter('',st.status)">
+          <span class="summary-icon all">
+            <gho-icon>arrow_right</gho-icon>
+          </span>
+          <span>{{ st.status }}</span>
+          <strong>{{st.count}}</strong>
+        </button>
+        }
+      </div>
+
+      <div class="side-card">
+        <div class="side-title">
+          <gho-icon>deployed_code_account</gho-icon>
+          <span>Types </span>
+        </div>
+
+        @for (dc of types(); track dc.type) {
+        <button type="button" class="quick-filter" (click)="setfilter('Doctor',dc.type)">
+          <span>{{ dc.type }}</span>
+          <strong>{{ dc.count }}</strong>
+        </button>
+        }
+      </div>
+    </aside>
+
+    <main class="content-panel">
+      <div class="azure-card p10">
+        <gho-table id="pats" tag="accounts" title="Suppliers" [isdetail]="false" #dtlist [allowadd]="true"
+          [datevalue]="formatDate(selectedDate())" (rowclicked)="rowclicked($event)" [filtertext]="filtertext()"
+          (postretrieve)="appointments.set($event)">
+        </gho-table>
+      </div>
+    </main>
+  </div>
+</section>
+
+<div class="azure-blade" [class.open]="isEdit">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Account</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isEdit = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #editoj (closeedit)="isEdit = false" tag="accounts" [key]="id" (saveSuccess)="onSaveSuccess($event)">
+    </gho-dw>
+  </div>
+</div>

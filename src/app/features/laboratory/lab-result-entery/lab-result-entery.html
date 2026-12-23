@@ -1,0 +1,276 @@
+<div>
+
+    <div class="report-header">
+        <div class="patient-info-section">
+            <div class="patient-avatar">
+                <img [src]="'male.png'" alt="Patient">
+            </div>
+
+            <div class="patient-details">
+
+                <div class="patient-name-section">
+                    <label class="label">Patient</label>
+
+                    <div class="value patient-name">
+                        Harikrishnan
+                    </div>
+                </div>
+
+                <div class="patient-meta">
+
+                    <div class="patient-meta-item">
+                        <label class="label">Patient ID</label>
+                        <span class="value">P10025</span>
+                    </div>
+
+                    <div class="patient-meta-item">
+                        <label class="label">Age</label>
+                        <span class="value">24</span>
+                    </div>
+
+                    <div class="patient-meta-item">
+                        <label class="label">Gender</label>
+                        <span class="value">Male</span>
+                    </div>
+
+                    <div class="patient-meta-item">
+                        <label class="label">Phone</label>
+                        <span class="value">8921087732</span>
+                    </div>
+
+                    <div class="patient-meta-item address-item">
+                        <label class="label">Address</label>
+                        <span class="value">Thrissur</span>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="report-info-section">
+            <div class="report-info-grid">
+
+                <div>
+                    <label class="label">Report ID</label>
+                    <span class="value">21109</span>
+                </div>
+
+                <div>
+                    <label class="label">Prescriber</label>
+                    <span class="value">Dr. Ram</span>
+                </div>
+
+                <div>
+                    <label class="label">Prepared By</label>
+                    <span class="value">Ravathi-lab</span>
+                </div>
+
+                <div>
+                    <label class="label">Verified By</label>
+                    <span class="value">Ravathi-lab</span>
+                </div>
+
+                <div>
+                    <label class="label">Verified At</label>
+                    <span class="value">
+                        26 June 2026 12:01 AM
+                    </span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- REPORT ACTIONS -->
+    <div class="report-actions">
+
+        <!-- Add Test -->
+        <button
+            type="button"
+            class="action-btn add-test"
+            (click)="addTest()">
+
+            <gho-icon>add</gho-icon>
+            <span>Add Test</span>
+
+        </button>
+
+        <!-- Print -->
+        <button
+            type="button"
+            class="action-btn print">
+
+            <gho-icon>print</gho-icon>
+            <span>Print</span>
+
+        </button>
+
+        <!-- Cancel Report -->
+        <button
+            type="button"
+            class="action-btn cancel-report">
+
+            <gho-icon>cancel</gho-icon>
+            <span>Cancel Report</span>
+
+        </button>
+
+    </div>
+
+
+    <!-- TABLE -->
+    <div class="table-container">
+
+        <table class="medication-table">
+
+            <thead>
+                <tr>
+
+                    <th>Sample No</th>
+
+                    <th>Test Name</th>
+
+                    <th>Result</th>
+
+                    <th>Unit</th>
+
+                    <th class="action-column">
+                        Action
+                    </th>
+
+                </tr>
+            </thead>
+
+
+            <tbody>
+
+                @for (row of labResults; track $index; let i = $index) {
+
+                    <tr [class.editing-row]="editingRow === i">
+
+                        <!-- SAMPLE NO -->
+                        <td>
+                            <span>
+                                {{ row.sampleNo }}
+                            </span>
+                        </td>
+
+
+                        <!-- TEST NAME -->
+                        <td>
+
+                            @if (editingRow !== i) {
+
+                                <span>
+                                    {{ row.testName }}
+                                </span>
+
+                            } @else {
+
+                                <input
+                                    type="text"
+                                    class="table-input"
+                                    [(ngModel)]="row.testName"
+                                    placeholder="Test name">
+
+                            }
+
+                        </td>
+
+
+                        <!-- RESULT -->
+                        <td>
+
+                            @if (editingRow !== i) {
+
+                                <span>
+                                    {{ row.result }}
+                                </span>
+
+                            } @else {
+
+                                <input
+                                    type="text"
+                                    class="table-input"
+                                    [(ngModel)]="row.result"
+                                    placeholder="Result">
+
+                            }
+
+                        </td>
+
+
+                        <!-- UNIT -->
+                        <td>
+
+                            @if (editingRow !== i) {
+
+                                <span>
+                                    {{ row.unit }}
+                                </span>
+
+                            } @else {
+
+                                <input
+                                    type="text"
+                                    class="table-input"
+                                    [(ngModel)]="row.unit"
+                                    placeholder="Unit">
+
+                            }
+
+                        </td>
+
+
+                        <!-- ACTION -->
+                        <td class="action-column">
+
+                            <div class="row-actions">
+
+                                <!-- EDIT / SAVE -->
+                                <button
+                                    type="button"
+                                    class="row-action-btn"
+                                    [class.save-btn]="editingRow === i"
+                                    (click)="toggleEdit(i)">
+
+                                    <gho-icon>
+                                        {{ editingRow === i ? 'save' : 'edit' }}
+                                    </gho-icon>
+
+                                    <span>
+                                        {{ editingRow === i ? 'Save' : 'Edit' }}
+                                    </span>
+
+                                </button>
+
+
+                                <!-- DELETE -->
+                                <button
+                                    type="button"
+                                    class="row-action-btn delete-btn"
+                                    (click)="deleteRow(i)">
+
+                                    <gho-icon>
+                                        delete
+                                    </gho-icon>
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

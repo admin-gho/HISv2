@@ -1,0 +1,48 @@
+<div class="g-page">
+  <header class="g-head">
+    <div class="g-title">
+      <span class="g-title-icon"><gho-icon>groups</gho-icon></span>
+      <div><h2>Employees</h2><span>Staff directory, schedules and leave</span></div>
+    </div>
+    <nav class="g-tabs" role="tablist" aria-label="Employees">
+      <button type="button" role="tab" class="g-tab" [class.on]="tab() === 'directory'" [attr.aria-selected]="tab() === 'directory'" (click)="tab.set('directory')">
+        <gho-icon>badge</gho-icon>Directory
+      </button>
+      <button type="button" role="tab" class="g-tab" [class.on]="tab() === 'leave'" [attr.aria-selected]="tab() === 'leave'" (click)="tab.set('leave')">
+        <gho-icon>event_busy</gho-icon>Out of office
+      </button>
+    </nav>
+  </header>
+
+  @if (tab() === 'directory') {
+    @if (employeeId()) {
+      <button type="button" class="g-back" (click)="backToList()"><gho-icon>chevron_left</gho-icon>All employees</button>
+      <div [class.g-dim]="loadingEmp()">
+        <app-employee-details [employeeId]="employeeId()" [showCameraIcon]="true" [showKeyButton]="false" [tenantId]="tenantId"
+                              [employeeData]="dsemp()" (addRequested)="openEmployeeEdit('xx')" (editRequested)="openEmployeeEdit($event)"
+                              (uploadCompleted)="onPhotoUploaded($event)">
+        </app-employee-details>
+      </div>
+      <app-employee-side-tabs [employeeId]="employeeId()" [isDoctor]="isDoctor" [leavehandle]="leavehandle()" [shifthandle]="shifthandle()"
+                              [experiencehandle]="experiencehandle()" [educationhandle]="educationhandle()" [specialityhandle]="specialityhandle()"
+                              [(sideTabIndex)]="sideTabIndex" (edit)="openeditchild($event.tag, $event.title, $event.key)">
+      </app-employee-side-tabs>
+    } @else {
+      <gho-staff-list tag="employees" [tenantId]="tenantId" title="Employees" icon="badge" addLabel="Add employee"
+                      groupColumn="Department" [handle]="employeehandle()" (add)="openEmployeeEdit('xx')" (open)="onEmployeeSelected($event)">
+      </gho-staff-list>
+    }
+  } @else {
+    <app-leave-requests></app-leave-requests>
+  }
+</div>
+
+<div class="azure-blade" [class.open]="isLeave()">
+  <div class="azure-header edit-header">
+    <span class="gho-label">{{ edittitle() }}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeBlade()"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #leaveedit (closeedit)="closeBlade()" (saveSuccess)="onSaveSuccess($event)"></gho-dw>
+  </div>
+</div>

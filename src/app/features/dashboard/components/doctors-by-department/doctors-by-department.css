@@ -1,0 +1,145 @@
+.doctor-department-card {
+  width: 100%;
+  background: #ffffff;
+      height: 350px;
+  border: 1px solid #eeeeee;
+  border-radius: 8px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* =========================
+   Header
+========================= */
+
+.card-header {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  box-sizing: border-box;
+  border-bottom: 1px solid #dcdcdc;
+}
+
+.card-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333333;
+}
+
+/* =========================
+   Scroll Container
+========================= */
+
+.table-container {
+  height: 300px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Scrollbar */
+
+.table-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+  background: #f5f5f5;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+  background: #cfcfcf;
+  border-radius: 10px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+  background: #b5b5b5;
+}
+
+
+.doctor-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+
+.doctor-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #ffffff;
+}
+
+.doctor-table th {
+  height: 44px;
+  padding: 0 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #555555;
+  border-bottom: 1px solid #dddddd;
+  white-space: nowrap;
+}
+
+.doctor-table th:first-child {
+  text-align: left;
+  padding-left: 20px;
+}
+
+.doctor-table td {
+  height: 47px;
+  padding: 0 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: #555555;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.doctor-table td:first-child {
+  text-align: left;
+}
+
+.department-column {
+  width: 40%;
+}
+
+.department-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 20px !important;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.doctor-table tbody tr:hover {
+  background: #fafafa;
+}
+
+
+@media (max-width: 768px) {
+
+  .doctor-table {
+    min-width: 650px;
+  }
+
+  .table-container {
+    overflow-x: auto;
+  }
+
+  .card-header {
+    padding: 0 14px;
+  }
+
+}

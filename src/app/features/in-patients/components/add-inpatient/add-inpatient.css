@@ -1,0 +1,618 @@
+
+:host {
+    display: block;
+    width: 100%;
+}
+
+.admission-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px; 
+    width: 100%;
+    padding: 5px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.admission-section {
+    width: 100%;
+    padding: 2px 5px; 
+    background: #fff;
+    border: none;
+    border-radius: 0;
+    box-sizing: border-box;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 9px;
+
+    h2 {
+        margin: 0;
+        color: #172554;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    p {
+        margin: 3px 0 0;
+        color: #64748b;
+        font-size: 12px;
+    }
+}
+
+.admission-details-section {
+    margin-top: 0;
+}
+
+.step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 58px;
+    padding: 6px 11px;
+    color: #64748b;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &.completed {
+        color: #117f87;
+        background: #f0fafa;
+        border-color: #b8dfe0;
+    }
+}
+
+.patient-search-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+}
+
+.search-input,
+.patient-lookup {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 420px;
+    width: 420px;
+    max-width: 100%;
+    min-width: 0;
+    height: 40px;
+    box-sizing: border-box;
+
+    input {
+        flex: 1;
+        min-width: 0;
+        height: 40px;
+        padding: 0 12px;
+        color: #334155;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-right: none;
+        border-radius: 7px 0 0 7px;
+        outline: none;
+        font-size: 13px;
+        box-sizing: border-box;
+        &:focus {
+            border-color: #117f87;
+            box-shadow: 0 0 0 2px rgb(17 127 135 / 8%);
+        }
+
+        &::placeholder {
+            color: #94a3b8;
+        }
+    }
+
+    > button {
+        display: grid;
+        flex: 0 0 40px;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        color: #fff;
+        background: #117f87;
+        border: 1px solid #117f87;
+        border-radius: 0 7px 7px 0;
+        cursor: pointer;
+        transition: background 150ms ease;
+        &:hover:not(:disabled) {
+            background: #0d6970;
+        }
+
+        &:disabled {
+            color: #94a3b8;
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            cursor: not-allowed;
+        }
+    }
+}
+
+.patient-search-panel {
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 0;
+    z-index: 1000;
+    width: max(100%, 550px);
+    max-width: min(750px, 85vw);
+    max-height: 320px;
+    overflow: auto;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    box-shadow: 0 8px 24px rgb(15 23 42 / 12%);
+}
+
+.patient-search-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    color: #172554;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+    button {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        color: #64748b;
+        background: transparent;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+
+        &:hover {
+            color: #dc2626;
+            background: #fef2f2;
+        }
+    }
+}
+
+.patient-search-message {
+    padding: 22px 12px;
+    color: #64748b;
+    text-align: center;
+    font-size: 13px;
+}
+
+.patient-search-table {
+    overflow-x: auto;
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    th {
+        position: sticky;
+        top: 0;
+        padding: 10px 12px;
+        color: #475569;
+        background: #f8fafc;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    td {
+        padding: 10px 12px;
+        color: #334155;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    tbody tr {
+        cursor: pointer;
+        transition: background 120ms ease;
+        &:hover {
+            background: #f0fafa;
+        }
+
+        &:last-child td {
+            border-bottom: none;
+        }
+    }
+}
+
+.create-patient-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 14px;
+    margin-left: auto;
+    color: #117f87;
+    background: #fff;
+    border: 1px solid #117f87;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 150ms ease;
+    gho-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+
+    &:hover {
+        color: #fff;
+        background: #117f87;
+    }
+}
+
+.selected-patient {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    padding: 13px 15px;
+    background: #f8fbfc;
+    border: 1px solid #dce9eb;
+    border-radius: 9px;
+    box-sizing: border-box;
+}
+
+.patient-icon {
+    display: grid;
+    flex: 0 0 40px;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    color: #117f87;
+    background: #eaf6f6;
+    border-radius: 8px;
+    gho-icon {
+        width: 23px;
+        height: 23px;
+        font-size: 23px;
+    }
+}
+
+.patient-info {
+    flex: 1;
+    min-width: 0;
+    > strong {
+        display: block;
+        margin-top: 4px;
+        color: #172554;
+        font-size: 14px;
+        font-weight: 600;
+    }
+}
+
+.patient-label {
+    color: #117f87;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+.patient-details-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin-top: 7px;
+}
+
+.patient-name {
+    color: #172554;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.patient-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #64748b;
+    font-size: 12px;
+    white-space: nowrap;
+    gho-icon {
+        width: 15px;
+        height: 15px;
+        color: #94a3b8;
+        font-size: 15px;
+    }
+}
+
+.clear-btn {
+    display: grid;
+    flex: 0 0 32px;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: #64748b;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 150ms ease;
+    &:hover {
+        color: #dc2626;
+        background: #fef2f2;
+        border-color: #fecaca;
+    }
+}
+
+.admission-details-section {
+    margin-top: 2px;
+}
+
+.admission-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 7px;
+    label {
+        color: #475569;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    input,
+    select,
+    textarea {
+        width: 100%;
+        min-width: 0;
+        padding: 10px 11px;
+        color: #334155;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        outline: none;
+        font-family: inherit;
+        font-size: 13px;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+        box-sizing: border-box;
+        &:focus {
+            border-color: #117f87;
+            box-shadow: 0 0 0 3px rgb(17 127 135 / 9%);
+        }
+        &:disabled {
+            color: #94a3b8;
+            background: #f8fafc;
+            cursor: not-allowed;
+        }
+        &::placeholder {
+            color: #94a3b8;
+        }
+    }
+
+    input {
+        min-height: 40px;
+    }
+
+    select {
+        height: 40px;
+        cursor: pointer;
+    }
+
+    textarea {
+        min-height: 85px;
+        resize: vertical;
+    }
+
+    small {
+        color: #dc2626;
+        font-size: 11px;
+    }
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.required {
+    color: #dc2626;
+}
+
+
+.admission-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 3px 0 0; 
+    margin-top: 0;
+    background: #fff;
+}
+
+.cancel-btn,
+.admit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 17px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 150ms ease;
+    gho-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+}
+
+.cancel-btn {
+    color: #475569;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    &:hover {
+        background: #f8fafc;
+    }
+}
+
+.admit-btn {
+    color: #fff;
+    background: #117f87;
+    border: 1px solid #117f87;
+
+    &:hover:not(:disabled) {
+        background: #0d6970;
+        box-shadow: 0 3px 10px rgb(17 127 135 / 18%);
+    }
+
+    &:disabled {
+        color: #94a3b8;
+        background: #f1f5f9;
+        border-color: #e2e8f0;
+        cursor: not-allowed;
+    }
+}
+
+.azure-blade-xl {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 2000;
+    width: min(850px, 95vw);
+    height: 100%;
+    background: #fff;
+    box-shadow: -8px 0 30px rgb(15 23 42 / 15%);
+    transform: translateX(105%);
+    transition: transform 220ms ease;
+    &.open {
+        transform: translateX(0);
+    }
+}
+
+.edit-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+    padding: 0 18px;
+    color: #fff;
+    background: #117f87;
+    .gho-label {
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+    }
+    gho-icon {
+        cursor: pointer;
+    }
+}
+
+.blade-content {
+    height: calc(100% - 54px);
+    overflow: auto;
+    padding: 14px;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+
+@media (max-width: 700px) {
+    .admission-container {
+        padding: 10px;
+        gap: 13px;
+    }
+    .admission-section {
+        padding: 5px 0;
+    }
+    .patient-search-area {
+        align-items: center;
+        gap: 10px;
+    }
+    .search-input,
+    .patient-lookup {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+    }
+    .patient-search-panel {
+        width: min(550px, 85vw);
+    }
+    .admission-form {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+    .full-width {
+        grid-column: auto;
+    }
+
+    .patient-details-row {
+        gap: 8px 14px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 420px) {
+    .patient-search-area {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-input,
+    .patient-lookup {
+        width: 100%;
+        flex: 1 1 auto;
+    }
+
+    .patient-search-panel {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .create-patient-btn {
+        width: 100%;
+    }
+
+    .admission-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .cancel-btn,
+    .admit-btn {
+        width: 100%;
+    }
+
+    .selected-patient {
+        align-items: flex-start;
+        padding: 11px;
+    }
+
+    .patient-details-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+    }
+
+    .patient-icon {
+        flex-basis: 34px;
+        width: 34px;
+        height: 34px;
+    }
+}

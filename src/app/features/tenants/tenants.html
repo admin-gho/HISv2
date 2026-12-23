@@ -1,0 +1,43 @@
+@if (isAdmin) {
+  <div class="g-page">
+    <header class="g-head">
+      <div class="g-title">
+        <span class="g-title-icon"><gho-icon>domain</gho-icon></span>
+        <div><h2>Tenants</h2><span>Hospitals and clinics using the platform</span></div>
+      </div>
+      <nav class="g-tabs" role="tablist" aria-label="Tenants">
+        <button type="button" role="tab" class="g-tab" [class.on]="view() === 'list'" [attr.aria-selected]="view() === 'list'" (click)="view.set('list')">
+          <gho-icon>search</gho-icon>Search
+        </button>
+        <button type="button" role="tab" class="g-tab" [class.on]="view() === 'tenant'" [attr.aria-selected]="view() === 'tenant'"
+                [disabled]="!selectedTenantId()" (click)="view.set('tenant')">
+          <gho-icon>local_hospital</gho-icon>Tenant
+        </button>
+      </nav>
+    </header>
+
+    @if (view() === 'list') {
+      <section class="g-card">
+        <gho-table id="tenants" tag="tenant" title="Tenants" [isdetail]="false" (addnew)="openTenantEdit('xx')"
+                   (rowclicked)="onTenantRowClick($event)"></gho-table>
+      </section>
+    } @else {
+      <button type="button" class="g-back" (click)="view.set('list')"><gho-icon>chevron_left</gho-icon>All tenants</button>
+      <app-tenant-details [tenantId]="selectedTenantId()"></app-tenant-details>
+    }
+  </div>
+} @else {
+  <div class="g-page">
+    <header class="g-head">
+      <div class="g-title">
+        <span class="g-title-icon"><gho-icon>local_hospital</gho-icon></span>
+        <div><h2>Hospital profile</h2><span>What patients see in the app</span></div>
+      </div>
+    </header>
+    @if (selectedTenantId()) {
+      <app-tenant-details [tenantId]="selectedTenantId()" [showDoctors]="false"></app-tenant-details>
+    } @else {
+      <div class="g-empty"><gho-icon>domain_disabled</gho-icon><strong>Tenant not found</strong><span>Sign in again to load your hospital profile.</span></div>
+    }
+  </div>
+}

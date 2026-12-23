@@ -1,0 +1,36 @@
+<div #field class="lk" [class.open]="isOpen()"
+     tabindex="0" role="combobox" aria-haspopup="listbox" [attr.aria-expanded]="isOpen()"
+     [attr.aria-label]="row?.['n'] || 'Select'" (click)="openPanel()" (keydown)="onKey($event)">
+  <span class="lk-text" [class.ph]="!label">{{ label || 'Select…' }}</span>
+  @if (hasValue) {
+    <span class="lk-clear" role="button" aria-label="Clear" title="Clear" (click)="clear($event)"><gho-icon>close</gho-icon></span>
+  }
+  <gho-icon class="lk-chev">expand_more</gho-icon>
+</div>
+
+<gho-pop [anchor]="field" [(open)]="isOpen" [width]="panelWidth">
+  <div class="dd-panel">
+    @if (searchable()) {
+      <label class="dd-search">
+        <gho-icon>search</gho-icon>
+        <input #searchBox type="text" placeholder="Search" autocomplete="off" [value]="filter()"
+               (input)="setFilter($any($event.target).value)" (keydown)="onKey($event)" />
+      </label>
+    }
+    @if (loading()) {
+      <div class="dd-state"><gho-spinner [diameter]="18" /> Loading…</div>
+    } @else {
+      <ul class="dd-list" role="listbox">
+        @for (t of shown(); track $index; let k = $index) {
+          <li class="dd-opt" role="option" [class.active]="k === active()" [class.selected]="isSelected(t)"
+              [attr.aria-selected]="isSelected(t)" (mouseenter)="active.set(k)" (click)="selectItem(t)">
+            <span>{{ t['t'] }}</span>
+            @if (isSelected(t)) { <gho-icon class="dd-check">check</gho-icon> }
+          </li>
+        } @empty {
+          <li class="dd-state">{{ filter() ? 'No matches' : 'No data found' }}</li>
+        }
+      </ul>
+    }
+  </div>
+</gho-pop>

@@ -1,0 +1,64 @@
+<div #box class="si" [class.open]="isOpen()">
+  <gho-icon class="si-ic">person_search</gho-icon>
+  <input name="__psearch" class="si-input" type="search" autocomplete="off" [placeholder]="placeholder"
+         aria-label="Search patients" [(ngModel)]="value" (keydown)="onKey($event)" />
+  @if (value) {
+    <button type="button" class="si-x" aria-label="Clear search" title="Clear" (click)="clearSearch()"><gho-icon>close</gho-icon></button>
+  }
+  <button type="button" class="si-go" aria-label="Search" [disabled]="!value.trim()" (click)="openPanel()">
+    <gho-icon>search</gho-icon><span class="si-go-txt">Search</span>
+  </button>
+</div>
+
+<gho-pop [anchor]="box" [(open)]="isOpen" [width]="panelWidth" [offset]="6">
+  <div class="sp">
+    <div class="sp-head">
+      <div>
+        <span class="sp-title">Patients</span>
+        @if (!loading()) { <span class="sp-count">{{ dataSource.data.length }} found for “{{ value }}”</span> }
+      </div>
+      <button type="button" class="sp-close" aria-label="Close results" (click)="closePanel()"><gho-icon>close</gho-icon></button>
+    </div>
+
+    @if (loading()) {
+      <div class="sp-state"><gho-spinner [diameter]="22" /> Searching…</div>
+    } @else if (dataSource.data.length === 0) {
+      <div class="sp-state empty">
+        <gho-icon>search_off</gho-icon>
+        <strong>No patients found</strong>
+        <span>Check the spelling, or search by phone number.</span>
+      </div>
+    } @else {
+      <div class="sp-scroll">
+        <table class="sp-table">
+          <thead>
+            <tr>
+              @for (col of cols; track col) {
+                <th scope="col" [attr.aria-sort]="dataSource.sort?.active === col ? (dataSource.sort?.direction === 'asc' ? 'ascending' : 'descending') : null">
+                  <button type="button" class="sp-sort" [class.on]="dataSource.sort?.active === col && dataSource.sort?.direction" (click)="sortBy(col)">
+                    {{ col }} <gho-icon>{{ sortIcon(col) }}</gho-icon>
+                  </button>
+                </th>
+              }
+              <th class="sp-go-col" aria-label="Open"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of dataSource.pageData; track $index; let k = $index) {
+              <tr [class.active]="k === active" tabindex="0" (click)="onRowClick(r)" (keydown.enter)="onRowClick(r)" (mouseenter)="active = k">
+                @for (col of cols; track col; let first = $first) {
+                  <td [attr.data-label]="col" [class.lead]="first">{{ r[col] }}</td>
+                }
+                <td class="sp-go-col"><gho-icon>chevron_right</gho-icon></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (dataSource.data.length > 10) {
+        <gho-pager [length]="dataSource.filteredData.length" [pageIndex]="dataSource.paginator?.pageIndex ?? 0"
+                   [pageSize]="dataSource.paginator?.pageSize ?? 10" [pageSizeOptions]="[10, 25, 50]" (page)="onPage($event)" />
+      }
+    }
+  </div>
+</gho-pop>

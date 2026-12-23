@@ -1,0 +1,124 @@
+<div class="py">
+  @if (loading()) { <div class="py-bar" role="progressbar" aria-label="Loading"><span></span></div> }
+
+  @if (!hasSource()) {
+    <div class="py-empty"><gho-icon>receipt_long</gho-icon><p>Select an appointment or invoice to see its charges.</p></div>
+  } @else {
+    @if (error()) {
+      <div class="py-msg" role="alert"><gho-icon>error_outline</gho-icon><span>{{ error() }}</span>
+        <button type="button" class="py-btn py-text" (click)="getPaymentList()">Retry</button></div>
+    }
+
+    <div class="py-grid">
+      <!-- ===== charges + discounts ===== -->
+      <section class="py-card">
+        <header class="py-head">
+          <h3><gho-icon>receipt_long</gho-icon>Charges</h3>
+          @if (items().length) { <span class="py-count">{{ items().length }}</span> }
+        </header>
+
+        @if (loading() && !items().length) {
+          @for (s of [1, 2, 3]; track s) { <div class="py-skel"></div> }
+        } @else {
+          <ul class="py-lines">
+            @for (i of items(); track $index) {
+              <li>
+                <div class="py-item">
+                  <span class="py-name">{{ i.ProductName }}</span>
+                  @if (num(i.Qty)) { <span class="py-qty">{{ num(i.Qty) }} × {{ money(i.Rate) }}</span> }
+                </div>
+                <span class="py-amt">{{ money(lineTotal(i)) }}</span>
+              </li>
+            } @empty {
+              <li class="py-none">No charges yet.</li>
+            }
+          </ul>
+          <div class="py-sub"><span>Subtotal</span><span class="py-amt">{{ money(subtotal()) }}</span></div>
+        }
+
+        <header class="py-head py-head-2">
+          <h3><gho-icon>sell</gho-icon>Discounts</h3>
+          <button type="button" class="py-btn py-light" (click)="addDiscount()" [disabled]="invId() === '0' || paidInFull()"
+            [title]="paidInFull() ? 'Already paid in full' : ''">
+            <gho-icon>add</gho-icon>Add discount
+          </button>
+        </header>
+
+        @if (discountsLoading() && !discounts().length) {
+          <div class="py-skel"></div>
+        } @else {
+          <ul class="py-disc">
+            @for (d of discounts(); track d.ID) {
+              <li [class.py-confirm]="confirmDel() === d.ID">
+                <span class="py-disc-icon"><gho-icon>sell</gho-icon></span>
+                <div class="py-item">
+                  <span class="py-name">{{ d['Discount ID'] || 'Discount' }}</span>
+                  @if (d.Mode) { <span class="py-pill">{{ d.Mode }}</span> }
+                </div>
+                <span class="py-amt py-minus">−{{ money(d.Amount) }}</span>
+                @if (confirmDel() === d.ID) {
+                  <span class="py-ask">Remove?</span>
+                  <button type="button" class="py-btn py-text py-danger" (click)="removeDiscount(d)">Remove</button>
+                  <button type="button" class="py-btn py-text" (click)="confirmDel.set(null)">Keep</button>
+                } @else {
+                  <button type="button" class="py-ibtn" (click)="editDiscount(d)" aria-label="Edit discount" title="Edit"><gho-icon>edit</gho-icon></button>
+                  <button type="button" class="py-ibtn py-del" (click)="removeDiscount(d)" aria-label="Remove discount" title="Remove"><gho-icon>delete</gho-icon></button>
+                }
+              </li>
+            } @empty {
+              <li class="py-none">No discounts applied.</li>
+            }
+          </ul>
+        }
+      </section>
+
+      <!-- ===== summary + payment ===== -->
+      <section class="py-card py-pay">
+        <header class="py-head">
+          <h3><gho-icon>account_balance_wallet</gho-icon>Payment</h3>
+          @if (paidInFull()) { <span class="py-status ok"><gho-icon>check_circle</gho-icon>Paid in full</span> }
+          @else if (summary()) { <span class="py-status due">Due</span> }
+          <button type="button" class="py-ibtn py-refresh" (click)="getPaymentList()" [disabled]="loading()"
+            aria-label="Refresh" title="Refresh"><gho-icon>refresh</gho-icon></button>
+        </header>
+
+        <dl class="py-sum">
+          <div><dt>Subtotal</dt><dd>{{ money(subtotal()) }}</dd></div>
+          <div><dt>Discount</dt><dd class="py-minus">−{{ money(discountTotal()) }}</dd></div>
+          @if (paid() > 0) { <div><dt>Paid</dt><dd class="py-minus">−{{ money(paid()) }}</dd></div> }
+          <div class="py-due"><dt>Amount due</dt><dd>{{ money(due()) }}</dd></div>
+        </dl>
+
+        @if (!paidInFull()) {
+          <div class="py-label">Payment method</div>
+          <div class="py-methods" role="radiogroup" aria-label="Payment method">
+            @for (m of methods; track m.key) {
+              <button type="button" role="radio" class="py-method" [class.on]="method() === m.key"
+                [attr.aria-checked]="method() === m.key" (click)="method.set(m.key)">
+                <gho-icon>{{ m.icon }}</gho-icon><span>{{ m.label }}</span>
+              </button>
+            }
+          </div>
+          <p class="py-hint"><gho-icon>info</gho-icon>{{ methodHint() }}</p>
+
+          <button type="button" class="py-btn py-collect" [disabled]="!canCollect()" (click)="onCollectAndCheckIn()">
+            <gho-icon>{{ method() === 'card' ? 'credit_card' : 'payments' }}</gho-icon>Collect {{ money(due()) }}
+          </button>
+        } @else {
+          <div class="py-done"><gho-icon>verified</gho-icon>Nothing left to collect.</div>
+        }
+      </section>
+    </div>
+  }
+</div>
+
+<!-- ===== discount editor (gho-dw) ===== -->
+<div class="azure-blade" [class.open]="blade()">
+  <div class="azure-header edit-header">
+    <span>Invoice discount</span>
+    <button type="button" class="py-ibtn" aria-label="Close" (click)="blade.set(false)"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #discountobj (closeedit)="blade.set(false)" (saveSuccess)="onDiscountSaved()" />
+  </div>
+</div>

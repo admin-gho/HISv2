@@ -1,0 +1,234 @@
+<div class="ds">
+
+  <!-- ===== sticky header: patient, status, scribe (same as ward round) ===== -->
+  <header class="ds-head">
+    <div class="ds-patient">
+      <span class="ds-avatar" aria-hidden="true">{{ initials() }}</span>
+      <div class="ds-id">
+        <div class="ds-name">{{ patientName() || patientId() }}</div>
+        <div class="ds-meta">
+          @if (ageSex()) { <span>{{ ageSex() }}</span> }
+          @if (ward() || bedNo()) { <span><gho-icon>bed</gho-icon>{{ ward() }}@if (bedNo()) { · Bed {{ bedNo() }} }</span> }
+          <span><gho-icon>badge</gho-icon>{{ patientId() }}</span>
+          @if (doctorName()) { <span><gho-icon>person</gho-icon>Dr. {{ doctorName() }}</span> }
+        </div>
+      </div>
+
+      <span class="ds-status" [class]="'ds-status ds-st-' + status().cls">
+        <gho-icon>{{ status().icon }}</gho-icon>{{ status().text }}
+        @if (status().cls === 'saved' && lastSaved()) { <small>{{ lastSaved() | date: 'h:mm a' }}</small> }
+      </span>
+
+      <gs-scribe-menu class="ds-scribe" [(encounterId)]="encounterId" [mode]="DischargeSummary" [mrn]="patientId()"
+        [isvoiceexists]="isScribe()" [disabled]="locked()" (encounterCreated)="refresh($event)" (completed)="refresh($event)" />
+    </div>
+
+    @if (busy()) { <progress class="gho-bar" aria-label="Loading"></progress> }
+  </header>
+
+  <!-- ===== messages ===== -->
+  @if (!encounterId()) {
+    <div class="ds-note ds-info"><gho-icon>info</gho-icon>Start the encounter from the scribe menu to record with the scribe, or type the note and save.</div>
+  }
+  @if (signOff(); as so) {
+    <div class="ds-note ds-info"><gho-icon>verified</gho-icon>
+      Signed off@if (so.by) { by <strong>{{ so.by }}</strong> }@if (so.at) { on {{ so.at | date: 'MMM d, y · h:mm a' }} } — the discharge summary is read-only.</div>
+  } @else if (done()) {
+    <div class="ds-note ds-info"><gho-icon>lock</gho-icon>This encounter is completed — the discharge summary is read-only.</div>
+  }
+  @if (error()) {
+    <div class="ds-note ds-error" role="alert"><gho-icon>error</gho-icon><span>{{ error() }}</span>
+      <button class="gho-btn gho-btn-icon" type="button" (click)="error.set('')" aria-label="Dismiss"><gho-icon>close</gho-icon></button></div>
+  }
+  @if (message()) {
+    <div class="ds-note ds-ok" role="status"><gho-icon>check_circle</gho-icon><span>{{ message() }}</span></div>
+  }
+
+  @if (!(locked() && savedVitals().length)) {
+  <!-- ===== vitals at discharge (gs-vitals-menu) ===== -->
+  <section class="ds-card ds-vitals" [class.ds-ro-vitals]="locked()" [attr.inert]="locked() ? '' : null">
+    <gs-vitals-menu [patientId]="patientId()" [encounterId]="encounterId()" (postsave)="setvitalid($event)" />
+  </section>
+  }
+
+  <!-- ===== AI review + transcript ===== -->
+  @if (!locked() && (scribeCount() || transcript())) {
+    <section class="ds-ai">
+      @if (scribeCount()) {
+        <div class="ds-ai-row">
+          <gho-icon>auto_awesome</gho-icon>
+          <span><strong>{{ scribeCount() }}</strong> field(s) have scribe notes — shown in blue in each field title.</span>
+        </div>
+      }
+      @if (transcript()) {
+        <details class="ds-transcript">
+          <summary><gho-icon>subject</gho-icon>Transcript</summary>
+          <p>{{ transcript() }}</p>
+          <button class="gho-btn gho-btn-text" type="button" (click)="copyTranscript()"><gho-icon>content_copy</gho-icon>Copy</button>
+        </details>
+      }
+    </section>
+  }
+
+  @if (locked()) {
+  <!-- ===== read-only note (signed off / completed) ===== -->
+  <div class="ds-read">
+    @if (savedVitals().length) {
+      <section class="ds-rcard">
+        <h3 class="ds-rhead"><gho-icon>monitor_heart</gho-icon>Vitals
+          @if (data().VitalsAt) { <span class="ds-rtime"><gho-icon>schedule</gho-icon>{{ data().VitalsAt | date: 'MMM d, y · h:mm a' }}</span> }
+        </h3>
+        <div class="ds-vgrid">
+          @for (v of savedVitals(); track v.Key) {
+            <div class="ds-vital">
+              <div class="ds-rlabel">{{ v.Label }}</div>
+              <div class="ds-vcur">{{ v.Current }}@if (v.Unit) { <span class="ds-runit">{{ v.Unit }}</span> }</div>
+              @if (v.Previous) { <div class="ds-vprev">Previous {{ v.Previous }}</div> }
+            </div>
+          }
+        </div>
+      </section>
+    }
+    @for (sec of readView(); track sec.name) {
+      <section class="ds-rcard">
+        <h3 class="ds-rhead"><gho-icon>{{ sec.icon }}</gho-icon>{{ sec.name }}</h3>
+        <div class="ds-rgrid">
+          @for (f of sec.fields; track f.key) {
+            @let v = val(f.key);
+            @let ls = lines(v);
+            <div class="ds-ritem" [class.wide]="isWide(f, v)">
+              @if (!sameAsTitle(f.label, sec.name)) { <div class="ds-rlabel">{{ f.label }}</div> }
+            @if (f.type === 'choice') {
+              <div class="ds-rpills">@for (x of items(v); track $index) { <span class="ds-rpill">{{ x }}</span> }</div>
+            } @else if (ls.length > 1) {
+              <ul class="ds-rlist">@for (l of ls; track $index) { <li>{{ l }}</li> }</ul>
+            } @else {
+              <p class="ds-rval">{{ v }}@if (f.suffix) { <span class="ds-runit">{{ f.suffix }}</span> }</p>
+            }
+            </div>
+          }
+        </div>
+      </section>
+    } @empty {
+      @if (!savedVitals().length) { <div class="ds-rcard ds-rempty"><gho-icon>notes</gho-icon>Nothing was recorded in this note.</div> }
+    }
+  </div>
+  } @else {
+  <div class="ds-body">
+    <!-- ===== sections ===== -->
+    <div class="ds-sections">
+      @for (g of groups; track g.name) {
+        @let p = progress()[g.name];
+        <section class="ds-card">
+          <h3 class="ds-card-title">
+            <gho-icon>{{ g.icon }}</gho-icon>{{ g.name }}
+            <span class="ds-count" [class.complete]="p.filled === p.total">{{ p.filled }}/{{ p.total }}</span>
+          </h3>
+
+          <div class="ds-grid">
+            @for (f of fieldsOf(g.name); track f.key) {
+              @let v = data()[f.key];
+              @let src = sources()[f.key];
+              @let sc = scribe()[f.key];
+              <div class="ds-field" [class.wide]="f.type === 'area' || f.type === 'choice' || !!sc">
+
+                <!-- title: label + scribed text in colour -->
+                <div class="ds-title">
+                  <span class="ds-label">{{ f.label }}@if (f.suffix) { <small>({{ f.suffix }})</small> }</span>
+                  @if (src) { <span class="ds-src" title="Entered manually">M</span> }
+                  @if (sc) {
+                    <span class="ds-scribed" title="From scribe (read-only)">
+                      <gho-icon aria-hidden="true">auto_awesome</gho-icon>{{ sc }}@if (f.suffix) { {{ ' ' + f.suffix }} }
+                    </span>
+                  }
+                </div>
+
+                @if (f.type === 'choice') {
+                  <div class="ds-choices" role="radiogroup" [attr.aria-label]="f.label">
+                    @for (o of f.options; track o) {
+                      <button type="button" role="radio" class="ds-choice" [class.on]="v === o"
+                        [attr.aria-checked]="v === o" [disabled]="locked()" (click)="pick(f, o)">
+                        @if (v === o) { <gho-icon>check</gho-icon> }{{ o }}
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <div class="gho-field">
+                    @switch (f.type) {
+                      @case ('area') {
+                        <textarea class="gho-autosize gho-control"
+                          [placeholder]="f.placeholder ?? ''" [disabled]="locked()" [attr.aria-label]="f.label"
+                          [value]="v" (input)="setField(f.key, $any($event.target).value)" rows="2" style="--min-rows: 2; --max-rows: 12"></textarea>
+                      }
+                      @case ('number') {
+                        <input class="gho-control" type="number" inputmode="numeric" min="0" [placeholder]="f.placeholder ?? ''"
+                          [disabled]="locked()" [attr.aria-label]="f.label" [value]="v" (input)="setField(f.key, $any($event.target).value)">
+                      }
+                      @default {
+                        <input class="gho-control" [placeholder]="f.placeholder ?? ''" [disabled]="locked()" [attr.aria-label]="f.label"
+                          [value]="v" (input)="setField(f.key, $any($event.target).value)">
+                      }
+                    }
+                    @if (f.suffix) { <span class="gho-suffix">{{ f.suffix }}</span> }
+                    @if (v && !locked()) {
+                      <button type="button" class="gho-suffix gho-btn gho-btn-icon ds-clear" (click)="clearField(f.key)"
+                        [attr.aria-label]="'Clear ' + f.label"><gho-icon>close</gho-icon></button>
+                    }
+                  </div>
+
+                  @if (f.quick && !locked()) {
+                    <div class="ds-quick">
+                      @for (q of f.quick; track q) {
+                        <button type="button" class="ds-chip" [class.on]="v.split(', ').includes(q)" (click)="pick(f, q)">{{ q }}</button>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- ===== sticky footer ===== -->
+  <footer class="ds-foot">
+    <span class="ds-foot-info">
+      {{ totalFilled() }} field(s) filled
+      @if (scribeCount() && !locked()) { · <span class="ds-ai-text">{{ scribeCount() }} from scribe</span> }
+      @if (dirty() && !locked()) { · <strong>unsaved changes</strong> }
+    </span>
+    @if (!locked()) { <span class="ds-hint">Ctrl + S</span> }
+    @if (!locked()) {
+      <button class="gho-btn gho-btn-filled" type="button" (click)="save()" [disabled]="!canSave()">
+      <gho-icon>save</gho-icon>Save discharge summary
+    </button>
+      <button type="button" class="gho-btn gho-btn-outline ds-signoff" (click)="signoff()" [disabled]="!canSignOff()">
+        <gho-icon>verified</gho-icon>Sign off
+      </button>
+    } @else {
+      <span class="ds-ro"><gho-icon>lock</gho-icon>Read-only</span>
+    }
+  </footer>
+</div>
+
+<!-- ===== sign off dialog ===== -->
+@if (confirmOpen()) {
+  <div class="ds-dlg-back" (click)="cancelSignOff()">
+    <div class="ds-dlg" role="alertdialog" aria-modal="true" aria-labelledby="ds-dlg-title" aria-describedby="ds-dlg-msg"
+         ghoModal (click)="$event.stopPropagation()">
+      <span class="ds-dlg-icon"><gho-icon>verified</gho-icon></span>
+      <h2 id="ds-dlg-title">Sign off {{ noteName }}?</h2>
+      <p id="ds-dlg-msg">Once signed off, this {{ noteName }} is locked and can't be edited. The vitals currently shown are saved with it.</p>
+
+      <div class="ds-dlg-actions">
+        <button type="button" class="gho-btn gho-btn-outline ds-dlg-cancel" (click)="cancelSignOff()">Cancel</button>
+        <button type="button" class="gho-btn gho-btn-filled ds-dlg-ok" data-autofocus [disabled]="signLoading()" (click)="confirmSignOff()">
+          <gho-icon>verified</gho-icon>Sign off
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,123 @@
+// =====================================================================
+// GHO controls: shared look (no Angular Material)
+// Use from a control's stylesheet:  @use '../ui/ui' as ui;
+// Every value is a CSS variable, so an app can re-theme from :root.
+// =====================================================================
+
+@mixin tokens {
+  --g-primary: var(--gho-primary, #1570ef);
+  --g-primary-strong: var(--gho-primary-strong, #175cd3);
+  --g-primary-soft: var(--gho-primary-soft, #eff8ff);
+  --g-primary-ring: var(--gho-primary-ring, #d1e9ff);
+  --g-ink: var(--gho-ink, #101828);
+  --g-text: var(--gho-text, #344054);
+  --g-muted: var(--gho-muted, #667085);
+  --g-faint: var(--gho-faint, #98a2b3);
+  --g-border: var(--gho-border, #d0d5dd);
+  --g-line: var(--gho-line, #eaecf0);
+  --g-subtle: var(--gho-subtle, #f9fafb);
+  --g-surface: var(--gho-surface, #ffffff);
+  --g-success: #079455; --g-success-soft: #ecfdf3; --g-success-ink: #067647; --g-success-line: #abefc6;
+  --g-danger: #d92d20; --g-danger-soft: #fef3f2; --g-danger-ink: #b42318; --g-danger-line: #fecdca;
+  --g-warn: #f79009; --g-warn-soft: #fffaeb; --g-warn-ink: #b54708;
+  --g-radius: var(--gho-radius, 10px);
+  --g-field-h: var(--gho-field-h, 40px);
+  --g-font: var(--gho-font, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+}
+
+@mixin host($display: block) {
+  @include tokens;
+  display: $display;
+  min-width: 0;
+  font-family: var(--g-font);
+  color: var(--g-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+@mixin focus-ring { outline: 2px solid var(--g-primary); outline-offset: 2px; }
+
+// --- text box shell (wraps an <input>, icons, buttons) ---
+@mixin field {
+  display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; box-sizing: border-box;
+  min-height: var(--g-field-h); padding: 0 6px 0 12px;
+  border: 1px solid var(--g-border); border-radius: var(--g-radius); background: var(--g-surface);
+  transition: border-color .12s, box-shadow .12s;
+  &:hover { border-color: #98a2b3; }
+  &:focus-within { border-color: var(--g-primary); box-shadow: 0 0 0 3px var(--g-primary-ring); }
+}
+@mixin field-input {
+  flex: 1; min-width: 0; height: calc(var(--g-field-h) - 2px); border: 0; outline: 0; background: transparent;
+  font: inherit; font-size: 14px; color: var(--g-ink); padding: 0;
+  &::placeholder { color: var(--g-faint); }
+  &[readonly] { cursor: pointer; }
+  &:disabled { color: var(--g-muted); cursor: not-allowed; }
+}
+// a plain <input>/<select>/<textarea> with the field look
+@mixin control {
+  width: 100%; min-width: 0; box-sizing: border-box; min-height: var(--g-field-h); padding: 8px 12px;
+  border: 1px solid var(--g-border); border-radius: var(--g-radius); background: var(--g-surface);
+  font: inherit; font-size: 14px; color: var(--g-ink); outline: 0;
+  transition: border-color .12s, box-shadow .12s;
+  &::placeholder { color: var(--g-faint); }
+  &:hover { border-color: #98a2b3; }
+  &:focus { border-color: var(--g-primary); box-shadow: 0 0 0 3px var(--g-primary-ring); }
+  &:disabled { background: var(--g-subtle); color: var(--g-muted); cursor: not-allowed; }
+}
+@mixin select-arrow {
+  appearance: none; padding-right: 32px; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, #475467 50%), linear-gradient(135deg, #475467 50%, transparent 50%);
+  background-position: right 15px center, right 10px center; background-size: 5px 5px; background-repeat: no-repeat;
+}
+@mixin label { font-size: 12.5px; font-weight: 600; color: var(--g-text); }
+
+// --- buttons ---
+@mixin btn-base {
+  all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: var(--g-field-h); padding: 0 16px; border-radius: var(--g-radius); border: 1px solid transparent;
+  font-family: var(--g-font); font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap;
+  transition: background .12s, border-color .12s, color .12s;
+  gho-icon { font-size: 18px; }
+  &:focus-visible { @include focus-ring; }
+  &:disabled { cursor: not-allowed; opacity: .5; }
+}
+@mixin btn-primary { @include btn-base; background: var(--g-primary); color: #fff; &:hover:not(:disabled) { background: var(--g-primary-strong); } }
+@mixin btn-light { @include btn-base; background: var(--g-surface); border-color: var(--g-border); color: var(--g-text); &:hover:not(:disabled) { background: var(--g-subtle); } gho-icon { color: var(--g-muted); } }
+@mixin btn-soft { @include btn-base; background: var(--g-primary-soft); border-color: #b2ddff; color: var(--g-primary-strong); &:hover:not(:disabled) { background: var(--g-primary-ring); } }
+@mixin btn-success { @include btn-base; background: var(--g-success-soft); border-color: var(--g-success-line); color: var(--g-success-ink); &:hover:not(:disabled) { background: var(--g-success-line); } }
+@mixin btn-danger { @include btn-base; background: var(--g-surface); border-color: var(--g-danger-line); color: var(--g-danger-ink); &:hover:not(:disabled) { background: var(--g-danger-soft); } }
+@mixin btn-icon($size: 32px) {
+  all: unset; box-sizing: border-box; cursor: pointer; flex: none; display: inline-grid; place-items: center;
+  width: $size; height: $size; border-radius: 8px; color: var(--g-muted);
+  gho-icon { font-size: 19px; }
+  &:hover:not(:disabled) { background: #f2f4f7; color: var(--g-ink); }
+  &:focus-visible { @include focus-ring; outline-offset: 0; }
+  &:disabled { opacity: .4; cursor: not-allowed; }
+}
+
+// --- floating panel (menus, dropdowns, popovers) ---
+@mixin panel {
+  background: var(--g-surface); border: 1px solid var(--g-line); border-radius: 12px;
+  box-shadow: 0 12px 24px -6px rgba(16, 24, 40, .14), 0 4px 8px -4px rgba(16, 24, 40, .06);
+}
+@mixin option {
+  display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 8px;
+  font-size: 14px; color: var(--g-text); cursor: pointer; text-align: left;
+  &:hover, &.active { background: var(--g-subtle); color: var(--g-ink); }
+  &.selected { background: var(--g-primary-soft); color: var(--g-primary-strong); font-weight: 600; }
+}
+
+@mixin card { background: var(--g-surface); border: 1px solid var(--g-line); border-radius: 14px; }
+
+@mixin scrollbar {
+  &::-webkit-scrollbar { width: 8px; height: 8px; }
+  &::-webkit-scrollbar-thumb { background: #d0d5dd; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  scrollbar-width: thin; scrollbar-color: #d0d5dd transparent;
+}
+
+@mixin skeleton {
+  background: linear-gradient(90deg, #f2f4f7 25%, #f9fafb 50%, #f2f4f7 75%); background-size: 200% 100%;
+  animation: g-shimmer 1.2s infinite; border-radius: 6px;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@keyframes g-shimmer { to { background-position: -200% 0; } }

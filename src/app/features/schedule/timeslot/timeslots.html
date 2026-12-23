@@ -1,0 +1,132 @@
+<div class="ts">
+
+  <!-- ============ top bar: date · slot type · doctor ============ -->
+  <header class="ts-bar">
+    <div class="ts-date">
+      <button type="button" class="ts-nav" [disabled]="!canGoBack()" (click)="shiftStrip(-7)" aria-label="Previous week"><gho-icon>chevron_left</gho-icon></button>
+      <div class="ts-days" role="listbox" aria-label="Day">
+        @for (d of strip(); track d.getTime()) {
+          <button type="button" role="option" class="ts-day" [class.on]="isPicked(d)" [class.today]="isTodayDay(d)"
+                  [attr.aria-selected]="isPicked(d)" (click)="pickDate(d)">
+            <span class="ts-dow">{{ isTodayDay(d) ? 'Today' : (d | date:'EEE') }}</span>
+            <span class="ts-dnum">{{ d | date:'d' }}</span>
+            <span class="ts-mon">{{ d | date:'MMM' }}</span>
+          </button>
+        }
+      </div>
+      <button type="button" class="ts-nav" (click)="shiftStrip(7)" aria-label="Next week"><gho-icon>chevron_right</gho-icon></button>
+      <button type="button" class="ts-cal-btn" #calBtn [attr.aria-expanded]="calOpen()" [class.on]="calOpen()"
+              (click)="calOpen.set(!calOpen())" aria-label="Pick a date" aria-haspopup="dialog" title="Pick a date">
+        <gho-icon>calendar_month</gho-icon>
+      </button>
+      <gho-date-pop [anchor]="calBtn" [(open)]="calOpen" [value]="date()" [min]="minDate" (picked)="pickDate($event)" />
+    </div>
+
+    <div class="ts-tools">
+      <div class="ts-type" role="tablist" aria-label="Slot type">
+        @for (t of typeTabs; track t.key) {
+          <button type="button" role="tab" [class.on]="slotType() === t.key" [attr.aria-selected]="slotType() === t.key"
+                  (click)="setSlotType(t.key)">
+            <gho-icon>{{ t.icon }}</gho-icon>{{ t.label }}
+            <span class="ts-count">{{ typeCounts()[t.key] }}</span>
+          </button>
+        }
+      </div>
+
+      <label class="ts-free">
+        <input type="checkbox" [checked]="freeOnly()" (change)="freeOnly.set($any($event.target).checked)" />
+        Available only
+      </label>
+
+      <label class="ts-drsel" [class.on]="doctorPicked()">
+        <gho-icon>person</gho-icon>
+        <select [value]="doctorPicked() ? '' + doctorFilter() : ''" (change)="setDoctor($any($event.target).value)" aria-label="Filter by doctor">
+          <option value="">All doctors</option>
+          @for (o of doctorOptions(); track o.id) {
+            <option [value]="o.id" [selected]="'' + doctorFilter() === o.id">Dr {{ o.name }}{{ o.sp ? ' · ' + o.sp : '' }} ({{ o.free }})</option>
+          }
+        </select>
+        <gho-icon class="ts-caret">expand_more</gho-icon>
+      </label>
+
+      @if (anyFilter()) {
+        <button type="button" class="ts-clear-all" (click)="clearFilters()" title="Clear filters" aria-label="Clear filters">
+          <gho-icon>filter_alt_off</gho-icon>
+        </button>
+      }
+    </div>
+  </header>
+
+  <div class="ts-sub">
+    <span class="ts-when"><gho-icon>event</gho-icon>{{ date() | date:'EEEE, d MMMM y' }}</span>
+    <span class="ts-legend">
+      <i class="lg free"></i>Available <i class="lg tele"></i>Telemedicine <i class="lg booked"></i>Booked <i class="lg sel"></i>Selected
+    </span>
+  </div>
+  @if (loading()) { <div class="ts-progress" role="progressbar" aria-label="Loading"></div> }
+
+  <!-- ============ doctors ============ -->
+  <div class="ts-list" [class.dim]="loading()">
+    @if (error()) {
+      <div class="ts-empty err" role="alert">
+        <gho-icon>error_outline</gho-icon>
+        <h3>Could not load the schedule</h3>
+        <p>{{ error() }}</p>
+        <button class="gho-btn gho-btn-tonal" type="button" (click)="get()"><gho-icon>refresh</gho-icon>Try again</button>
+      </div>
+    } @else {
+      @for (v of view(); track v.d.e) {
+        <section class="ts-card" [attr.aria-label]="'Dr ' + v.d.dr">
+          <header class="ts-doc">
+            @if (v.d.img) {
+              <img class="ts-avatar" [src]="v.d.img" alt="" (error)="imgFailed(v.d)" />
+            } @else {
+              <span class="ts-avatar ts-initials" aria-hidden="true">{{ initials(v.d.dr) }}</span>
+            }
+            <div class="ts-doc-text">
+              <span class="ts-name">Dr {{ v.d.dr }}</span>
+              @if (v.d.sp) { <span class="ts-spec">{{ v.d.sp }}</span> }
+            </div>
+            <div class="ts-meta">
+              <span class="ts-fee">₹{{ v.d.Rate || 0 }}</span>
+              <span class="ts-avail" [class.none]="!v.free">{{ v.free }} of {{ v.total }} free</span>
+              @if (!doctorPicked()) {
+                <button type="button" class="ts-only" (click)="setDoctor('' + v.d.e)" title="Show only this doctor"
+                        [attr.aria-label]="'Show only Dr ' + v.d.dr"><gho-icon>filter_alt</gho-icon></button>
+              }
+            </div>
+          </header>
+
+          <div class="ts-slots">
+            @for (s of v.slots; track s.i) {
+              <button type="button" class="ts-slot"
+                      [class.free]="s.s === 1 && s.c !== 4" [class.tele]="s.c === 4"
+                      [class.booked]="!canBook(s)" [class.sel]="isSelected(v.d, s)"
+                      [disabled]="!canBook(s)" [attr.aria-pressed]="isSelected(v.d, s)"
+                      [attr.aria-label]="s.t + (s.c === 4 ? ' telemedicine' : '') + (canBook(s) ? '' : ' booked')"
+                      (click)="onSlotClick(v.d, s)">
+                @if (s.c === 4) { <gho-icon>videocam</gho-icon> }
+                {{ s.t }}
+              </button>
+            } @empty {
+              <p class="ts-none">No free slots{{ slotType() === 'all' ? '' : ' of this type' }}.</p>
+            }
+          </div>
+        </section>
+      } @empty {
+        @if (!loading()) {
+          <div class="ts-empty">
+            <gho-icon>event_busy</gho-icon>
+            <h3>No slots available</h3>
+            <p>No doctor schedules{{ anyFilter() ? ' match these filters' : '' }} for {{ date() | date:'d MMM y' }}.</p>
+            @if (anyFilter()) {
+              <button class="gho-btn gho-btn-tonal" type="button" (click)="clearFilters()"><gho-icon>filter_alt_off</gho-icon>Clear filters</button>
+            } @else {
+              <span>Pick another date to see available appointments.</span>
+            }
+          </div>
+        }
+      }
+    }
+  </div>
+</div>

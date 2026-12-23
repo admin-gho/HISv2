@@ -1,0 +1,102 @@
+@if(data().Status !== 'Signed off') {
+<section class="gs-card list na">
+    <div class="azure-card">
+        <div class="section-title"><gho-icon>assignment</gho-icon>Visit Information</div>
+        <div class="card-body grid-2">
+            <label class="gho-field">
+                <span class="gho-field-label">Visit Type</span>
+                <select class="gho-control" [ngModel]="data().VisitType" (ngModelChange)="updateField('VisitType', $event)">
+                    @for (item of visitTypes; track item) { <option [ngValue]="item">{{ item
+                        }}</option> }
+                </select>
+            </label>
+            <label class="gho-field">
+                <span class="gho-field-label">Priority</span>
+                <select class="gho-control" [ngModel]="data().Priority" (ngModelChange)="updateField('Priority', $event)">
+                    @for (item of priorities; track item) { <option [ngValue]="item">{{ item
+                        }}</option> }
+                </select>
+            </label>
+        </div>
+        <div class="card-body tight">
+            <label class="gho-field">
+                <span class="gho-field-label">Reason for Visit</span>
+                <textarea class="gho-control" rows="2" [ngModel]="data().ReasonForVisit"
+                    (ngModelChange)="updateField('ReasonForVisit', $event)"></textarea>
+            </label>
+        </div>
+        <div class="card-body tight reason-add">
+            <gho-suggest class="reason-search" label="Add a reason" [(query)]="reasonSearch" [groups]="filteredReasons()" (picked)="addReason($event)" />
+            <div class="reason-picks" aria-label="Common reasons">
+                @for (p of reasonQuick; track p) {
+                <button type="button" class="reason-pick" [class.on]="hasReason(p)" [attr.aria-pressed]="hasReason(p)"
+                    (click)="toggleReason(p)">
+                    {{ hasReason(p) ? '✓' : '+' }} {{ p }}</button>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="azure-card">
+        <div class="vitals-bar"><gs-vitals-menu [patientId]="patientId()" [vitalId]="data().VitalID"
+                [encounterId]="encounterId()" (postsave)="setvitalid($event)" /></div>
+    </div>
+    <div class="azure-card">
+        <div class="section-title"><gho-icon>clinical_notes</gho-icon>Additional Assessment</div>
+        <div class="card-body grid-3">
+            <label class="gho-field">
+                <span class="gho-field-label">Symptoms / Associated Issues</span>
+                <textarea class="gho-control" rows="3" [ngModel]="data().AssociatedSymptoms"
+                    (ngModelChange)="updateField('AssociatedSymptoms', $event)"></textarea>
+            </label>
+            <label class="gho-field">
+                <span class="gho-field-label">Known Allergies</span>
+                <textarea class="gho-control" rows="3" [ngModel]="data().Allergies"
+                    (ngModelChange)="updateField('Allergies', $event)"></textarea>
+            </label>
+            <label class="gho-field">
+                <span class="gho-field-label">Current Medications</span>
+                <textarea class="gho-control" rows="3" [ngModel]="data().CurrentMedications"
+                    (ngModelChange)="updateField('CurrentMedications', $event)"></textarea>
+            </label>
+            <label class="gho-field">
+                <span class="gho-field-label">Existing Medical Conditions</span>
+                <input class="gho-control" [ngModel]="data().ExistingConditions"
+                    (ngModelChange)="updateField('ExistingConditions', $event)">
+            </label>
+            <label class="gho-field">
+                <span class="gho-field-label">General Appearance</span>
+                <select class="gho-control" [ngModel]="data().GeneralAppearance"
+                    (ngModelChange)="updateField('GeneralAppearance', $event)">
+                    @for (item of appearances; track item) { <option [ngValue]="item">{{ item
+                        }}</option>
+                    }
+                </select>
+            </label>
+            <label class="gho-field">
+                <span class="gho-field-label">Mobility</span>
+                <select class="gho-control" [ngModel]="data().Mobility" (ngModelChange)="updateField('Mobility', $event)">
+                    @for (item of mobilityOptions; track item) { <option [ngValue]="item">{{ item
+                        }}</option> }
+                </select>
+            </label>
+        </div>
+        <div class="card-body tight grid-2"><label class="gho-field">
+                <span class="gho-field-label">Nursing Observations</span>
+                <textarea class="gho-control" rows="4" [ngModel]="data().NursingObservations"
+                    (ngModelChange)="updateField('NursingObservations', $event)"></textarea>
+            </label>
+            <label class="gho-field">
+                <span class="gho-field-label">Additional Issues / Concerns</span>
+                <textarea class="gho-control" rows="4" [ngModel]="data().AdditionalIssues"
+                    (ngModelChange)="updateField('AdditionalIssues', $event)"></textarea>
+            </label>
+        </div>
+    </div>
+    @if (message()) { <div class="message" role="alert">{{ message() }}</div> }
+    <div class="footer">
+        <button class="gho-btn gho-btn-outline" type="button" (click)="clear()"><gho-icon>close</gho-icon>Clear</button>
+        <button class="gho-btn gho-btn-outline" type="button" (click)="save('Draft')"><gho-icon>save</gho-icon>Save Draft</button>
+        <button class="gho-btn gho-btn-filled" type="button" (click)="signOff()"><gho-icon>check</gho-icon>Complete Assessment</button>
+    </div>
+</section>}
+@else {<nurse-assessment-view [data]="data()" />}

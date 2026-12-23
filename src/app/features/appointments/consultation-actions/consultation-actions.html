@@ -1,0 +1,249 @@
+<div class="apt-actions w100">
+  <button class="action-btn" (click)=" labOrderID='0'; labOrderHandle = 0; islaborder = true">
+    <gho-icon>science</gho-icon>
+    <span>Lab Order</span>
+  </button>
+  <button class="action-btn" (click)="isRadiologyBooking=true">
+    <gho-icon>medical_services</gho-icon>
+    <span>Radiology</span>
+  </button>
+  <button class="action-btn" (click)="isprescription = true">
+    <gho-icon>medication</gho-icon>
+    <span>Prescription</span>
+  </button>
+  <button (click)="isRefferal=true" class="action-btn">
+    <gho-icon>person_add</gho-icon>
+    <span>Referral</span>
+  </button>
+  <button (click)="isFollowUp=true" class="action-btn">
+    <gho-icon>event_repeat</gho-icon>
+    <span>Follow Up</span>
+  </button>
+  <button (click)="isSummary=true" class="action-btn">
+    <gho-icon>description</gho-icon>
+    <span>Summary</span>
+  </button>
+  <button class="action-btn" onclick="window.open('http://dicom.prx.care/', '_blank')">
+    <gho-icon>medical_services</gho-icon>
+    <span>DICOM</span>
+  </button>
+  @if(admissionid.length>1)
+  {
+  <button (click)="openDischargeProposal()" class="action-btn">
+    <gho-icon>point_of_sale</gho-icon>
+    <span>Discharge</span>
+  </button>
+  }
+  <button class="action-btn" (click)="completeAppointment()">
+    <gho-icon>task_alt</gho-icon>
+    <span>Complete</span>
+  </button>
+</div>
+
+
+@if (isAppointment) {
+<div class="azure-blade-xl" [class.open]="isAppointment">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Appointment Detail {{patname}} </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isAppointment = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-appointment-view tag="visits" [key]="visitkey"> </gho-appointment-view>
+  </div>
+</div>
+}
+
+@if (isLabAppointment) {
+<div class="azure-blade-xl" [class.open]="isLabAppointment">
+  <div class="azure-header edit-header">
+    <span class="gho-label">{{ edittitle }} {{patname}}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isLabAppointment = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content grid">
+    <gho-lab-appointment-details tag="labreport" [key]="labOrderID"> </gho-lab-appointment-details>
+  </div>
+</div>
+}
+
+@if (islaborder) {
+<div class="azure-blade-xl" [class.open]="islaborder">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Lab Order <span class="patient"> {{patname}}</span> / {{ isInpatient ? admissionid : aptid }} / {{
+      labOrderID }}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="islaborder = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <lab-order [apptid]="isInpatient ? admissionid : aptid" [handle]="labOrderHandle" (close)="islaborder = false"
+      [orderid]="labOrderID" (saveSuccess)="onLabOrderSaveSuccess()" [showOrderTabs]="false"
+      [isInpatient]="isInpatient ? '1' : '0'">
+    </lab-order>
+  </div>
+</div>
+}
+
+@if (isprescription) {
+<div class="azure-blade-xl" [class.open]="isprescription">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Prescription Order <span class="patient"> {{patname}}</span> / {{ isInpatient ? admissionid : aptid }} /
+      {{ prescriptionOrderID
+      }}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closePrescriptionSheet()"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <prescription-order [key]="isInpatient ? admissionid : aptid" 
+      [orderType]="isInpatient ? 'inpatient' : 'appointment'" [handle]="prescriptionOrderHandle"
+      (saveSuccess)="onPrescriptionSaveSuccess()" (close)="closePrescriptionSheet()">
+    </prescription-order>
+  </div>
+</div>
+}
+
+@if (isbooking) {
+@if (isbooking && aptid != '0') {
+<div class="azure-blade-xl" [class.open]="isbooking">
+  <div class="azure-header edit-header">
+    <span class="gho-label"> New Appointment <span class="patient"> {{patname}}</span> </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isbooking = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <appointment-booking [apptid]="aptid" [patientid]="patid"> </appointment-booking>
+  </div>
+</div>
+}
+}
+
+
+@if (isFollowUp) {
+<div class="azure-blade-xl" [class.open]="isFollowUp">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Follow-up Appointment <span class="patient"> {{patname}}</span> </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeFollowUp()"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <appointment-booking [drid]="drid" [patientid]="patid" (closeAppointment)="closeFollowUp()">
+    </appointment-booking>
+  </div>
+</div>
+}
+
+@if (isRefferal) {
+<div class="azure-blade-xl" [class.open]="isRefferal">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Referral Appointment <span class="patient"> {{patname}}</span> </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isRefferal = false"><gho-icon>close</gho-icon></button>
+  </div>
+
+  <div class="blade-content">
+    <appointment-booking [patientid]="patid" (closeAppointment)="isRefferal = false">
+    </appointment-booking>
+  </div>
+</div>
+}
+
+@if(isSummary){
+<div class="azure-blade-xl" [class.open]="isSummary">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Appointment Summary <span class="patient"> {{patname}}</span> </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isSummary = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <appointment-summary [appointmentID]="aptid"></appointment-summary>
+  </div>
+</div>
+}
+
+@if(isLabOrderPrint){
+<div class="azure-blade-xl" [class.open]="isLabOrderPrint">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Lab Order Summary <span class="patient"> {{patname}}</span> </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isLabOrderPrint = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <lab-order-summary [orderid]="labOrderID"></lab-order-summary>
+  </div>
+</div>
+}
+
+@if(isPharmacyOrderPrint){
+<div class="azure-blade-xl" [class.open]="isPharmacyOrderPrint">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Pharmacy Order Summary <span class="patient"> {{patname}}</span> </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isPharmacyOrderPrint = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <pharmacy-order-summary [orderid]="prescriptionOrderID"></pharmacy-order-summary>
+  </div>
+</div>
+}
+
+@if(isShareLabOrder){
+<div class="azure-blade-xl" [class.open]="isShareLabOrder">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Share Lab Order <span class="patient"> {{patname}}</span> </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isShareLabOrder = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <share></share>
+  </div>
+</div>
+}
+
+@if(isSharePrescriptionOrder){
+<div class="azure-blade-xl" [class.open]="isSharePrescriptionOrder">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Share Prescription Order <span class="patient"> {{patname}}</span> </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isSharePrescriptionOrder = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <share></share>
+  </div>
+</div>
+}
+
+@if (isMessage) {
+<div class="azure-blade" [class.open]="isMessage">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Message <span class="patient"> {{patname}}</span> </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isMessage = false"><gho-icon>close</gho-icon></button>
+  </div>
+
+  <div class="blade-content">
+    <app-message [patientid]="messagePatientID" [patientname]="messagePatientName">
+    </app-message>
+  </div>
+</div>
+}
+
+@if (isDischargeProposal) {
+<div class="azure-blade" [class.open]="isDischargeProposal">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Discharge Proposal <span class="patient"> {{patname}}</span> </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isDischargeProposal = false"><gho-icon>close</gho-icon></button>
+  </div>
+
+  <div class="blade-content">
+    <app-discharge-patient [admissionID]="admissionid" (close)="isDischargeProposal = false">
+    </app-discharge-patient>
+  </div>
+</div>
+}
+
+@if (isRadiologyBooking) {
+<div class="azure-blade-xl" [class.open]="isRadiologyBooking">
+  <div class="azure-header edit-header">
+    <span class="gho-label">
+      Radiology Order
+      <span class="patient">{{patname}}</span> /
+      {{ isInpatient ? admissionid : aptid }} /
+      {{ radiologyOrderID }}
+    </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isRadiologyBooking = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <radiology-booking [apptid]="isInpatient ? admissionid : aptid" [handle]="labOrderHandle"
+      [orderid]="radiologyOrderID" (close)="isRadiologyBooking = false" (saveSuccess)="onRadiologyOrderSaveSuccess()"
+      [showOrderTabs]="false" [isInpatient]="isInpatient ? '1' : '0'">
+    </radiology-booking>
+  </div>
+</div>
+}

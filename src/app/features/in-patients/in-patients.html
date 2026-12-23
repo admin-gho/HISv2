@@ -1,0 +1,275 @@
+<div class="p10">
+    <gho-tabs class="azure-tabs" [(selectedIndex)]="idx">
+        <gho-tab>
+            <ng-template ghoTabLabel>
+                <gho-icon>search</gho-icon>
+                Search
+            </ng-template>
+
+            <ng-template ghoTabContent>
+                <ip-schedule (rowclicked)="patientlistclicked($event)">
+                </ip-schedule>
+            </ng-template>
+        </gho-tab>
+
+        <gho-tab>
+            <ng-template ghoTabLabel>
+                <gho-icon>article_person</gho-icon>
+                Patient Details
+            </ng-template>
+
+            <ng-template ghoTabContent>
+                <div class="appt-layout inpatient-layout">
+                    <patient-info-vertical [patid]="patientid" [admissionid]="admissionID"
+                        (patientDetailsLoaded)="patientPrintData = $event" [isInpatient]="true">
+                    </patient-info-vertical>
+
+                    <main class="patient-main">
+
+                        <gho-tabs class="azure-tabs inpatient-tabs">
+
+                            <gho-tab>
+                                <ng-template ghoTabLabel>
+                                    <gho-icon>dashboard</gho-icon>
+                                    Overview
+                                </ng-template>
+
+                                <ng-template ghoTabContent>
+                                    <app-overview [admissionID]="admissionID" [patientID]="patientid"
+                                        [patientDetails]="patientPrintData">
+                                    </app-overview>
+                                </ng-template>
+                            </gho-tab>
+                            <gho-tab>
+                                <ng-template ghoTabLabel>
+                                    <gho-icon>clinical_notes</gho-icon>
+                                    Clinical Notes
+                                </ng-template>
+
+                                <ng-template ghoTabContent>
+                                    <app-inpatient-notes [admissionID]="admissionID">
+                                    </app-inpatient-notes>
+                                </ng-template>
+                            </gho-tab>
+
+
+                            <!-- <gho-tab>
+                                <ng-template ghoTabLabel>
+                                    <gho-icon>description</gho-icon>
+                                    Discharge Summary
+                                </ng-template>
+
+                                <ng-template ghoTabContent>
+                                    <app-discharge-summary [admissionID]="admissionID">
+                                    </app-discharge-summary>
+                                </ng-template>
+                            </gho-tab> -->
+                            @if (userRole === 'D') {
+                            <gho-tab>
+                                <ng-template ghoTabLabel>
+                                    <gho-icon>description</gho-icon>
+                                    Scribe
+                                </ng-template>
+                                <ng-template ghoTabContent>
+                                    <scribe-frame [aptid]="scribeUrl"> </scribe-frame>
+                                </ng-template>
+                            </gho-tab>
+                            <gho-tab>
+                                <ng-template ghoTabLabel>
+                                    <gho-icon>assignment</gho-icon>
+                                    Orders
+                                </ng-template>
+
+                                <ng-template ghoTabContent>
+                                    <consultation-lab-orders [aptid]="admissionID" [handle]="labOrderHandle"
+                                        [ordertype]="'2'" (actionclicked)="laborderactions($event)">
+                                    </consultation-lab-orders>
+
+                                    <consultation-radiology-orders [aptid]="admissionID" [handle]="radiologyOrderHandle"
+                                        [ordertype]="'2'" (actionclicked)="radiologyAction($event)">
+                                    </consultation-radiology-orders>
+
+                                    <consultation-prescription-orders [aptid]="admissionID" orderType="inpatient"
+                                        [handle]="prescriptionOrderHandle"
+                                        (actionclicked)="prescriptionorderactions($event)">
+                                    </consultation-prescription-orders>
+                                </ng-template>
+                            </gho-tab>
+                            <gho-tab>
+                                <ng-template ghoTabLabel>
+                                    <gho-icon>lab_profile</gho-icon>
+                                    Results
+                                </ng-template>
+
+                                <ng-template ghoTabContent>
+                                    <gho-patient-lab-order id="patientlabs" name="patientlabs" tag="patientlabs"
+                                        title="Labs" c10="2" [isdetail]="true" [detailkey]="patientid"
+                                        (rowclicked)="openLabAppointment('patientlabs', 'Lab', $event)">
+                                    </gho-patient-lab-order>
+                                </ng-template>
+                            </gho-tab>
+                            <gho-tab>
+                                <ng-template ghoTabLabel>
+                                    <gho-icon>monitor_heart</gho-icon>
+                                    Vitals
+                                </ng-template>
+                                <ng-template ghoTabContent>
+                                    <gho-table id="vitals" name="vitals" tag="patvitals" title="Vitals" c10="1"
+                                        [isdetail]="true" [handle]="vitalshandle" [allowadd]="true"
+                                        [detailkey]="patientid" (addnew)="openedit('patvitals', 'Vital', 'xx')"
+                                        (rowclicked)="openedit('patvitals', 'Vital', $event)">
+                                    </gho-table>
+                                </ng-template>
+                            </gho-tab>
+                            }
+                            <gho-tab>
+                                <ng-template ghoTabLabel>
+                                    <gho-icon>bar_chart</gho-icon>
+                                    Chart
+                                </ng-template>
+
+                                <ng-template ghoTabContent>
+                                    <patientchart [patid]="patientid">
+                                    </patientchart>
+                                </ng-template>
+                            </gho-tab>
+                        </gho-tabs>
+                    </main>
+                </div>
+            </ng-template>
+        </gho-tab>
+    </gho-tabs>
+</div>
+
+<div class="azure-blade-xl" [class.open]="islaborder">
+    <div class="azure-header edit-header">
+        <span class="gho-label">Lab Order {{ admissionID }} / {{ labOrderID }}</span>
+        <gho-icon (click)="islaborder = false">close</gho-icon>
+    </div>
+    <div class="blade-content">
+        <lab-order [apptid]="admissionID" [handle]="labOrderHandle" (close)="islaborder = false" [orderid]="labOrderID"
+            (saveSuccess)="onLabOrderSaveSuccess()" [isInpatient]="'1'" [showOrderTabs]="false">
+        </lab-order>
+    </div>
+</div>
+
+<div class="azure-blade" [class.open]="isEdit">
+    <div class="azure-header edit-header">
+        <span class="gho-label">{{ edittitle }}</span>
+        <gho-icon (click)="isEdit = false">close</gho-icon>
+    </div>
+    <div class="blade-content">
+        <gho-dw #editoj (closeedit)="isEdit = false" (saveSuccess)="onSaveSuccess($event)">
+        </gho-dw>
+    </div>
+</div>
+<div class="azure-blade-xl" [class.open]="isLabAppointment">
+    <div class="azure-header edit-header">
+        <span class="gho-label">{{ edittitle }}</span>
+        <gho-icon (click)="isLabAppointment = false">close</gho-icon>
+    </div>
+    <div class="blade-content grid">
+        <gho-lab-appointment-details tag="labreport" [key]="labOrderID">
+        </gho-lab-appointment-details>
+    </div>
+</div>
+@if (isLabOrderPrint) {
+<div class="azure-blade-xl" [class.open]="isLabOrderPrint">
+    <div class="azure-header edit-header">
+        <span class="gho-label">Lab Order Summary</span>
+        <gho-icon (click)="isLabOrderPrint = false">close</gho-icon>
+    </div>
+    <div class="blade-content">
+        <lab-order-summary [orderid]="labOrderID">
+        </lab-order-summary>
+    </div>
+</div>
+}
+@if (isprescription) {
+<div class="azure-blade-xl" [class.open]="isprescription">
+    <div class="azure-header edit-header">
+        <span class="gho-label">Prescription Order {{ admissionID }} / {{ prescriptionOrderID }}</span>
+        <gho-icon (click)="closePrescriptionSheet()">close</gho-icon>
+    </div>
+    <div class="blade-content">
+        <prescription-order [key]="admissionID" [orderType]="'inpatient'" [handle]="prescriptionOrderHandle"
+            (saveSuccess)="onPrescriptionSaveSuccess()" (close)="closePrescriptionSheet()">
+        </prescription-order>
+    </div>
+</div>
+}
+@if(isPharmacyOrderPrint){
+<div class="azure-blade-xl" [class.open]="isPharmacyOrderPrint">
+    <div class="azure-header edit-header">
+        <span class="gho-label">Pharmacy Order Summary </span>
+        <gho-icon (click)="isPharmacyOrderPrint = false">close</gho-icon>
+    </div>
+    <div class="blade-content">
+        <pharmacy-order-summary [orderid]="prescriptionOrderID"></pharmacy-order-summary>
+    </div>
+</div>
+}
+@if(isSharePrescriptionOrder){
+<div class="azure-blade-xl" [class.open]="isSharePrescriptionOrder">
+    <div class="azure-header edit-header">
+        <span class="gho-label">Share Prescription Order </span>
+        <gho-icon (click)="isSharePrescriptionOrder = false">close</gho-icon>
+    </div>
+    <div class="blade-content">
+        <share></share>
+    </div>
+</div>
+}
+@if (isMessage) {
+<div class="azure-blade" [class.open]="isMessage">
+    <div class="azure-header edit-header">
+        <span class="gho-label">Message</span>
+        <gho-icon (click)="isMessage = false  ">close</gho-icon>
+    </div>
+    <div class="blade-content">
+        <app-message [patientid]="messagePatientID" [patientname]="messagePatientName">
+        </app-message>
+    </div>
+</div>
+}
+
+<div class="azure-blade-xl" [class.open]="isRadiologyOrder">
+    <div class="azure-header edit-header">
+        <span class="gho-label">
+            Radiology Order {{ admissionID }} / {{ radiologyOrderID }}
+        </span>
+        <gho-icon (click)="isRadiologyOrder = false">close</gho-icon>
+    </div>
+    <div class="blade-content">
+        <radiology-booking [apptid]="admissionID" [orderid]="radiologyOrderID" [handle]="radiologyOrderHandle"
+            [showOrderTabs]="false" (close)="isRadiologyOrder = false" [isInpatient]="'1'"
+            (saveSuccess)="onRadiologyOrderSaveSuccess()">
+        </radiology-booking>
+    </div>
+</div>
+
+
+@if (isRadiologyOrderPrint) {
+<div class="azure-blade-xl" [class.open]="isRadiologyOrderPrint">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Radiology Order Summary</span>
+    <gho-icon (click)="isRadiologyOrderPrint = false">close</gho-icon>
+  </div>
+  <div class="blade-content">
+    <radiology-order-summary [orderid]="radiologyOrderID">
+    </radiology-order-summary>
+  </div>
+</div>
+}
+
+@if (isShareRadiologyOrder) {
+<div class="azure-blade-xl" [class.open]="isShareRadiologyOrder">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Share Radiology Order</span>
+    <gho-icon (click)="isShareRadiologyOrder = false">close</gho-icon>
+  </div>
+  <div class="blade-content">
+    <share></share>
+  </div>
+</div>
+}

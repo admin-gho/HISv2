@@ -1,0 +1,151 @@
+:host {
+  --border:  #d7e6f3;
+  --bg:      #ffffff;
+  --text:    #16293b;
+  --text-sub:#5c7384;
+  --accent:  #1e6fd9;
+  --accent-bg: #e3f0fb;
+
+  display: block;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  background: var(--bg);
+
+  border-radius: 5px 5px 0 0;
+  padding: 14px 18px;
+}
+
+/* Date navigation */
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.arrow-btn {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--accent);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.arrow-btn:hover {
+  background: var(--accent-bg);
+}
+
+.date-label {
+  min-width: 150px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  font-family: inherit;
+}
+
+.date-label:hover {
+  background: var(--accent-bg);
+}
+
+/* Radio / checkbox groups */
+.group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.group--right {
+  margin-left: auto;
+}
+
+.group legend {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sub);
+  margin-right: 4px;
+  padding: 0;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.option input {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* View buttons */
+.view-group {
+  display: flex;
+  gap: 6px;
+}
+
+.view-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-sub);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.view-btn gho-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.view-btn:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.view-btn--active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.view-btn--active:hover {
+  background: #1a5fc0;
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .toolbar {
+    gap: 14px;
+  }
+  .group--right {
+    margin-left: 0;
+  }
+}

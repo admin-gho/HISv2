@@ -1,0 +1,70 @@
+
+<section class="card">
+  <div class="tracking-header">
+    <div class="tracking-header__icon">
+      <gho-icon>alt_route</gho-icon>
+    </div>
+
+    <div class="tracking-header__meta">
+      <span class="tracking-header__title">Tracking History</span>
+      <span class="tracking-header__subtitle">{{ subtitle }}</span>
+    </div>
+
+    <span class="badge">{{ eventsCountLabel }}</span>
+  </div>
+
+  <ol class="timeline">
+    <li class="timeline__item" *ngFor="let event of events; let last = last">
+      <div class="timeline__marker">
+        <span
+          class="timeline__dot"
+          [class.timeline__dot--pending]="event.completed === false">
+          <gho-icon *ngIf="event.completed !== false">check</gho-icon>
+        </span>
+
+        <span class="timeline__line" *ngIf="!last"></span>
+      </div>
+
+      <div class="timeline__content">
+        <div class="timeline__row">
+          <p class="timeline__title">{{ event.title }}</p>
+          <span class="badge badge--tag">#{{ event.index }}</span>
+        </div>
+
+        <div class="timeline__timestamp">
+          <gho-icon inline="true">schedule</gho-icon>
+          {{ event.timestamp }}
+        </div>
+
+        <div class="timeline__performer">
+          <gho-icon inline="true">person</gho-icon>
+          Performed by <strong>{{ event.performedBy }}</strong>
+        </div>
+      </div>
+    </li>
+  </ol>
+
+  @if (canReassign) {
+    <div class="tracker-actions">
+      <button
+        type="button"
+        class="mark-completed-btn"
+        (click)="onReassign()">
+        <gho-icon>person_add</gho-icon>
+        Reassign Provider
+      </button>
+    </div>
+  }
+
+  @if (!canReassign) {
+    <div class="tracker-actions">
+      <button
+        type="button"
+        class="mark-completed-btn"
+        (click)="onMarkAsCompleted()">
+        <gho-icon>check_circle</gho-icon>
+        Mark as Completed
+      </button>
+    </div>
+  }
+</section>

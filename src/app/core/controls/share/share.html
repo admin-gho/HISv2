@@ -1,0 +1,214 @@
+<div class="share">
+
+    <!-- ============ HEADER ============ -->
+    <header class="share-header">
+        <div class="share-header-icon"><gho-icon>forward_to_inbox</gho-icon></div>
+        <div class="share-header-text">
+            <h3>Share document</h3>
+            <p>Choose how each recipient should receive this document.</p>
+        </div>
+    </header>
+
+    <!-- ============ DOCUMENT PREVIEW ============ -->
+    @if (showPreview && item) {
+        <section class="doc-card" [attr.data-kind]="itemKind" aria-label="Document being shared">
+            <div class="doc-icon"><gho-icon>{{ itemIcon }}</gho-icon></div>
+
+            <div class="doc-info">
+                <span class="doc-type">{{ item.type }}</span>
+                <strong class="doc-title" [title]="item.title">{{ item.title }}</strong>
+
+                @if (item.subtitle || item.date) {
+                    <span class="doc-meta">
+                        @if (item.subtitle) {
+                            <span class="doc-meta-item"><gho-icon>person</gho-icon>{{ item.subtitle }}</span>
+                        }
+                        @if (item.date) {
+                            <span class="doc-meta-item"><gho-icon>event</gho-icon>{{ item.date }}</span>
+                        }
+                    </span>
+                }
+            </div>
+
+            @if (item.fileName) {
+                <div class="doc-file">
+                    <gho-icon>attach_file</gho-icon>
+                    <span class="doc-file-text">
+                        <span class="doc-file-name" [title]="item.fileName">{{ item.fileName }}</span>
+                        @if (item.fileSize) {
+                            <small>{{ item.fileSize }}</small>
+                        }
+                    </span>
+                </div>
+            }
+        </section>
+    }
+
+    <!-- ============ FORM ============ -->
+    <form class="share-form" [formGroup]="shareForm" (ngSubmit)="sendItem()" novalidate>
+
+        <div class="section-label">
+            <span>Recipients</span>
+            <span class="count-pill">{{ shares.length }}</span>
+        </div>
+
+        <div class="recipients" formArrayName="shares">
+            @for (row of shares.controls; track row; let i = $index) {
+                <div class="recipient" [formGroupName]="i" [class.has-error]="hasRowError(i)">
+
+                    <!-- Row header: number, method toggle, remove -->
+                    <div class="recipient-head">
+                        <span class="recipient-index" aria-hidden="true">{{ i + 1 }}</span>
+
+                        <div class="method-toggle" role="radiogroup"
+                            [attr.aria-label]="'Share method for recipient ' + (i + 1)">
+                            @for (m of methods; track m.value) {
+                                <button type="button" role="radio" class="method-option"
+                                    [class.active]="getMethod(i) === m.value"
+                                    [attr.aria-checked]="getMethod(i) === m.value"
+                                    (click)="setMethod(i, m.value)">
+                                    <gho-icon>{{ m.icon }}</gho-icon>
+                                    <span>{{ m.label }}</span>
+                                </button>
+                            }
+                        </div>
+
+                        @if (shares.length > 1) {
+                            <button type="button" class="icon-btn remove-btn"
+                                (click)="removeShare(i)"
+                                [attr.aria-label]="'Remove recipient ' + (i + 1)"
+                                title="Remove recipient">
+                                <gho-icon>close</gho-icon>
+                            </button>
+                        }
+                    </div>
+
+                    <!-- Phone (SMS / WhatsApp) -->
+                    @if (isPhoneMethod(i)) {
+                        <div class="field">
+                            <label [attr.for]="'share-phone-' + i">
+                                {{ getRecipientLabel(i) }} <span class="req">*</span>
+                            </label>
+
+                            <div class="phone-group" [class.invalid]="showPhoneError(i)">
+                                <select class="country-select"
+                                    formControlName="countryId"
+                                    (change)="onCountryChange(i)"
+                                    aria-label="Country code">
+                                    <option [ngValue]="null" disabled>Country</option>
+                                    @for (country of countryList; track country.CountryID) {
+                                        <option [ngValue]="country.CountryID">
+                                            +{{ country.CountryCode }}&nbsp;&nbsp;{{ country.CountryName }}
+                                        </option>
+                                    }
+                                </select>
+
+                                <input
+                                    [id]="'share-phone-' + i"
+                                    type="tel"
+                                    formControlName="phone"
+                                    [attr.maxlength]="getPhoneMaxLength(i)"
+                                    inputmode="numeric"
+                                    autocomplete="tel-national"
+                                    placeholder="Mobile number"
+                                    (input)="onPhoneInput(i)"
+                                />
+                            </div>
+
+                            <div class="field-msg">
+                                @if (showPhoneError(i)) {
+                                    <small class="error">
+                                        <gho-icon>error</gho-icon>
+                                        @if (!getCountry(i)) {
+                                            Please select a country.
+                                        } @else {
+                                            Enter a valid mobile number ({{ getPhoneLengthText(i) }}).
+                                        }
+                                    </small>
+                                } @else if (getCountry(i)) {
+                                    <small class="hint">{{ getPhoneLengthText(i) }}</small>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Email -->
+                    @if (isEmailMethod(i)) {
+                        <div class="field">
+                            <label [attr.for]="'share-email-' + i">
+                                {{ getRecipientLabel(i) }} <span class="req">*</span>
+                            </label>
+
+                            <div class="input-group" [class.invalid]="showEmailError(i)">
+                                <gho-icon>alternate_email</gho-icon>
+                                <input
+                                    [id]="'share-email-' + i"
+                                    type="email"
+                                    formControlName="email"
+                                    autocomplete="email"
+                                    placeholder="name@example.com"
+                                />
+                            </div>
+
+                            <div class="field-msg">
+                                @if (showEmailError(i)) {
+                                    <small class="error">
+                                        <gho-icon>error</gho-icon>
+                                        Please enter a valid email address.
+                                    </small>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <button type="button" class="add-btn" (click)="addShare()">
+            <gho-icon>person_add</gho-icon>
+            Add another recipient
+        </button>
+
+        <!-- Optional note -->
+        <div class="field note-field">
+            <label for="share-message">
+                Message <span class="optional">Optional</span>
+            </label>
+            <textarea
+                id="share-message"
+                formControlName="message"
+                rows="3"
+                [attr.maxlength]="messageMaxLength"
+                placeholder="Add a short note for the recipient">
+            </textarea>
+            <div class="field-msg end">
+                <small class="hint">{{ messageLength }}/{{ messageMaxLength }}</small>
+            </div>
+        </div>
+
+        @if (errorMessage) {
+            <div class="form-alert" role="alert">
+                <gho-icon>error</gho-icon>
+                <span>{{ errorMessage }}</span>
+            </div>
+        }
+
+        <!-- ============ FOOTER ============ -->
+        <footer class="share-footer">
+            <span class="footer-note">
+                <gho-icon>verified_user</gho-icon>
+                Check recipient details before sending patient information.
+            </span>
+
+            <button type="submit" class="send-btn" [disabled]="isLoading">
+                @if (isLoading) {
+                    <span class="spinner" aria-hidden="true"></span>
+                    Sending…
+                } @else {
+                    <gho-icon>send</gho-icon>
+                    {{ sendLabel }}
+                }
+            </button>
+        </footer>
+    </form>
+</div>

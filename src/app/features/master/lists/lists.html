@@ -1,0 +1,28 @@
+<div class="page">
+  <div class="azure-card">
+    <header class="gho-card-header page-header">
+      <span>List Master</span>
+    </header>
+    <div class="p10">
+     <gho-table
+        id="tc"
+        tag="applists"
+        title="applists"
+        [isdetail]="false"
+        (addnew)="applistid='0'; openedit('applists', 'List Master', 'xx')"
+        (rowclicked)="applistclicked($event)"
+      >
+      </gho-table>
+    </div>
+  </div>
+</div>
+
+<div class="azure-blade" [class.open]="isEdit">
+  <div class="azure-header edit-header">
+    <span class="gho-label">List Master</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isEdit = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #editoj tag="applists" (closeedit)="isEdit = false" (saveSuccess)="onSaveSuccess($event)"> </gho-dw>
+  </div>
+</div>

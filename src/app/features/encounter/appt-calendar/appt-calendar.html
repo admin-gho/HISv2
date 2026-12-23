@@ -1,0 +1,24 @@
+<section class="ac" aria-label="Appointments calendar">
+  <div class="ac-head">
+    <h2>{{ month() | date: 'MMMM yyyy' }}</h2>
+    <span class="ac-muted">{{ monthTotal() }} appts</span>
+    <span class="ac-spacer"></span>
+    <button class="gho-btn gho-btn-icon" type="button" (click)="shiftMonth(-1)" aria-label="Previous month"><gho-icon>chevron_left</gho-icon></button>
+    <button type="button" class="gho-btn gho-btn-text ac-today-btn" (click)="goToday()">Today</button>
+    <button class="gho-btn gho-btn-icon" type="button" (click)="shiftMonth(1)" aria-label="Next month"><gho-icon>chevron_right</gho-icon></button>
+  </div>
+
+  <div class="ac-grid" role="grid" [class.loading]="loading()">
+    @for (w of weekdays; track w) { <span class="ac-wd">{{ w }}</span> }
+    @for (d of calendar(); track d.date.getTime()) {
+      <button type="button" class="ac-day" role="gridcell"
+        [class.out]="!d.inMonth" [class.today]="d.today" [class.sel]="isSelected(d)" [class.wkend]="d.weekend"
+        [attr.aria-selected]="isSelected(d)"
+        [attr.aria-label]="(d.date | date: 'fullDate') + ', ' + d.count + ' appointments'"
+        (click)="selectDay(d)">
+        <span class="ac-dnum">{{ d.day }}</span>
+        @if (d.count) { <span class="ac-dcount" [attr.data-lv]="level(d)">{{ d.count }}</span> }
+      </button>
+    }
+  </div>
+</section>

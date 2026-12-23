@@ -1,0 +1,29 @@
+<section class="page">
+  <div class="azure-card">
+    <header class="gho-card-header page-header">
+      <gho-icon>account_box</gho-icon>
+      <span>System  Navigator </span>
+    </header>
+    <div class="azure-card-content">
+      <gho-table
+        id="menu"
+        tag="navigator"
+        title="Navigator"
+        [isdetail]="false"
+        (addnew)="menuid='0'; openedit('menuid', 'Navigator', 'xx')"
+        (rowclicked)="navigatorlistclicked($event)"
+      >
+      </gho-table>
+    </div>
+  </div>
+</section>
+
+<div class="azure-blade" [class.open]="isEdit">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Navigator</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isEdit = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #editoj (closeedit)="isEdit = false" (saveSuccess)="onSaveSuccess($event)"> </gho-dw>
+  </div>
+</div>

@@ -1,0 +1,285 @@
+<div class="db">
+
+  <!-- ================= header: greeting · date · actions ================= -->
+  <header class="db-head">
+    <div class="db-hello">
+      <h1>{{ greeting() }}</h1>
+      <span class="db-sync">
+        <gho-icon>sync</gho-icon>Last sync {{ tiles()['SyncDate'] || '–' }}
+      </span>
+    </div>
+
+    <div class="db-date">
+      <button type="button" class="db-icon-btn" (click)="shiftDay(-1)" aria-label="Previous day"><gho-icon>chevron_left</gho-icon></button>
+      <button type="button" class="db-date-btn" #calBtn [attr.aria-expanded]="calOpen()" [class.on]="calOpen()"
+              (click)="calOpen.set(!calOpen())" aria-haspopup="dialog" [attr.aria-label]="'Dashboard date ' + (date() | date:'fullDate')">
+        <gho-icon>calendar_month</gho-icon>
+        <span>{{ isToday() ? 'Today' : (date() | date:'EEE') }}, {{ date() | date:'d MMM y' }}</span>
+      </button>
+      <button type="button" class="db-icon-btn" (click)="shiftDay(1)" aria-label="Next day"><gho-icon>chevron_right</gho-icon></button>
+      @if (!isToday()) {
+        <button type="button" class="db-text-btn" (click)="goToday()">Today</button>
+      }
+      <button type="button" class="db-icon-btn" (click)="refresh()" [disabled]="loading()" aria-label="Refresh" title="Refresh">
+        <gho-icon [class.spin]="loading()">refresh</gho-icon>
+      </button>
+
+      <gho-date-pop [anchor]="calBtn" [(open)]="calOpen" [value]="date()" (picked)="pickDate($event)" />
+    </div>
+
+    <div class="db-actions">
+      <button type="button" class="db-act primary" (click)="createAppointment()"><gho-icon>event</gho-icon>New appointment</button>
+      <button type="button" class="db-act" (click)="openAddPatient()"><gho-icon>person_add</gho-icon>Register patient</button>
+      <button type="button" class="db-act" (click)="openHomeCareService()"><gho-icon>home_health</gho-icon>Home care</button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="db-error" role="alert">
+      <gho-icon>error_outline</gho-icon><span>{{ error() }}</span>
+      <button type="button" class="db-text-btn" (click)="refresh()">Try again</button>
+    </div>
+  }
+
+  <!-- ================= KPI tiles ================= -->
+  <section class="db-kpis" [class.dim]="loading()" aria-label="Key figures">
+    @for (k of kpis; track k.key) {
+      @let d = delta(k);
+      <button type="button" class="db-kpi" [attr.data-tone]="k.tone" (click)="navigateTo(k.route)">
+        <span class="db-kpi-icon"><gho-icon>{{ k.icon }}</gho-icon></span>
+        <span class="db-kpi-label">{{ k.label }}</span>
+        <span class="db-kpi-value">
+          @if (k.money) { ₹{{ value(k.key) }}<small>L</small> } @else { {{ value(k.key) | number }} }
+        </span>
+        <span class="db-kpi-foot">
+          <span class="db-delta" [attr.data-dir]="d.dir">
+            <gho-icon>{{ d.dir === 'up' ? 'trending_up' : d.dir === 'down' ? 'trending_down' : 'trending_flat' }}</gho-icon>
+            {{ d.pct === null ? 'new' : d.pct + '%' }}
+          </span>
+          vs prev. day ({{ k.money ? '₹' + (tiles()[k.prev] ?? 0) + 'L' : (tiles()[k.prev] ?? 0) }})
+        </span>
+      </button>
+    }
+  </section>
+
+  <!-- ================= OPD by hour · home care · summary ================= -->
+  <div class="db-row r1">
+    <section class="db-card">
+      <header class="db-card-head">
+        <h2><gho-icon>show_chart</gho-icon>OPD by hour</h2>
+        @if (opdChart(); as c) {
+          <span class="db-note">{{ c.total }} visits · peak {{ c.peak.x }} ({{ c.peak.y }})</span>
+        }
+      </header>
+      @if (opdChart(); as c) {
+        <div class="db-area" (mouseleave)="hover.set(null)">
+          <svg [attr.viewBox]="'0 0 ' + cw + ' ' + ch" preserveAspectRatio="none" role="img" aria-label="OPD visits by hour">
+            <defs>
+              <linearGradient id="dbArea" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stop-color="#2563eb" stop-opacity=".28" />
+                <stop offset="1" stop-color="#2563eb" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            @for (t of c.ticks; track t.y) {
+              <line class="grid" [attr.x1]="pad.l" [attr.x2]="cw - pad.r" [attr.y1]="t.y" [attr.y2]="t.y" />
+            }
+            <path [attr.d]="c.area" fill="url(#dbArea)" />
+            <path [attr.d]="c.line" class="line" />
+            @if (hover() !== null) {
+              <line class="cursor" [attr.x1]="c.pts[hover()!].px" [attr.x2]="c.pts[hover()!].px" [attr.y1]="pad.t" [attr.y2]="ch - pad.b" />
+            }
+            @for (p of c.pts; track $index) {
+              <rect class="hit" [attr.x]="p.px - c.step / 2" [attr.y]="0" [attr.width]="c.step" [attr.height]="ch" (mouseenter)="hover.set($index)" />
+            }
+          </svg>
+          <!-- labels / dots in HTML so they do not stretch -->
+          <div class="db-yax">
+            @for (t of c.ticks; track t.y) { <span [style.top.%]="t.y / ch * 100">{{ t.v }}</span> }
+          </div>
+          <div class="db-xax">
+            @for (p of c.pts; track $index) {
+              @if ($index % c.labelEvery === 0) { <span [style.left.%]="p.px / cw * 100">{{ p.x }}</span> }
+            }
+          </div>
+          @if (hover() !== null) {
+            @let p = c.pts[hover()!];
+            <span class="db-dot" [style.left.%]="p.px / cw * 100" [style.top.%]="p.py / ch * 100"></span>
+            <div class="db-tip" [style.left.%]="p.px / cw * 100" [style.top.%]="p.py / ch * 100">
+              <strong>{{ p.y }}</strong> visits<br /><span>{{ p.x }}</span>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="db-empty"><gho-icon>show_chart</gho-icon>{{ error() ? 'Not loaded' : 'No OPD visits for this day.' }}</div>
+      }
+    </section>
+
+    <section class="db-card">
+      <header class="db-card-head"><h2><gho-icon>home_health</gho-icon>Home care</h2></header>
+      @if (donut().total) {
+        <div class="db-donut">
+          <svg viewBox="0 0 100 100" role="img" aria-label="Home care requests by type">
+            <circle cx="50" cy="50" r="42" class="track" />
+            @for (s of donut().slices; track s.label) {
+              <circle cx="50" cy="50" r="42" class="slice" [attr.stroke]="s.color" [attr.stroke-dasharray]="s.dash"
+                      [attr.stroke-dashoffset]="s.offset"><title>{{ s.label }}: {{ s.value }}</title></circle>
+            }
+          </svg>
+          <div class="db-donut-mid"><strong>{{ donut().total }}</strong><span>scheduled</span></div>
+        </div>
+        <ul class="db-legend">
+          @for (s of donut().slices; track s.label) {
+            <li><i [style.background]="s.color"></i><span>{{ s.label }}</span><strong>{{ s.value }}</strong><em>{{ s.pct }}%</em></li>
+          }
+        </ul>
+      } @else {
+        <div class="db-empty"><gho-icon>home_health</gho-icon>{{ error() ? 'Not loaded' : 'No home care requests.' }}</div>
+      }
+    </section>
+
+    <section class="db-card">
+      <header class="db-card-head"><h2><gho-icon>insights</gho-icon>Day summary</h2></header>
+      <ul class="db-summary">
+        @for (s of summary; track s.key) {
+          <li>
+            <span class="db-sum-icon"><gho-icon>{{ s.icon }}</gho-icon></span>
+            <span>{{ s.label }}</span>
+            <strong>{{ s.money ? '₹' : '' }}{{ value(s.key) | number }}</strong>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <!-- ================= appointments · by department ================= -->
+  <div class="db-row r2">
+    <section class="db-card">
+      <header class="db-card-head">
+        <h2><gho-icon>event_note</gho-icon>{{ isToday() ? "Today's appointments" : 'Appointments' }}
+          <span class="db-count">{{ apptFiltered().length }}</span></h2>
+        <div class="db-search">
+          <gho-icon>search</gho-icon>
+          <input type="search" placeholder="Search" [value]="apptQuery()" (input)="setApptQuery($any($event.target).value)" aria-label="Search appointments" />
+        </div>
+      </header>
+
+      @if (apptLoading() && !appts().length) {
+        <div class="db-skel">@for (n of [1,2,3,4,5]; track n) { <span></span> }</div>
+      } @else if (apptRows().length) {
+        <div class="db-table-wrap">
+          <table class="db-table">
+            <thead><tr>@for (c of apptCols(); track c) { <th>{{ colLabel(c) }}</th> }<th></th></tr></thead>
+            <tbody>
+              @for (r of apptRows(); track $index) {
+                <tr tabindex="0" (click)="onAppointmentRowClick(r)" (keydown.enter)="onAppointmentRowClick(r)">
+                  @for (c of apptCols(); track c; let first = $first) {
+                    <td>
+                      @if (isStatus(c)) {
+                        <span class="db-status" [attr.data-tone]="statusTone(r[c])">{{ r[c] }}</span>
+                      } @else if (first) {
+                        <span class="db-who"><span class="db-ini">{{ initials(r[c]) }}</span>{{ r[c] }}</span>
+                      } @else {
+                        {{ r[c] }}
+                      }
+                    </td>
+                  }
+                  <td class="db-go"><gho-icon>chevron_right</gho-icon></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (apptPages() > 1) {
+          <footer class="db-pager">
+            <span>{{ apptPage() * pageSize + 1 }}–{{ apptPage() * pageSize + apptRows().length }} of {{ apptFiltered().length }}</span>
+            <button type="button" class="db-icon-btn sm" [disabled]="apptPage() === 0" (click)="apptPage.set(apptPage() - 1)" aria-label="Previous page"><gho-icon>chevron_left</gho-icon></button>
+            <button type="button" class="db-icon-btn sm" [disabled]="apptPage() >= apptPages() - 1" (click)="apptPage.set(apptPage() + 1)" aria-label="Next page"><gho-icon>chevron_right</gho-icon></button>
+          </footer>
+        }
+      } @else {
+        <div class="db-empty">
+          <gho-icon>event_busy</gho-icon>{{ apptQuery() ? 'No appointments match “' + apptQuery() + '”.' : 'No appointments for this day.' }}
+          @if (!apptQuery()) { <button type="button" class="db-text-btn" (click)="createAppointment()">Book an appointment</button> }
+        </div>
+      }
+    </section>
+
+    <section class="db-card">
+      <header class="db-card-head">
+        <h2><gho-icon>bar_chart</gho-icon>By department</h2>
+        @if (deptBars().more) {
+          <button type="button" class="db-text-btn" (click)="deptAll.set(!deptAll())">{{ deptAll() ? 'Top 7' : 'Show all' }}</button>
+        }
+      </header>
+      @if (deptBars().rows.length) {
+        <ul class="db-bars">
+          @for (b of deptBars().rows; track b.label) {
+            <li [title]="b.label + ': ' + b.value">
+              <span class="db-bar-label">{{ b.label }}</span>
+              <span class="db-bar"><i [style.width.%]="b.pct"></i></span>
+              <strong>{{ b.value }}</strong>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="db-empty"><gho-icon>bar_chart</gho-icon>No appointments by department.</div>
+      }
+    </section>
+  </div>
+
+  <!-- ================= doctors on duty ================= -->
+  <section class="db-card">
+    <header class="db-card-head">
+      <h2><gho-icon>badge</gho-icon>Doctors on duty</h2>
+      @if (docTotals().total) {
+        <span class="db-legend-inline">
+          <span><i class="present"></i>Present {{ docTotals().present }}</span>
+          <span><i class="absent"></i>On leave {{ docTotals().absent }}</span>
+          <span><i class="other"></i>Not checked in {{ docTotals().total - docTotals().present - docTotals().absent }}</span>
+          <strong>{{ docTotals().present }} / {{ docTotals().total }}</strong>
+        </span>
+      }
+    </header>
+    @if (docRows().length) {
+      <ul class="db-docs">
+        @for (d of docRows(); track d.name) {
+          <li>
+            <span class="db-doc-name" [title]="d.name">{{ d.name }}</span>
+            <span class="db-stack" [attr.aria-label]="d.present + ' of ' + d.total + ' present'">
+              <i class="present" [style.flex-grow]="d.present"></i>
+              <i class="absent" [style.flex-grow]="d.absent"></i>
+              <i class="other" [style.flex-grow]="d.other"></i>
+            </span>
+            <strong [class.zero]="!d.present">{{ d.present }}/{{ d.total }}</strong>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="db-empty"><gho-icon>badge</gho-icon>No doctor attendance for this day.</div>
+    }
+  </section>
+</div>
+
+<!-- ================= side panels (global blade styles) ================= -->
+@if (isAppointment()) {
+  <div class="azure-blade-xl" [class.open]="isAppointment()">
+    <div class="azure-header edit-header">
+      <span class="gho-label">New Appointment</span>
+      <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isAppointment.set(false)"><gho-icon>close</gho-icon></button>
+    </div>
+    <div class="blade-content">
+      <appointment-booking (closeAppointment)="isAppointment.set(false); refresh()"></appointment-booking>
+    </div>
+  </div>
+}
+@if (isEdit()) {
+  <div class="azure-blade" [class.open]="isEdit()">
+    <div class="azure-header edit-header">
+      <span class="gho-label">New Patient Registration</span>
+      <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeEdit()"><gho-icon>close</gho-icon></button>
+    </div>
+    <div class="blade-content">
+      <gho-dw #editoj (closeedit)="closeEdit()" (saveSuccess)="onPatientSaveSuccess($event)"></gho-dw>
+    </div>
+  </div>
+}

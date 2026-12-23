@@ -1,0 +1,67 @@
+<form
+    class="update-leave-form"
+    [formGroup]="leaveForm"
+    (ngSubmit)="updateLeaveRequest()"
+>
+    <div class="form-grid">
+        <div class="readonly-field">
+            <label class="label">Employee Name</label>
+            <p class="value">
+                {{ leaveRequest?.EmployeeName || '-' }}
+            </p>
+        </div>
+        <div class="readonly-field">
+            <label class="label">Role</label>
+            <p class="value">
+                {{ leaveRequest?.EmpRole || '-' }}
+            </p>
+        </div>
+        <div class="readonly-field">
+            <label class="label">Start Date</label>
+            <p class="value">
+                {{ leaveRequest?.StartDate || '-' }}
+            </p>
+        </div>
+        <div class="readonly-field">
+            <label class="label">End Date</label>
+            <p class="value">
+                {{ leaveRequest?.EndDate || '-' }}
+            </p>
+        </div>
+
+        <!-- Reason -->
+        <div class="readonly-field full-width">
+            <label class="label">Reason</label>
+            <p class="value reason-text">
+                {{ leaveRequest?.Reason || '-' }}
+            </p>
+        </div>
+
+        <div class="status-section full-width">
+            <fieldset class="status-radio-group">
+                <legend class="label">Leave Status</legend>
+                <label class="gho-check"><input type="radio" formControlName="status" [value]="0"> Pending</label>
+                <label class="gho-check"><input type="radio" formControlName="status" [value]="1"> Approve</label>
+                <label class="gho-check"><input type="radio" formControlName="status" [value]="2"> Reject</label>
+            </fieldset>
+        </div>
+
+        <label
+            class="gho-field full-width">
+            <span class="gho-field-label">Approval Remarks</span>
+            <textarea class="gho-control"
+                rows="4"
+                formControlName="approvalRemarks"
+                placeholder="Enter approval remarks"
+            ></textarea>
+        </label>
+    </div>
+    <div class="form-actions">
+        <button
+            type="submit"
+            class="update-leave-btn"
+        >
+            Update Leave Request
+        </button>
+    </div>
+</form>

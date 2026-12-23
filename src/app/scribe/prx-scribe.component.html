@@ -1,0 +1,68 @@
+<div class="scribe-shell">
+  <header class="topbar">
+    <div class="brand" aria-label="PRxScribe"><span>PR</span><span class="brand-x">x</span><span class="brand-name">Scribe</span></div>
+    <div class="header-right"><span class="state" [class.live]="recording()"><span class="dot"></span>{{ recording() ? (paused() ? 'Paused' : 'Recording') : 'Ready' }}</span><span class="app-label">Clinical documentation</span></div>
+  </header>
+
+  <main class="content">
+    @if (loading()) {
+      <div class="notice">Loading patient and doctor information...</div>
+    }
+    @if (error()) {
+      <div class="notice error" role="alert">{{ error() }}</div>
+    }
+    @if (consultation(); as info) {
+      <section class="identity-grid" aria-label="Consultation details">
+        <div class="identity-card">
+          <div class="avatar">
+            @if (info.patientImage) { <img [src]="info.patientImage" alt="Patient photo" /> }
+            @else { <span aria-hidden="true">P</span> }
+          </div>
+          <div><div class="eyebrow">PATIENT</div><h2>{{ info.patientName }}</h2><p>MRN: {{ info.mrn || info.patientId }}</p></div>
+        </div>
+        <div class="identity-card">
+          <div class="avatar doctor-avatar">
+            @if (info.doctorImage) { <img [src]="info.doctorImage" alt="Doctor photo" /> }
+            @else { <span aria-hidden="true">DR</span> }
+          </div>
+          <div><div class="eyebrow">PHYSICIAN</div><h2>{{ info.doctorName }}</h2><p>{{ info.specialty || 'Consultation' }}</p></div>
+        </div>
+      </section>
+
+      <section class="record-card" aria-label="Audio recording">
+        <div class="record-heading"><div><div class="eyebrow">CONSULTATION</div><h1>Clinical Scribe</h1></div><span class="badge">{{ recording() ? 'In progress' : 'Ready to record' }}</span></div>
+        <div class="record-center">
+          <div class="mic-ring" [class.active]="recording() && !paused()" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>
+          </div>
+          <div class="timer">{{ timeLabel() }}</div>
+          <div class="timer-subtitle">{{ recording() ? (paused() ? 'Recording paused' : 'Recording locally') : 'Ready when you are' }}</div>
+          <div class="actions">
+            @if (!recording()) { <button class="btn primary" (click)="startRecording()">Start recording</button> }
+            @else {
+              <button class="btn secondary" (click)="togglePause()">{{ paused() ? 'Resume' : 'Pause' }}</button>
+              <button class="btn danger" (click)="stopRecording()">Stop</button>
+            }
+            @if (recordedAudio() && !recording()) { <button class="btn secondary" (click)="downloadAudio()">Save audio file</button> }
+          </div>
+        </div>
+        <p class="privacy-note">Record only with appropriate patient consent. Audio remains in this browser until downloaded; transcription and upload APIs are not yet connected.</p>
+      </section>
+
+      <section class="notes-card" aria-label="Generated documentation">
+        <nav class="tabs" aria-label="Note sections">
+          <button [class.selected]="tab() === 'transcript'" (click)="setTab('transcript')">Transcript</button>
+          <button [class.selected]="tab() === 'soap'" (click)="setTab('soap')">SOAP Note</button>
+          <button [class.selected]="tab() === 'summary'" (click)="setTab('summary')">Summary</button>
+        </nav>
+        <div class="notes-body">
+          @switch (tab()) {
+            @case ('transcript') { <div class="note-text">{{ transcript() || 'Transcript will appear here after transcription integration.' }}</div> }
+            @case ('soap') { <div class="note-text">{{ soapNote() || 'Clinical SOAP notes will appear here after generation integration.' }}</div> }
+            @case ('summary') { <div class="note-text">{{ summary() || 'Consultation summary will appear here after generation integration.' }}</div> }
+          }
+        </div>
+      </section>
+    }
+  </main>
+</div>

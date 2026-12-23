@@ -1,0 +1,1073 @@
+/* =========================================================
+   Patient info (vertical) – v2: clearer hierarchy, calm clinical look
+   Same class names as before: no HTML or TS changes required.
+   ========================================================= */
+
+:host {
+    --pi-ink: #0f1f33;
+    --pi-text: #3f4c63;
+    --pi-muted: #66728a;
+    --pi-faint: #9aa6bb;
+    --pi-line: #e6ebf3;
+    --pi-surface: #fff;
+    --pi-soft: #f6f8fc;
+    --pi-tint: #eaf1fd;
+    --pi-primary: #1566d6;
+    --pi-primary-strong: #0f52b0;
+    --pi-primary-wash: #e4eefc;
+    --pi-danger: #b42318;
+    --pi-danger-wash: #fdeceb;
+    --pi-radius-lg: 18px;
+    --pi-radius-md: 12px;
+    --pi-radius-sm: 10px;
+    --pi-shadow: 0 1px 2px rgba(15, 31, 51, 0.05), 0 8px 24px -12px rgba(15, 31, 51, 0.12);
+}
+
+/* ---------- Card shell ---------- */
+.patient-card,
+.panel,
+.patient-tabs {
+    background: var(--pi-surface);
+    border: 1px solid var(--pi-line);
+    border-radius: var(--pi-radius-lg);
+    box-shadow: var(--pi-shadow);
+}
+
+.patient-card {
+    min-width: 0;
+    align-self: stretch;
+    overflow: hidden;
+}
+
+.patient-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+app-file-upload {
+    flex: none;
+}
+
+button:focus-visible,
+.icon-action:focus-visible,
+.mini-link:focus-visible,
+.add-btn:focus-visible {
+    outline: 2px solid var(--pi-primary);
+    outline-offset: 2px;
+}
+
+/* ---------- Header: soft banner + ringed photo ---------- */
+.patient-heading {
+    padding: 28px 20px 18px;
+    display: flex;
+    gap: 16px;
+    position: relative;
+    align-items: flex-start;
+    /* CHANGED: gradient removed – clean solid background */
+    background: var(--pi-surface);
+    border-bottom: 1px solid var(--pi-line);
+}
+
+.patient-photo {
+    width: 88px;
+    height: 104px;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #dde6f3;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 14px -4px rgba(15, 31, 51, 0.25);
+    flex: none;
+}
+
+.patient-heading-text {
+    min-width: 0;
+    flex: 1;
+    padding-top: 2px;
+}
+
+.patient-heading h1 {
+    font-size: 19px;
+    letter-spacing: -0.01em;
+    margin: 0 40px 7px 0;
+    color: var(--pi-ink);
+}
+
+.patient-name {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    color: var(--pi-ink);
+    padding: 0 40px 8px 0;
+    overflow-wrap: anywhere;
+}
+
+.patient-id {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--pi-ink);
+
+    .status-pill {
+        margin-left: 0;
+    }
+}
+
+.mrn {
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: #fff;
+    border: 1px solid var(--pi-line);
+    font-variant-numeric: tabular-nums;
+}
+
+.patient-meta {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--pi-text);
+
+    span {
+        margin: 0;
+    }
+
+    .meta-line {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        line-height: 1.25;
+        white-space: nowrap;
+
+        gho-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+            line-height: 18px;
+            flex: none;
+            color: var(--pi-faint);
+        }
+
+        .dob-icon {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+            line-height: 16px;
+            margin: 0 1px;
+        }
+
+        .dot {
+            margin: 0 2px;
+        }
+    }
+}
+
+/* ---------- Status pills ---------- */
+.inpatient,
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.inpatient {
+    background: #fff1ea;
+    color: #c2410c;
+    border: 1px solid #fdd2bd;
+}
+
+.status-pill {
+    background: var(--pi-tint);
+    color: #2c5fa8;
+
+    &.active {
+        color: #177443;
+        background: #def6e6;
+    }
+
+    &.pending {
+        color: #a75d05;
+        background: #fff1db;
+    }
+}
+
+/* ---------- Icon buttons ---------- */
+.icon-action {
+    border: 1px solid transparent;
+    background: #fff;
+    color: var(--pi-primary-strong);
+    width: 36px;
+    height: 36px;
+    border-radius: var(--pi-radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    border-color: var(--pi-line);
+
+    &:hover {
+        background: var(--pi-primary-wash);
+        border-color: #c7dafa;
+    }
+
+    gho-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        line-height: 20px;
+    }
+}
+
+.edit-patient {
+    position: absolute;
+    right: 14px;
+    top: 18px;
+}
+
+/* ---------- Details ---------- */
+.patient-details {
+    padding: 8px 20px 20px;
+}
+
+.detail-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    color: var(--pi-text);
+    font-size: 14px;
+
+    > span:nth-child(2) {
+        min-width: 0;
+    }
+
+    small {
+        display: block;
+        color: var(--pi-muted);
+        font-size: 12px;
+    }
+}
+
+.phone {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--pi-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.address {
+    font-size: 14px;
+    color: var(--pi-text);
+    white-space: normal;
+}
+
+.doctor {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pi-ink);
+}
+
+.doctor-phone {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--pi-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.text-sm {
+    font-size: 13px;
+    color: var(--pi-ink);
+}
+
+.detail-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--pi-tint);
+    color: var(--pi-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    line-height: 1;
+
+    gho-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        line-height: 20px;
+        color: inherit;
+        background: none;
+    }
+
+    svg,
+    img {
+        width: 20px;
+        height: 20px;
+        display: block;
+    }
+
+    &.danger {
+        background: var(--pi-danger-wash);
+        color: var(--pi-danger);
+    }
+}
+
+/* =========================================================
+   Contact block (Phone + Address) – compact, minimal, premium
+   ---------------------------------------------------------
+   Styling only. Targets the first two children of
+   .patient-details (1st = phone row, 2nd = address row) so the
+   Insurance / Emergency Contacts heading rows are untouched.
+   No HTML or TS changes required.
+   ========================================================= */
+
+/* Outline icons (stroke-only) used as CSS masks, so they take the
+   colour set below and need no markup or icon-font changes. */
+$pi-icon-phone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z'/%3E%3C/svg%3E");
+$pi-icon-pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E");
+
+/* Lets the rows adapt to the card's own width (sidebar or phone) */
+.patient-details {
+    container-type: inline-size;
+    container-name: pi-details;
+}
+
+.patient-details > .detail-row:nth-child(-n + 2) {
+    /* icon | label | value | action – every row lines up on the same columns */
+    display: grid;
+    grid-template-columns: 16px 58px minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 10px;
+    min-height: 0;                          /* was 52px */
+    padding: 9px 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+
+    /* ---- Icon: no tile, no circle – just a thin outline glyph ---- */
+    > .detail-icon {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: start;
+        width: 16px;
+        height: 16px;
+        margin-top: 2px;                     /* optically centre on first text line */
+        border-radius: 0;
+        background-color: var(--pi-muted);   /* = icon colour (via mask) */
+        font-size: 0;                        /* hide original ☎ / ligature text */
+        color: transparent;
+        overflow: hidden;
+        -webkit-mask: var(--pi-row-icon) center / 16px 16px no-repeat;
+        mask: var(--pi-row-icon) center / 16px 16px no-repeat;
+    }
+
+    /* ---- Value + small secondary label (label is CSS-only) ---- */
+    > span:nth-child(2) {
+        grid-column: 2 / 4;
+        grid-row: 1;
+        display: grid;
+        grid-template-columns: subgrid;      /* label + value share the row grid */
+        column-gap: 10px;
+        min-width: 0;
+        color: var(--pi-ink);
+
+        &::before {
+            content: var(--pi-row-label);
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--pi-faint);
+            line-height: 1.9;                 /* sits on the value's baseline */
+            white-space: nowrap;
+        }
+    }
+
+    /* ---- Trailing action (message button on the phone row) ---- */
+    > .mini-link {
+        grid-column: 4;
+        grid-row: 1;
+        align-self: center;
+        width: 28px;
+        height: 28px;
+        margin: -4px -4px -4px 0;            /* keep the row compact */
+        border-radius: 7px;
+        color: var(--pi-muted);
+
+        &:hover {
+            color: var(--pi-primary-strong);
+        }
+
+        gho-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+            line-height: 18px;
+        }
+    }
+}
+
+/* Phone row */
+.patient-details > .detail-row:nth-child(1) {
+    --pi-row-icon: #{$pi-icon-phone};
+    --pi-row-label: "Phone";
+    padding: 4px 0 2px;                      /* tighter gap down to the address row */
+
+    > span:nth-child(2) {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.01em;
+    }
+}
+
+/* Address row */
+.patient-details > .detail-row:nth-child(2) {
+    --pi-row-icon: #{$pi-icon-pin};
+    --pi-row-label: "Address";
+    padding: 2px 0 6px;                      /* tighter gap to phone row and separator */
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--pi-line); /* single separator below the contact block */
+
+    > .address {
+        font-size: 13.5px;
+        font-weight: 500;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* Narrow cards / small phones: label moves above the value */
+@container pi-details (max-width: 260px) {
+    .patient-details > .detail-row:nth-child(-n + 2) {
+        grid-template-columns: 16px minmax(0, 1fr) auto;
+
+        > span:nth-child(2) {
+            grid-column: 2;
+            display: block;
+
+            &::before {
+                display: block;
+                line-height: 1.3;
+                margin-bottom: 1px;
+            }
+        }
+
+        > .mini-link {
+            grid-column: 3;
+        }
+    }
+}
+
+/* Fallback for browsers without subgrid: simple label-then-value layout */
+@supports not (grid-template-columns: subgrid) {
+    .patient-details > .detail-row:nth-child(-n + 2) > span:nth-child(2) {
+        display: flex;
+        gap: 10px;
+
+        &::before {
+            flex: 0 0 58px;
+        }
+    }
+}
+
+.mini-link,
+.muted-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    flex: none;
+    margin-left: auto;
+    color: var(--pi-primary-strong);
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+
+    &:hover {
+        background: var(--pi-primary-wash);
+    }
+
+    gho-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        line-height: 20px;
+    }
+}
+
+.muted-arrow {
+    color: var(--pi-faint);
+    cursor: default;
+
+    &:hover {
+        background: none;
+    }
+}
+
+/* ---------- Buttons ---------- */
+.primary-button,
+.outline-button,
+.collect-button {
+    border-radius: var(--pi-radius-md);
+    font-weight: 600;
+    padding: 11px 16px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.primary-button,
+.collect-button {
+    background: var(--pi-primary);
+    color: #fff;
+    border: 1px solid var(--pi-primary);
+    box-shadow: 0 1px 2px rgba(21, 102, 214, 0.3);
+    transition: background 0.15s, box-shadow 0.15s;
+
+    &:hover {
+        background: var(--pi-primary-strong);
+        box-shadow: 0 4px 12px -4px rgba(21, 102, 214, 0.5);
+    }
+}
+
+.outline-button {
+    color: #1b3a73;
+    background: #fff;
+    border: 1px solid var(--pi-line);
+    transition: background 0.15s, border-color 0.15s;
+
+    &:hover {
+        background: var(--pi-soft);
+        border-color: #c7dafa;
+    }
+}
+
+/* ---------- Quick actions: tile grid with icon chips ---------- */
+.quick-actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 0 20px;                    /* was 16px top – closer to the address separator */
+
+    .outline-button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 4px;
+        font-size: 12px;
+        font-family: inherit;
+        background: var(--pi-soft);
+
+        gho-icon {
+            width: 36px;
+            height: 36px;
+            font-size: 20px;
+            line-height: 36px;
+            text-align: center;
+            border-radius: 11px;
+            background: #fff;
+            color: var(--pi-primary);
+            box-shadow: 0 1px 2px rgba(15, 31, 51, 0.08);
+            transition: background 0.15s, color 0.15s;
+        }
+
+        &:hover gho-icon {
+            background: var(--pi-primary);
+            color: #fff;
+        }
+    }
+
+    button:hover::after,
+    button:focus-visible::after {
+        opacity: 1;
+    }
+
+    button:first-child::after {
+        left: 0;
+        transform: none;
+    }
+
+    button:last-child::after {
+        left: auto;
+        right: 0;
+        transform: none;
+    }
+}
+
+.consult-wrap {
+    padding: 8px 0 16px;
+}
+
+.apt-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+/* ---------- Insurance / Emergency sections ---------- */
+.section {
+    border-top: 1px solid var(--pi-line);
+    padding: 14px 0 6px;
+}
+
+.section-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 44px;
+
+    h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: -0.005em;
+        color: var(--pi-ink);
+    }
+}
+
+.add-btn {
+    margin-left: auto;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px dashed #b9c8e4;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--pi-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+
+    &:hover {
+        background: var(--pi-primary-wash);
+        border-color: var(--pi-primary);
+        border-style: solid;
+    }
+
+    gho-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        line-height: 20px;
+    }
+}
+
+.list-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 2px -8px 2px 40px;
+    padding: 9px 8px 9px 14px;
+    border-radius: var(--pi-radius-sm);
+    border-left: 2px solid var(--pi-line);
+    transition: background 0.15s, border-color 0.15s;
+
+    &:hover {
+        background: var(--pi-soft);
+        border-left-color: var(--pi-primary);
+    }
+
+    .li-main {
+        flex: 1;
+        min-width: 0;
+        font-weight: 550;
+        color: var(--pi-ink);
+        overflow-wrap: anywhere;
+    }
+
+    .li-sub {
+        color: var(--pi-muted);
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .mini-link {
+        margin-left: 0;
+    }
+
+    &.empty {
+        font-size: 13px;
+        color: var(--pi-muted);
+        border-left-style: dashed;
+        margin-bottom: 10px;
+
+        &:hover {
+            background: none;
+            border-left-color: var(--pi-line);
+        }
+    }
+}
+
+/* =========================================================
+   Patient Note Dialog (unchanged)
+   ========================================================= */
+.note-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(15, 35, 55, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.note-dialog {
+    width: 100%;
+    max-width: 480px;
+    background: #fff;
+    border-radius: 13px;
+    box-shadow: 0 15px 50px rgba(0, 35, 75, 0.2);
+    overflow: hidden;
+    animation: noteDialogIn 0.18s ease-out;
+}
+
+@keyframes noteDialogIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.note-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    border-bottom: 1px solid #e5edf5;
+}
+
+.note-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    > gho-icon {
+        color: #1479d4;
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+    }
+
+    h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 650;
+        color: #183b5b;
+    }
+
+    p {
+        margin: 5px 0 0;
+        font-size: 11px;
+        color: #73869a;
+    }
+}
+
+.note-close {
+    border: none;
+    background: transparent;
+    color: #718096;
+    cursor: pointer;
+    display: flex;
+    padding: 5px;
+
+    &:hover {
+        color: #d33;
+    }
+}
+
+.note-dialog-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #40566d;
+        margin-top: 5px;
+    }
+
+    select,
+    textarea {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #cfdeeb;
+        border-radius: 7px;
+        padding: 11px 12px;
+        font-family: inherit;
+        font-size: 13px;
+        color: #263b50;
+        background: #fff;
+        outline: none;
+
+        &:focus {
+            border-color: #1479d4;
+            box-shadow: 0 0 0 2px #1479d41a;
+        }
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 120px;
+        line-height: 1.6;
+    }
+}
+
+.note-character-count {
+    text-align: right;
+    color: #8998a8;
+    font-size: 11px;
+}
+
+.note-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 20px;
+    border-top: 1px solid #e5edf5;
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 16px;
+        min-height: 38px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+
+        gho-icon {
+            font-size: 17px;
+            width: 17px;
+            height: 17px;
+        }
+
+        &:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+    }
+}
+
+.note-cancel {
+    background: white;
+    color: #52677c;
+    border: 1px solid #cbd9e6;
+}
+
+.note-save {
+    background: #1479d4;
+    color: white;
+    border: 1px solid #1479d4;
+
+    &:hover:not(:disabled) {
+        background: #0863b2;
+    }
+}
+
+@media (max-width: 480px) {
+    .note-dialog {
+        max-width: 100%;
+    }
+
+    .patient-heading {
+        padding: 20px 16px 14px;
+    }
+
+    .patient-details {
+        padding: 0 16px 16px;
+    }
+
+    /* long values wrap instead of overflowing on small screens */
+    .patient-meta .meta-line {
+        white-space: normal;
+    }
+}
+
+/* =========================================================
+   Patient Skeleton (aligned to the new spacing)
+   ========================================================= */
+.patient-skeleton {
+    pointer-events: none;
+    min-height: 400px;
+}
+
+.skeleton {
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.4s ease-in-out infinite;
+    border-radius: 6px;
+}
+
+@keyframes skeleton-loading {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.skeleton-avatar {
+    width: 86px;
+    height: 100px;
+    flex-shrink: 0;
+    border-radius: var(--pi-radius-md);
+    background: #e2e8f0;
+    animation: skeleton-loading 1.4s infinite;
+}
+
+.skeleton-name {
+    width: 145px;
+    height: 18px;
+    margin-bottom: 10px;
+}
+
+.skeleton-id {
+    width: 100px;
+    height: 14px;
+    margin-bottom: 10px;
+}
+
+.skeleton-meta {
+    width: 130px;
+    height: 12px;
+}
+
+.skeleton-edit {
+    position: absolute;
+    right: 12px;
+    top: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--pi-radius-sm);
+}
+
+.skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+}
+
+.skeleton-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--pi-radius-sm);
+    flex-shrink: 0;
+}
+
+.skeleton-text {
+    width: 65%;
+    height: 13px;
+}
+
+.address-width {
+    width: 85%;
+}
+
+.doctor-width {
+    width: 55%;
+}
+
+.skeleton-actions {
+    display: flex;
+    gap: 10px;
+    padding: 16px 0 20px;
+}
+
+.skeleton-button {
+    flex: 1;
+    height: 56px;
+    border-radius: var(--pi-radius-md);
+}
+
+.skeleton-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    margin-bottom: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--pi-line);
+}
+
+.skeleton-section-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--pi-radius-sm);
+}
+
+.skeleton-heading {
+    width: 90px;
+    height: 16px;
+}
+
+.emergency-width {
+    width: 145px;
+}
+
+.skeleton-add {
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    border-radius: 8px;
+}
+
+.skeleton-table-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 4px 10px 48px;
+}
+
+.skeleton-table-text {
+    width: 45%;
+    height: 12px;
+}
+
+.skeleton-table-small {
+    width: 25%;
+    height: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton,
+    .skeleton-avatar,
+    .note-dialog {
+        animation: none;
+    }
+}

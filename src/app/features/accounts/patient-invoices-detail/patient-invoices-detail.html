@@ -1,0 +1,70 @@
+<h3>{{invsrvs}}</h3>
+<table class="w100">
+  <tr>
+    <td class="title">inv# {{ invid}}</td>
+    <td class="bold">{{ inv["InvDate"]}}</td>
+    <td class="bold">Amount : {{ inv["Amount"]}}</td>
+    @if(inv["Due"] <= 0 ) { <td class="right green bold"> Due : {{inv["Due"]}} </td>}
+      @if(inv["Due"] >1){
+      <td class="right red bold">
+        <button (click)="openPayment()" type="button" class="red hand" title="Collect Payment"> Collect {{inv["Due"]}}
+        </button>
+      </td> }
+  </tr>
+</table>
+
+<table class="items">
+  <thead>
+    <tr>
+      <th>Description</th>
+      <th>Amount</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (dc of detail; track dc['ProductName']) {
+    <tr>
+      <td>{{ dc["ProductName"] }}</td>
+      <td>{{ dc["Amount"] | currency }}</td>
+    </tr>
+    }
+  </tbody>
+</table>
+
+@if(pay.length>0){
+<span class="pt10"> </span>
+<h5 class="green">Payment Details</h5>
+<table class="items">
+  <thead>
+    <tr>
+      <th>ID </th>
+      <th>Amount </th>
+      <th>Mode</th>
+      <th>Date</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (dc of pay; track dc['PaymentID']) {
+    <tr>
+      <td>{{ dc["FullBillNo"] }}</td>
+      <td>{{ dc["Amount"] | currency }}</td>
+      <td>{{ dc["PayMode"] }}</td>
+      <td>{{ dc["PayDate"] }}</td>
+    </tr>
+    }
+  </tbody>
+</table>}
+
+@else { <p class="hint">Select an invoice to view details.</p> }
+
+@if (isPayment) {
+  <div class="azure-blade" [class.open]="isPayment">
+    <div class="azure-header edit-header">
+      <span class="gho-label">Collect Payment</span>
+       <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closePayment()"><gho-icon class="payment-close-icon">close</gho-icon></button>
+    </div>
+
+    <div class="blade-content">
+        <payment [invoiceid]="invid"></payment>
+    </div>
+  </div>
+}

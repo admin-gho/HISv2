@@ -1,0 +1,85 @@
+<div class="calendar">
+  <header class="toolbar">
+    <div class="heading">
+      <h2><gho-icon>calendar_today</gho-icon> Daily Appointments</h2>
+      <span>{{ srv.getsession('n') }}</span>
+    </div>
+
+    <div class="date-actions">
+      <button type="button" class="icon-btn" aria-label="Previous day"
+        (click)="previousDay()"><gho-icon>chevron_left</gho-icon></button>
+      <div class="date-wrapper">
+        <button type="button" class="date-btn" #dateBtn aria-haspopup="dialog" [attr.aria-expanded]="calOpen()" (click)="calOpen.set(!calOpen())" aria-label="Select date">
+          <gho-icon>event</gho-icon> {{ dateText() }} <gho-icon>expand_more</gho-icon>
+        </button>
+        <gho-date-pop [anchor]="dateBtn" [(open)]="calOpen" [value]="selectedDate()" (picked)="selectDate($event)" />
+      </div>
+      <button type="button" class="icon-btn" aria-label="Next day"
+        (click)="nextDay()"><gho-icon>chevron_right</gho-icon></button>
+      <button type="button" class="today-btn" (click)="today()">Today</button>
+    </div>
+  </header>
+
+  <section class="overview">
+    <div class="date-heading">
+      <strong>{{ fullDateText() }}</strong>
+      <span>{{start}}:00 AM – {{start}}:00 PM</span>
+    </div>
+    <div class="stats">
+      <div (click)="isbooking=true" class="hand" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()"><b><gho-icon>add</gho-icon></b><span>Add New</span></div>
+      <div><b>{{ total() }}</b><span>Appointments</span></div>
+      <div><b>{{ checkedIn() }}</b><span>Arrived / In Progress</span></div>
+      <div><b>{{ completed() }}</b><span>Completed</span></div>
+      <div class="hand"  (click)="datadate=''; loadAppointments()" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()"><b><gho-icon>refresh</gho-icon></b><span>Refresh</span></div>
+    </div>
+  </section>
+
+  @if (loading()) { <div class="notice">Loading appointments…</div> }
+  @if (error()) { <div class="notice error">{{ error() }}</div> }
+
+  <div class="hour-list">
+    @for (hour of hours; track hour) {
+    <section class="hour-row">
+      <div class="hour-label">
+        <strong>{{ hourLabel(hour) }}</strong>
+         <span class="hour-badge">
+    {{ appointmentsForHour(hour).length }}
+  </span>
+      </div>
+
+      <div class="hour-content">
+        @for (appt of appointmentsForHour(hour); track appt.id) {
+        <button type="button" class="appointment" [ngClass]="statusClass(appt.status)"
+          (click)="aptselected.emit(appt.id.toString())" [attr.aria-label]="'Open appointment for ' + appt.patientName">
+          <span class="appt-time">{{ timeLabel(appt.start) }}</span>
+          <strong class="appt-name" [title]="appt.patientName">{{ appt.patientName }}</strong>
+          <span class="appt-type" [title]="appt.type">{{ appt.type }}</span>
+          <span class="appt-status">{{ appt.status }}</span>
+        </button>
+        } @empty {
+        <div class="empty-hour">No appointments</div>
+        }
+      </div>
+    </section>
+    }
+  </div>
+
+  <footer class="legend">
+    @for (status of ['Scheduled', 'Confirmed', 'Checked In', 'In Progress', 'Completed', 'Cancelled']; track status) {
+    <span><i [ngClass]="statusClass(status)"></i>{{ status }}</span>
+    }
+  </footer>
+</div>
+
+@if (isbooking) {
+<div class="azure-blade-xl" [class.open]="isbooking">
+  <div class="azure-header edit-header">
+    <span class="gho-label">New Appointment <span class="patient"></span> </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closenew()"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <appointment-booking [drid]="doctorId.toString()"  (closeAppointment)="closenew()">
+    </appointment-booking>
+  </div>
+</div>
+}

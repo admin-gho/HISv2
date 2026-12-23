@@ -1,0 +1,19 @@
+<div class="dp">
+  <div class="dp-box" [class.open]="isOpen">
+    <button type="button" class="dp-step" aria-label="Previous day" title="Previous day" (click)="previousDay()"><gho-icon>chevron_left</gho-icon></button>
+    <button type="button" class="dp-value" [attr.aria-expanded]="isOpen" aria-haspopup="dialog" (click)="toggleCalendar()">
+      <gho-icon class="dp-ic">calendar_today</gho-icon>
+      <span class="dp-text">{{ displayDate }}</span>
+    </button>
+    <button type="button" class="dp-step" aria-label="Next day" title="Next day" (click)="nextDay()"><gho-icon>chevron_right</gho-icon></button>
+  </div>
+  @if (!isToday) {
+    <button type="button" class="dp-today" (click)="goToday()">Today</button>
+  }
+
+  @if (isOpen) {
+    <div class="dp-pop" role="dialog" aria-label="Choose date">
+      <gho-cal [value]="selectedDate" (picked)="selectDate($event)" />
+    </div>
+  }
+</div>

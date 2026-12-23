@@ -1,0 +1,25 @@
+:host {
+  --p: var(--gho-primary, #1570ef); --ring: var(--gho-primary-ring, #d1e9ff);
+  display: inline-block; max-width: 100%; font-family: var(--gho-font, 'Inter', system-ui, sans-serif); color: #344054;
+}
+.dp { position: relative; display: flex; align-items: center; gap: 8px; max-width: 100%; }
+.dp-box { display: flex; align-items: center; height: 40px; min-width: 0; border: 1px solid #d0d5dd; border-radius: 10px; background: #fff;
+  transition: border-color .12s, box-shadow .12s; }
+.dp-box:hover { border-color: #98a2b3; }
+.dp-box.open, .dp-box:focus-within { border-color: var(--p); box-shadow: 0 0 0 3px var(--ring); }
+.dp-step { all: unset; cursor: pointer; width: 34px; height: 100%; display: grid; place-items: center; color: #667085; flex: none; }
+.dp-step:first-child { border-right: 1px solid #eaecf0; border-radius: 10px 0 0 10px; }
+.dp-step:last-child { border-left: 1px solid #eaecf0; border-radius: 0 10px 10px 0; }
+.dp-step:hover { background: #f9fafb; color: #101828; }
+.dp-value { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 100%; min-width: 0;
+  font-size: 14px; font-weight: 600; color: #101828; white-space: nowrap; }
+.dp-value:hover { background: #f9fafb; }
+.dp-step:focus-visible, .dp-value:focus-visible, .dp-today:focus-visible { outline: 2px solid var(--p); outline-offset: -2px; }
+.dp-ic { font-size: 18px; color: var(--p); }
+.dp-text { overflow: hidden; text-overflow: ellipsis; }
+.dp-today { all: unset; cursor: pointer; height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #b2ddff; background: #eff8ff;
+  color: #175cd3; font-size: 13.5px; font-weight: 600; flex: none; }
+.dp-today:hover { background: #d1e9ff; }
+.dp-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 1000; background: #fff; border: 1px solid #eaecf0; border-radius: 12px;
+  box-shadow: 0 12px 24px -6px rgba(16,24,40,.14), 0 4px 8px -4px rgba(16,24,40,.06); }
+@media (max-width: 420px) { .dp-value { padding: 0 8px; font-size: 13px; } .dp-pop { left: 50%; transform: translateX(-50%); } }

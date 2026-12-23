@@ -1,0 +1,32 @@
+<div class="clinical-card">
+  <!-- Header -->
+  <div class="clinical-header">
+    <span class="subtitle">
+      {{ title }}
+    </span>
+
+    @if (showActions) {
+      <div class="clinical-actions">
+        <div class="header-actions icon-wrapper-sm">
+          @if (data && data.trim().length > 0) {
+            <gho-icon class="action-icon" title="Edit" (click)="edit()"> edit </gho-icon>
+          } @else {
+            <gho-icon class="action-icon" title="Add" (click)="add()"> add </gho-icon>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Body -->
+
+  <div class="clinical-body">
+    @if (data && data.trim().length > 0) {
+      <p>
+        {{ data }}
+      </p>
+    } @else {
+      <p class="empty-text">No information added</p>
+    }
+  </div>
+</div>

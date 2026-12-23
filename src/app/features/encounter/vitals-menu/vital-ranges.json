@@ -1,0 +1,12 @@
+[
+  { "Key": "Systolic",         "Label": "Systolic BP",      "Icon": "monitor_heart",          "Unit": "mmHg",  "Low": 90,   "High": 139,   "Min": 50,  "Max": 260, "Step": 1 },
+  { "Key": "Diastolic",        "Label": "Diastolic BP",     "Icon": "monitor_heart",          "Unit": "mmHg",  "Low": 60,   "High": 89,    "Min": 30,  "Max": 160, "Step": 1 },
+  { "Key": "HeartRate",        "Label": "Heart rate",       "Icon": "favorite",               "Unit": "bpm",   "Low": 60,   "High": 100,   "Min": 20,  "Max": 250, "Step": 1 },
+  { "Key": "RespiratoryRate",  "Label": "Respiratory rate", "Icon": "air",                    "Unit": "/min",  "Low": 12,   "High": 20,    "Min": 5,   "Max": 60,  "Step": 1 },
+  { "Key": "BodyTemperature",  "Label": "Temperature",      "Icon": "device_thermostat",      "Unit": "°F",    "Low": 97,   "High": 100.3, "Min": 90,  "Max": 110, "Step": 0.1 },
+  { "Key": "OxygenSaturation", "Label": "SpO₂",             "Icon": "water_drop",             "Unit": "%",     "Low": 94,   "High": 100,   "Min": 50,  "Max": 100, "Step": 1 },
+  { "Key": "Height",           "Label": "Height",           "Icon": "height",                 "Unit": "cm",    "Low": null, "High": null,  "Min": 30,  "Max": 250, "Step": 1 },
+  { "Key": "Weight",           "Label": "Weight",           "Icon": "scale",                  "Unit": "kg",    "Low": null, "High": null,  "Min": 0.5, "Max": 300, "Step": 0.1 },
+  { "Key": "BloodGlucose",     "Label": "Blood glucose",    "Icon": "bloodtype",              "Unit": "mg/dL", "Low": 70,   "High": 140,   "Min": 20,  "Max": 600, "Step": 1 },
+  { "Key": "PainScore",        "Label": "Pain score",       "Icon": "sentiment_dissatisfied", "Unit": "/10",   "Low": 0,    "High": 3,     "Min": 0,   "Max": 10,  "Step": 1 }
+]

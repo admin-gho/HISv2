@@ -1,0 +1,151 @@
+.vitals-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px;
+  width: 100%;
+  max-width: 320px;
+  border: 1px solid #e5e7eb;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.vitals-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  gap: 10px;
+}
+
+.vitals-header .title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.vitals-header .title gho-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.vitals-header .time {
+  font-size: 11px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.vital-list {
+  width: 100%;
+}
+
+.vital-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.vital-row:last-child {
+  border-bottom: none;
+}
+
+.vital-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: #374151;
+}
+
+.vital-name gho-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.vital-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vital-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .vitals-card {
+    max-width: 100%;
+    padding: 12px;
+  }
+
+  .vitals-header .title {
+    font-size: 12px;
+  }
+
+  .vitals-header .time {
+    font-size: 10px;
+  }
+
+  .vital-name,
+  .vital-value {
+    font-size: 11px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .vitals-card {
+    padding: 10px;
+  }
+
+  .vitals-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .vitals-header .title {
+    font-size: 12px;
+  }
+
+  .vitals-header .time {
+    font-size: 10px;
+  }
+
+  .vital-row {
+    gap: 8px;
+    padding: 7px 0;
+  }
+
+  .vital-name {
+    font-size: 11px;
+  }
+
+  .vital-name gho-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+
+  .vital-value {
+    font-size: 11px;
+  }
+}

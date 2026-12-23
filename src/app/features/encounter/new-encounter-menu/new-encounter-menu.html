@@ -1,0 +1,53 @@
+<div class="nem-wrap">
+<gho-menu #menu panelClass="nem-panel" [label]="label()">
+<button trigger type="button" class="gho-btn gho-btn-outline nem-trigger" [class.nem-open]="menu.isOpen()">
+  <gho-icon>add</gho-icon>
+  <span class="nem-trigger-text">{{ label() }}</span>
+  <gho-icon class="nem-caret">{{ menu.isOpen() ? 'expand_less' : 'expand_more' }}</gho-icon>
+</button>
+
+  <div class="nem-top">
+    <div class="nem-title">{{ label() }}</div>
+  </div>
+
+  @for (g of groups(); track g.title) {
+    <div class="nem-group" role="presentation">
+      <span class="nem-dot" [style.background]="g.color ?? '#98a2b3'"></span>
+      {{ g.title }} <span class="nem-group-count">{{ g.items.length }}</span>
+    </div>
+    <div class="nem-grid">
+      @for (o of g.items; track o.key) {
+        <button role="menuitem" type="button" class="gho-menu-item nem-tile" [class.nem-selected]="o.key === selected()"
+                [style.--nem-accent]="colorOf(g)" (click)="pick(o)">
+          <gho-icon aria-hidden="true">{{ o.icon }}</gho-icon>
+          <span class="nem-tile-text">
+            <b>{{ o.label }}</b>
+            @if (o.hint) { <small>{{ o.hint }}</small> }
+          </span>
+          @if (o.key === selected()) { <gho-icon class="nem-check" aria-label="Current">check_circle</gho-icon> }
+        </button>
+      }
+    </div>
+  }
+</gho-menu>
+
+@if (showList()) {
+<div class="nem-list">
+  @for (s of encs(); track s['id']) {
+  <div class="row" [class.active]="encounterId() === s['id']">
+    <button type="button" class="open" (click)="encounterId.set(s['id']);"
+        [attr.aria-label]="'Review ' + s.context">
+      <gho-icon>{{ s.endTime ? 'task' : 'pending_actions' }}</gho-icon>
+      <span class="t"><b>{{ s.context }}</b><small>{{ s.startTime | date: 'd MMM y, h:mm a' }} · {{ s.doctorName }}</small></span>
+    </button>
+
+    <span class="gs-badge" [class.ok]="!!s.endTime" [class.warn]="!s.endTime">{{ s.endTime ? 'Completed' : 'Open' }}</span>
+    <button class="gho-btn gho-btn-text" type="button" (click)="review.emit(s.id)"><gho-icon>fact_check</gho-icon>Review</button>
+    <button class="gho-btn gho-btn-icon" type="button" (click)="regenerate.emit(s.id)" title="Regenerate" aria-label="Regenerate"><gho-icon>autorenew</gho-icon></button>
+  </div>
+  } @empty {
+  <p class="nem-empty">No encounters yet.</p>
+  }
+</div>
+}
+</div>

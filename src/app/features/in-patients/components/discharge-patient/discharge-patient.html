@@ -1,0 +1,82 @@
+<div class="discharge-container">
+
+    <div class="discharge-section">
+        <div class="gho-field w100">
+            <span class="gho-field-label">Proposed Discharge Date</span>
+
+            <gho-date-input label="Proposed discharge date" placeholder="Select proposed discharge date" [min]="minProposedDate" [(ngModel)]="proposedDischargeDate" />
+        </div>
+    </div>
+
+    <div class="discharge-section">
+        <label class="gho-field w100">
+            <span class="gho-field-label">Discharge Condition</span>
+            <select class="gho-control" [(ngModel)]="selectedCondition">
+                @for (item of dischargeConditionOptions; track item.value) {
+                <option [ngValue]="item.value">
+                    {{ item.label }}
+                </option>
+                }
+            </select>
+        </label>
+    </div>
+
+    <div class="discharge-section">
+        <fieldset class="comment-picks">
+            <legend class="gho-field-label">Discharge Comments</legend>
+            @for (item of dischargeCommentOptions; track item.category) {
+            <label class="gho-check">
+                <input type="checkbox" [checked]="selectedComments.includes(item.category)" (change)="toggleComment(item.category, $any($event.target).checked)">
+                <span>{{ item.category }}</span>
+            </label>
+            }
+        </fieldset>
+
+        @if (selectedComments.length > 0) {
+        <div class="selected-comments">
+            <h4>Selected Comments</h4>
+
+            @for (category of selectedComments; track category) {
+            <div class="comment-item">
+                <div>
+                    <strong>{{ category }}</strong>
+                    <p>
+                        {{ dischargeCommentOptions.find(x => x.category === category)?.comment }}
+                    </p>
+                </div>
+
+                <button type="button" class="remove-btn" [attr.aria-label]="'Remove ' + category"
+                    (click)="selectedComments = selectedComments.filter(x => x !== category)">
+                    <gho-icon>close</gho-icon>
+                </button>
+            </div>
+            }
+        </div>
+        }
+
+        <div class="custom-comment">
+            <label class="gho-field w100">
+                <span class="gho-field-label">Additional Comment</span>
+                <textarea class="gho-control" [(ngModel)]="customComment" rows="5" maxlength="4000"
+                    placeholder="Type additional clinical instructions or comments...">
+        </textarea>
+            </label>
+        </div>
+    </div>
+
+    <div class="discharge-footer">
+        <button class="gho-btn gho-btn-outline" type="button" (click)="close.emit()" [disabled]="saving">
+            Cancel
+        </button>
+
+        <button class="gho-btn gho-btn-filled" type="button" (click)="proposeDischarge()" [disabled]="saving">
+
+            @if (saving) {
+            Submitting...
+            } @else {
+            Propose Discharge
+            }
+        </button>
+    </div>
+
+</div>

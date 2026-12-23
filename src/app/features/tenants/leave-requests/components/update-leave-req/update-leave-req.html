@@ -1,0 +1,47 @@
+<form class="ul" [formGroup]="leaveForm" (ngSubmit)="updateLeaveRequest()">
+  <div class="ul-sum">
+    <span class="g-ava">{{ initials(leaveRequest?.EmployeeName) }}</span>
+    <div>
+      <strong>{{ leaveRequest?.EmployeeName || '—' }}</strong>
+      <span>{{ role || '—' }}</span>
+    </div>
+  </div>
+
+  <div class="ul-dates">
+    <div><span>From</span><strong>{{ leaveRequest?.StartDate || '—' }}</strong></div>
+    <gho-icon>arrow_forward</gho-icon>
+    <div><span>To</span><strong>{{ leaveRequest?.EndDate || leaveRequest?.StartDate || '—' }}</strong></div>
+    @if (days; as d) { <em>{{ d }} day{{ d > 1 ? 's' : '' }}</em> }
+  </div>
+
+  <div class="g-field">
+    <span class="g-label">Reason</span>
+    <p class="ul-reason">{{ leaveRequest?.Reason || 'No reason given' }}</p>
+  </div>
+
+  <div class="g-field">
+    <span class="g-label">Decision</span>
+    <div class="ul-opts" role="radiogroup" aria-label="Decision">
+      @for (o of options; track o.v) {
+        <button type="button" role="radio" class="ul-opt" [attr.data-tone]="o.tone" [class.on]="status === o.v"
+                [attr.aria-checked]="status === o.v" (click)="setStatus(o.v)">
+          <gho-icon>{{ o.icon }}</gho-icon>{{ o.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <label class="g-field">
+    <span class="g-label">Remarks @if (status === 2) { <em class="ul-rec">recommended when rejecting</em> }</span>
+    <textarea class="g-input" rows="4" formControlName="approvalRemarks"
+              [placeholder]="status === 2 ? 'Tell the employee why the request was rejected' : 'Optional note for the employee'"></textarea>
+  </label>
+
+  <div class="ul-actions">
+    <button type="button" class="g-btn" (click)="cancel.emit()">Cancel</button>
+    <button type="submit" class="g-btn" [class.green]="status === 1" [class.red]="status === 2" [class.primary]="status === 0" [disabled]="saving">
+      <gho-icon>{{ saving ? 'hourglass_top' : status === 1 ? 'check' : status === 2 ? 'close' : 'save' }}</gho-icon>
+      {{ saving ? 'Saving…' : status === 1 ? 'Approve leave' : status === 2 ? 'Reject leave' : 'Save' }}
+    </button>
+  </div>
+</form>

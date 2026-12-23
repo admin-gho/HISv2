@@ -1,0 +1,14 @@
+.lh { display: flex; flex-direction: column; gap: 12px; }
+.lh-filters { gap: 12px; }
+.lh-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.lh-row .g-field { width: 160px; }
+.lh-row .lh-grow { flex: 1; min-width: 180px; }
+.lh-btns { display: flex; gap: 8px; }
+.lh-sum { display: flex; gap: 6px 18px; flex-wrap: wrap; color: var(--g-muted); }
+.lh-sum strong { color: var(--g-text); font-size: 15px; margin-right: 3px; }
+@media (max-width: 640px) {
+  .lh-row .g-field { width: calc(50% - 5px); }
+  .lh-row .lh-grow { width: 100%; }
+  .lh-btns { width: 100%; }
+  .lh-btns .g-btn { flex: 1; }
+}

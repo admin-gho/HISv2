@@ -1,0 +1,37 @@
+<div class="nd-overlay" (click)="closeDialog()">
+  <div class="nd" role="dialog" aria-modal="true" aria-labelledby="nd-title" (click)="$event.stopPropagation()">
+    <header class="nd-head">
+      <span class="nd-ic"><gho-icon>edit_note</gho-icon></span>
+      <div class="nd-titles">
+        <h3 id="nd-title">Add patient note</h3>
+        @if (data.patientName) { <small>{{ data.patientName }}@if (data.patientMrn) { · {{ data.patientMrn }} }</small> }
+      </div>
+      <button type="button" class="nd-x" aria-label="Close" [disabled]="isSavingNote" (click)="closeDialog()"><gho-icon>close</gho-icon></button>
+    </header>
+
+    <div class="nd-body">
+      <div class="nd-field">
+        <span class="nd-label" id="nd-type">Note type</span>
+        <div class="nd-types" role="radiogroup" aria-labelledby="nd-type">
+          @for (t of noteTypes; track t.v) {
+            <button type="button" role="radio" class="nd-type" [class.on]="noteDraft.noteType === t.v" [attr.aria-checked]="noteDraft.noteType === t.v"
+                    (click)="noteDraft.noteType = t.v"><gho-icon>{{ t.icon }}</gho-icon>{{ t.v }}</button>
+          }
+        </div>
+      </div>
+
+      <label class="nd-field">
+        <span class="nd-label">Note</span>
+        <textarea id="patientNote" rows="7" maxlength="4000" placeholder="Write the note here…" [(ngModel)]="noteDraft.note"></textarea>
+        <span class="nd-count" [class.near]="noteDraft.note.length > 3600">{{ noteDraft.note.length || 0 }} / 4000</span>
+      </label>
+    </div>
+
+    <footer class="nd-foot">
+      <button type="button" class="nd-btn light" [disabled]="isSavingNote" (click)="closeDialog()">Cancel</button>
+      <button type="button" class="nd-btn primary" [disabled]="isSavingNote || !noteDraft.note.trim()" (click)="saveDialog()">
+        @if (isSavingNote) { <gho-spinner [diameter]="16" /> Saving… } @else { <gho-icon>check</gho-icon> Save note }
+      </button>
+    </footer>
+  </div>
+</div>

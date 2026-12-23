@@ -1,0 +1,128 @@
+<div class="main-layout">
+  <aside class="left-panel">
+    <div class="side-card p10">
+      <table class="w100">
+        <tr>
+          <td class="title-icon "><gho-icon>calendar_month</gho-icon></td>
+          <td class="center"><span class="title"> Appointments</span><br>
+            <span class="subtitle">{{formatDate(selectedDate())}}</span>
+          </td>
+          <td class="hand"><button type="button" class="gho-icon-btn" aria-label="Add new Appointment" title="Add new Appointment" (click)="createAppointment.emit()"><gho-icon>add</gho-icon></button>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="calendar-card">
+      <gho-cal [value]="selectedDate()" (picked)="calendarChanged($event)" />
+    </div>
+
+    @if(appointments().length > 0)
+    {
+    <div class="side-card">
+      <div class="side-title">
+        <gho-icon>event_note</gho-icon>
+        <span>Summary</span>
+      </div>
+
+      <button type="button" class="summary-item" (click)="setfilter('','')">
+        <span class="summary-icon all">
+          <gho-icon>arrow_right</gho-icon>
+        </span>
+        <span>Total Appointments</span>
+        <strong>{{totalCount()}}</strong>
+      </button>
+
+      @for (st of statusCounts(); track st.status) {
+      <button type="button" class="summary-item" (click)="setfilter('',st.status)">
+        <span class="summary-icon all">
+          <gho-icon>arrow_right</gho-icon>
+        </span>
+        <span>{{ st.status }}</span>
+        <strong>{{st.count}}</strong>
+      </button>
+      }
+    </div>
+
+    <div class="side-card">
+      <div class="side-title">
+        <gho-icon>stethoscope</gho-icon>
+        <span>Doctors </span>
+      </div>
+
+      @for (dc of doctorCounts(); track dc.doctor) {
+      <button type="button" class="quick-filter" (click)="setfilter('Doctor',dc.doctor)">
+        <span>{{ dc.doctor }}</span>
+        <strong>{{ dc.count }}</strong>
+      </button>
+      }
+    </div>
+    }
+  </aside>
+
+  <!-- RIGHT CONTENT -->
+  <main class="content-panel">
+    <!-- FILTER TOOLBAR (unchanged — still drives the table through filtertext) -->
+    <div class="filter-bar pt10">
+      <div class="gho-field search-field">
+        <gho-icon class="gho-prefix">filter_alt</gho-icon>
+        <input class="gho-control" placeholder="Filter patient name, doctor or any status..." [ngModel]="filtertext()"
+          (keyup)="filtertext.set($any($event.target).value)" />
+      </div>
+      @if(filtertext().length > 0)
+      {
+      <button class="gho-btn gho-btn-icon refresh-button" title="Clear filters" (click)="
+            filtertext.set('')">
+        <gho-icon class="red">filter_alt_off</gho-icon>
+      </button>
+      }
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card">
+      @if (loading) {
+      <div class="loading-container">
+        <div><gho-spinner [diameter]="60"></gho-spinner></div>
+      </div>
+      }
+      @else if (loadError()) {
+        <gho-load-error what="appointments" [detail]="loadError()" (retry)="get()" />
+      }
+      @else {
+        @if (appointments().length === 0) {
+        <div class="empty-state">
+          <gho-icon>event_busy</gho-icon>
+          <strong>No appointments found</strong>
+          <span>
+            Change the date or filters to view appointments.
+          </span>
+        </div>
+        }
+        @else {
+        <!--
+          Replaces <gho-table>. Mapping of the old inputs:
+            [ds]           → [data]            (rows pre-filtered by filtertext, see tableRows)
+            [filtertext]   → applied in tableRows; built-in search off so the
+                             existing filter field above stays the only one
+            [perpagecount] → [pageSizeValue]="20"
+            [showtitle]=false / [allowadd]=false / [hideactions]=true
+                           → no title, no toolbar, no action column
+            (rowclicked)   → (rowClick), re-emitted as the appointment ID
+        -->
+        <app-data-table
+          [data]="tableRows()"
+          [columnOverrides]="columnOverrides"
+          [searchable]="false"
+          [bordered]="false"
+          [pageSizeValue]="20"
+          [pageSizeOptions]="[10, 20, 50, 100]"
+          emptyMessage="No appointments match the filter."
+          (rowClick)="onTableRowClick($event)">
+        </app-data-table>
+        }
+      }
+
+    </div>
+
+  </main>
+</div>

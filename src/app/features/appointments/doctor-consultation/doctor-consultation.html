@@ -1,0 +1,483 @@
+<div class="appt-layout">
+  <patient-info-vertical [patid]="patientid" [aptid]="aptid" [showActions]="true" (quickactions)="onQuickAction($event)"
+    (messagePatientEvent)="openPatientMessage()" [isInpatient]="false">
+  </patient-info-vertical>
+  <main class="patient-main">
+    <div>
+      @if (telemedicineEnabled) {
+      <div class="telemedicine-card">
+        <div class="telemedicine-info">
+          <div class="telemedicine-icon">
+            <gho-icon>videocam</gho-icon>
+          </div>
+          <div class="telemedicine-details">
+            <div class="telemedicine-title">Consultation Type</div>
+            <div class="telemedicine-type">Telemedicine</div>
+          </div>
+        </div>
+
+        @if (!showTelemedicine) {
+        <button class="action-btn join-video-btn" (click)="joinVideoCall()">
+          <gho-icon>video_call</gho-icon>
+          Join Video Call
+        </button>
+        }
+      </div>
+      }
+
+      @if (showTelemedicine) {
+      <app-telemedicine [appointmentId]="aptid" (callEnded)="onTelemedicineEnded()"
+        (minimized)="onTelemedicineMinimized()">
+      </app-telemedicine>
+      }
+    </div>
+    @if (loading) {
+    <div class="loading-container">
+      <gho-spinner [diameter]="60"></gho-spinner>
+      <span>Loading..</span>
+    </div> }
+    @else
+    {
+    <gho-tabs class="azure-tabs" style="height: 100% !important">
+      <gho-tab>
+        <ng-template ghoTabLabel>
+          <gho-icon>recent_patient</gho-icon>
+          {{appointmentInfo['Patient']}}
+        </ng-template>
+        <ng-template ghoTabContent>
+          <app-encounter [patientId]="patientid"> </app-encounter>
+        </ng-template>
+      </gho-tab>
+      <gho-tab label="Clinical Intelligence">
+        <ng-template ghoTabLabel>
+          <gho-icon>clinical_notes</gho-icon>
+          Clinical Intelligence
+        </ng-template>
+        <ng-template ghoTabContent>
+          <app-clinical-intelligence [patientId]="patientid" />
+        </ng-template>
+      </gho-tab>
+      <gho-tab>
+        <ng-template ghoTabLabel>
+          <gho-icon>description</gho-icon>
+          History
+        </ng-template>
+        <ng-template ghoTabContent>
+          <div class="tab-content">
+            <div class="clinical-card">
+              <div class="azure-header">
+                <span class="subtitle">Past Medical History</span>
+                <div class="header-actions icon-wrapper-sm">
+                  <button type="button" class="gho-icon-btn" aria-label="Add" (click)="openPatientMedicalHistory()"><gho-icon class="icon-sm">add</gho-icon></button>
+                </div>
+              </div>
+              <div class="clinical-card-body">
+                <ng-content>
+                  <gho-table id="medicalhistory" name="medicalhistory" tag="medicalhistory" title="" c10="1"
+                    [isdetail]="true" [detailkey]="patientid" [handle]="medicalHistoryHandle"
+                    (rowclicked)="openedit('medicalhistory', 'Medical History', $event)">
+                  </gho-table>
+                </ng-content>
+              </div>
+            </div>
+            <div class="clinical-card">
+              <div class="azure-header">
+                <span class="subtitle">Surgical History</span>
+                <div class="header-actions icon-wrapper-sm">
+                  <button type="button" class="gho-icon-btn" aria-label="Add" (click)="openPatientSurgicalHistory()"><gho-icon class="icon-sm">add</gho-icon></button>
+                </div>
+              </div>
+              <div class="clinical-card-body">
+                <ng-content>
+                  <gho-table id="surgicalhistory" name="surgicalhistory" tag="surgicalhistory" title="" c10="1"
+                    [isdetail]="true" [detailkey]="patientid" [handle]="surgicalHistoryHandle"
+                    (rowclicked)="openedit('surgicalhistory', 'Surgical History', $event)">
+                  </gho-table>
+                </ng-content>
+              </div>
+            </div>
+            <div class="clinical-card">
+              <div class="azure-header">
+                <span class="subtitle">Family History</span>
+                <div class="header-actions icon-wrapper-sm">
+                  <button type="button" class="gho-icon-btn" aria-label="Add" (click)="openPatientFamilyHistory()"><gho-icon class="icon-sm">add</gho-icon></button>
+                </div>
+              </div>
+              <div class="clinical-card-body">
+                <ng-content>
+                  <gho-table id="familyhistory" name="familyhistory" tag="familyhistory" title="" c10="1"
+                    [isdetail]="true" [detailkey]="patientid" [handle]="familyHistoryHandle"
+                    (rowclicked)="openedit('familyhistory', 'Family History', $event)">
+                  </gho-table>
+                </ng-content>
+              </div>
+            </div>
+            <div class="clinical-card">
+              <div class="azure-header">
+                <span class="subtitle">Social History</span>
+                <div class="header-actions icon-wrapper-sm">
+                  <button type="button" class="gho-icon-btn" aria-label="Add" (click)="openSocialHistory()"><gho-icon class="icon-sm">add</gho-icon></button>
+                </div>
+              </div>
+              <div class="clinical-card-body">
+                <ng-content>
+                  <gho-table id="socialhistory" name="socialhistory" tag="socialhistory" title="" c10="1"
+                    [isdetail]="true" [detailkey]="patientid" [handle]="socialHistoryHandle"
+                    (rowclicked)="openedit('socialhistory', 'Social History', $event)">
+                  </gho-table>
+                </ng-content>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </gho-tab>
+
+
+
+
+
+      <gho-tab label="Orders">
+        <ng-template ghoTabLabel>
+          <gho-icon>assignment</gho-icon>
+          Orders
+        </ng-template>
+        <ng-template ghoTabContent>
+          <div class="tab-content">
+            <consultation-lab-orders [aptid]="aptid" [handle]="labOrderHandle" (actionclicked)="laborderactions($event)"
+              [ordertype]="'1'">
+            </consultation-lab-orders>
+
+            <consultation-radiology-orders [aptid]="aptid" [handle]="radiologyOrderHandle" [ordertype]="'1'"
+              (actionclicked)="radiologyAction($event)">
+            </consultation-radiology-orders>
+
+            <consultation-prescription-orders [aptid]="aptid" [handle]="prescriptionOrderHandle"
+              (actionclicked)="prescriptionorderactions($event)"> </consultation-prescription-orders>
+
+          </div>
+        </ng-template>
+      </gho-tab>
+
+      <gho-tab>
+        <ng-template ghoTabLabel>
+          <gho-icon>bar_chart</gho-icon>
+          Chart
+        </ng-template>
+        <ng-template ghoTabContent>
+          <patientchart [patid]="patientid"></patientchart>
+        </ng-template>
+      </gho-tab>
+    </gho-tabs>
+    }
+  </main>
+</div>
+
+
+
+<!-- EDIT BLADE -->
+<div class="azure-blade" [class.open]="isEdit">
+  <div class="azure-header edit-header">
+    <span class="gho-label">{{ edittitle }}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isEdit = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #editoj (closeedit)="isEdit = false" (saveSuccess)="onSaveSuccess($event)">
+    </gho-dw>
+  </div>
+</div>
+
+<!-- APPOINTMENT DETAIL BLADE -->
+<div class="azure-blade-xl" [class.open]="isAppointment">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Appointment Detail</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isAppointment = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-appointment-view tag="visits" [key]="visitkey">
+    </gho-appointment-view>
+  </div>
+</div>
+
+<!-- LAB APPOINTMENT DETAIL BLADE -->
+<div class="azure-blade-xl" [class.open]="isLabAppointment">
+  <div class="azure-header edit-header">
+    <span class="gho-label">{{ edittitle }}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isLabAppointment = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content grid">
+    <gho-lab-appointment-details tag="labreport" [key]="labOrderID">
+    </gho-lab-appointment-details>
+  </div>
+</div>
+
+<!-- LAB ORDER BLADE -->
+<div class="azure-blade-xl" [class.open]="islaborder">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Lab Order {{ aptid }} / {{ labOrderID }}</span>
+    <!-- <span class="gho-label">Lab Order <span class="patient"> {{patname}}</span> / {{ aptid }} / {{ labOrderID }}</span> -->
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="islaborder = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <lab-order [apptid]="aptid" [handle]="labOrderHandle" (close)="islaborder = false" [orderid]="labOrderID"
+      (saveSuccess)="onLabOrderSaveSuccess()" [showOrderTabs]="false">
+    </lab-order>
+  </div>
+</div>
+
+<!-- RADIOLOGY ORDER BLADE -->
+<div class="azure-blade-xl" [class.open]="isRadiologyOrder">
+  <div class="azure-header edit-header">
+    <span class="gho-label">
+      Radiology Order {{ aptid }} / {{ radiologyOrderID }}
+    </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isRadiologyOrder = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <radiology-booking [apptid]="aptid" [orderid]="radiologyOrderID" [handle]="radiologyOrderHandle"
+      [showOrderTabs]="false" (close)="isRadiologyOrder = false" (saveSuccess)="onRadiologyOrderSaveSuccess()">
+    </radiology-booking>
+  </div>
+</div>
+
+<!-- PRESCRIPTION BLADE -->
+<!-- @if (isprescription) {
+<div class="azure-blade-xl" [class.open]="isprescription">
+  <div class="azure-header edit-header">
+    <span class="gho-label">
+      Prescription Order {{ aptid }} / {{ prescriptionOrderID }}
+    </span>
+    <gho-icon (click)="closePrescriptionSheet()">close</gho-icon>
+  </div>
+  <div class="blade-content">
+    <prescription-order [key]="aptid" orderType="appointment"  (saveSuccess)="onPrescriptionSaveSuccess()">
+    </prescription-order>
+  </div>
+</div>
+} -->
+
+<!-- PRESCRIPTION BLADE -->
+@if (isprescription) {
+<div class="azure-blade-xl" [class.open]="isprescription">
+  <div class="azure-header edit-header">
+    <span class="gho-label">
+      Prescription Order {{ aptid }} / {{ prescriptionOrderID }}
+    </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closePrescriptionSheet()"><gho-icon>close</gho-icon></button>
+  </div>
+
+  <div class="blade-content">
+    <prescription-order [key]="aptid" orderType="appointment" (close)="closePrescriptionSheet()">
+    </prescription-order>
+  </div>
+</div>
+}
+<!-- APPOINTMENT JOURNEY BLADE -->
+@if(isAppointmentJourney)
+{
+<div class="azure-blade" [class.open]="isAppointmentJourney">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Appointment Journey</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isAppointmentJourney = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-appointment-journey [appointmentId]="visitkey">
+    </gho-appointment-journey>
+  </div>
+</div>
+}
+
+<!-- NEW APPOINTMENT BLADE -->
+@if (isbooking && aptid != '0') {
+<div class="azure-blade-xl" [class.open]="isbooking">
+  <div class="azure-header edit-header">
+    <span class="gho-label">New Appointment</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isbooking = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <appointment-booking [apptid]="aptid">
+    </appointment-booking>
+  </div>
+</div>
+}
+
+<!-- SOCIAL HISTORY BLADE -->
+@if (isPatientSocialHistory) {
+<div class="azure-blade-xl" [class.open]="isPatientSocialHistory">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Social History</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isPatientSocialHistory = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <patient-social-history [patientId]="patientid" (saveSuccess)="onSaveSuccess('socialhistory')"
+      (cancel)="isPatientSocialHistory = false">
+    </patient-social-history>
+  </div>
+</div>
+}
+
+<!-- FAMILY HISTORY BLADE -->
+@if (isPatientFamilyHistory) {
+<div class="azure-blade-xl" [class.open]="isPatientFamilyHistory">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Family History</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isPatientFamilyHistory = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <patient-family-history [patientId]="patientid" (saveSuccess)="onSaveSuccess('familyhistory')"
+      (cancel)="isPatientFamilyHistory = false">
+    </patient-family-history>
+  </div>
+</div>
+}
+
+<!-- SURGICAL HISTORY BLADE -->
+@if (isPatientSurgicalHistory) {
+<div class="azure-blade-xl" [class.open]="isPatientSurgicalHistory">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Surgical History</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isPatientSurgicalHistory = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <patient-surgical-history [patientId]="patientid" (saveSuccess)="onSaveSuccess('surgicalhistory')"
+      (cancel)="isPatientSurgicalHistory = false">
+    </patient-surgical-history>
+  </div>
+</div>
+}
+
+<!-- MEDICAL HISTORY BLADE -->
+@if (isPatientMedicalHistory) {
+<div class="azure-blade-xl" [class.open]="isPatientMedicalHistory">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Medical History</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isPatientMedicalHistory = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <patient-medical-history [patientId]="patientid" (saveSuccess)="onSaveSuccess('medicalhistory')"
+      (cancel)="isPatientMedicalHistory = false">
+    </patient-medical-history>
+  </div>
+</div>
+}
+
+<!-- FOLLOW-UP BLADE -->
+@if (isFollowUp) {
+<div class="azure-blade-xl" [class.open]="isFollowUp">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Follow-up Appointment</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeFollowUp()"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <appointment-booking [drid]="doctorId" [patientid]="patientid" (closeAppointment)="closeFollowUp()">
+    </appointment-booking>
+  </div>
+</div>
+}
+
+<!-- REFERRAL BLADE -->
+@if (isRefferal) {
+<div class="azure-blade-xl" [class.open]="isRefferal">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Referral Appointment</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isRefferal = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <appointment-booking [patientid]="patientid" (closeAppointment)="isRefferal = false">
+    </appointment-booking>
+  </div>
+</div>
+}
+
+<!-- APPOINTMENT SUMMARY BLADE -->
+@if (isSummary) {
+<div class="azure-blade-xl" [class.open]="isSummary">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Appointment Summary</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isSummary = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <appointment-summary [appointmentID]="aptid">
+    </appointment-summary>
+  </div>
+</div>
+}
+
+<!-- LAB ORDER SUMMARY BLADE -->
+@if (isLabOrderPrint) {
+<div class="azure-blade-xl" [class.open]="isLabOrderPrint">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Lab Order Summary</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isLabOrderPrint = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <lab-order-summary [orderid]="labOrderID">
+    </lab-order-summary>
+  </div>
+</div>
+}
+
+<!-- PHARMACY ORDER SUMMARY BLADE -->
+@if (isPharmacyOrderPrint) {
+<div class="azure-blade-xl" [class.open]="isPharmacyOrderPrint">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Pharmacy Order Summary</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isPharmacyOrderPrint = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <pharmacy-order-summary [orderid]="prescriptionOrderID">
+    </pharmacy-order-summary>
+  </div>
+</div>
+}
+
+<!-- SHARE LAB ORDER BLADE -->
+@if (isShareLabOrder) {
+<div class="azure-blade-xl" [class.open]="isShareLabOrder">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Share Lab Order</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isShareLabOrder = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <share></share>
+  </div>
+</div>
+}
+
+<!-- SHARE PRESCRIPTION ORDER BLADE -->
+@if (isSharePrescriptionOrder) {
+<div class="azure-blade-xl" [class.open]="isSharePrescriptionOrder">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Share Prescription Order</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isSharePrescriptionOrder = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <share></share>
+  </div>
+</div>
+}
+
+
+@if (isRadiologyOrderPrint) {
+<div class="azure-blade-xl" [class.open]="isRadiologyOrderPrint">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Radiology Order Summary</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isRadiologyOrderPrint = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <radiology-order-summary [orderid]="radiologyOrderID">
+    </radiology-order-summary>
+  </div>
+</div>
+}
+
+@if (isShareRadiologyOrder) {
+<div class="azure-blade-xl" [class.open]="isShareRadiologyOrder">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Share Radiology Order</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isShareRadiologyOrder = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <share></share>
+  </div>
+</div>
+}

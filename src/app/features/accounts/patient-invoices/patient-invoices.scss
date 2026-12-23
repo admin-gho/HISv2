@@ -1,0 +1,25 @@
+:host { display: block; color: #24354b; font: 14px Arial, sans-serif; }
+.billing { padding: 16px; background: #f8fbff; }
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.summary > div, .panel { background: white; border: 1px solid #dfebf6; border-radius: 10px; padding: 16px; }
+.summary span { display: block; color: #66768a; margin-bottom: 8px; }
+.summary strong { font-size: 22px; }
+.summary .due strong, .amount-due { color: #bd2929; }
+.content { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 16px; }
+h3 { margin: 0 0 16px; font-size: 17px; }
+h4 { margin: 0 0 8px; }
+p { color: #687b8d; }
+.table-wrap { overflow-x: auto; }
+.invoice-table { width: 100%; background: transparent; }
+.invoice-table th { color: #56687d; font-weight: 600; white-space: nowrap; }
+.invoice-table td { white-space: nowrap; }
+.invoice-table .selected { background: #e9f3ff; }
+.items { width: 100%; border-collapse: collapse; margin-top: 18px; }
+.items th, .items td { padding: 10px 4px; border-bottom: 1px solid #e7edf5; text-align: left; }
+.items th:last-child, .items td:last-child { text-align: right; }
+.total { display: flex; justify-content: space-between; padding: 10px 4px; }
+.amount-due { background: #fff2f2; border-radius: 6px; font-weight: 700; }
+.hint { padding: 28px 0; text-align: center; }
+.error { color: #bd2929; }
+@media (max-width: 950px) { .content { grid-template-columns: 1fr; } }
+@media (max-width: 550px) { .summary { grid-template-columns: 1fr; } }

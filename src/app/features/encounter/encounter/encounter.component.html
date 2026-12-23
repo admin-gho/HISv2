@@ -1,0 +1,126 @@
+<div class="enc">
+
+  <!-- header: new encounter | open encounter | scribe -->
+  <header class="enc-head">
+    <!-- "Encounters" button only when the patient has encounters -->
+    @if (hasEncounters()) {
+      @let shown = listVisible();
+      <button type="button" class="enc-toggle" [class.on]="shown" (click)="toggleList()"
+        [attr.aria-expanded]="shown" aria-controls="enc-list"
+        [attr.aria-label]="(shown ? 'Hide' : 'Show') + ' encounter list'" [title]="(shown ? 'Hide' : 'Show') + ' encounter list'">
+        <gho-icon aria-hidden="true">{{ shown ? 'menu_open' : 'menu' }}</gho-icon>
+        <span>Encounters</span>
+        @if (encCount() !== null) { <span class="enc-count">{{ encCount() }}</span> }
+      </button>
+    }
+
+    <gs-new-encounter-menu [showList]="false" [fullWidth]="false" [selected]="selectedType()"
+      (picked)="onNew($event)" />
+
+    <div class="people">
+      <div class="person">
+        @if (info()?.patUrl) {
+        <img [src]="info().patUrl" alt="" (error)="info.set({ ...info(), patUrl: null })">
+        } @else {
+        <span class="avatar">{{ initials(info()?.patient) }}</span>
+        }
+        <div><small>Patient</small><strong>{{ info()?.patient }}</strong></div>
+      </div>
+
+      <div class="person">
+        @if (info()?.drImg) {
+        <img [src]="info().drImg" alt="" (error)="info.set({ ...info(), drImg: null })">
+        } @else {
+        <span class="avatar">{{ initials(info()?.doctor) }}</span>
+        }
+        <div><small>Doctor</small><strong>{{ info()?.doctor }}</strong></div>
+      </div>
+    </div>
+
+
+    <div class="enc-current" aria-live="polite">
+      @if (current(); as c) {
+      <gho-icon aria-hidden="true">{{ c.done ? 'task' : 'pending_actions' }}</gho-icon>
+      <span class="enc-name">{{ c.type }} </span>
+
+      @if (c.time) { <span class="enc-time">{{ toLocal(c.time) | date: 'd MMM y, h:mm a' }}</span> }
+      @if (isNew()) { <span class="enc-badge new">New · not saved</span> }
+
+      @else { <span class="enc-badge" [class.ok]="c.done" [class.warn]="!c.done">{{ c.done ? 'Completed' : 'Open'
+        }}</span> }
+      } @else {
+      <span class="enc-none">No encounter selected</span>
+      }
+       @if (info()?.ipId) {
+        
+       }
+            
+    </div>   
+  </header>
+
+  <!-- body: list | form -->
+  <div class="enc-body" [class.list-hidden]="!listVisible()">
+    <!-- always in the page (hidden with css when it has no rows or is toggled off), so it still loads and counts the encounters -->
+    <app-encounter-list #encList id="enc-list" class="enc-list" [patientId]="patientId()" [(encounterId)]="encounterId"
+      (selected)="onSelect($event)" />
+
+    <main class="enc-main">
+      @if (current(); as c) {
+      @if (isAssessment()) {
+
+        @if (isAssessment()) {
+      <app-intake-assessment [(encounterId)]="encounterId" [patientId]="patientId()" [done]="c.done"
+        [patientName]="info().patient" [ageSex]="info().ageGender" [doctorName]="info().doctor" (saved)="refresh()" />
+    }
+
+      <!-- <app-nurse-assessment [patientId]="patientId()" [selected]="selectedRow()" (saved)="refresh($event)" /> -->
+      } @else if (c.type.toLowerCase().includes('follow')) {
+      <app-followup-visit [(encounterId)]="encounterId" [patientId]="patientId()" [done]="c.done"
+        [patientName]="info().patient" [ageSex]="info().ageGender" [doctorName]="info().doctor" (saved)="refresh()" />
+
+      } @else if (c.type.toLowerCase().includes('progress')) {
+      <!--  <app-progress-note [patientId]="patientId()" [(encounterId)]="encounterId" (saved)="refresh($event)" /> -->
+
+
+      <app-progress-note [(encounterId)]="encounterId" [patientId]="patientId()" [patientName]="info().patient"
+        [ageSex]="info().ageGender" ward="MICU" bedNo="12" [doctorName]="info().doctor" (saved)="refresh()" />
+
+
+      } @else if (c.type.toLowerCase().includes('nurse')) {
+      <app-nurse-note [(encounterId)]="encounterId" [patientId]="patientId()" [done]="c.done"
+        [patientName]="info().patient" [ageSex]="info().ageGender" [doctorName]="info().doctor" (saved)="refresh()" />
+
+      } @else if (c.type.toLowerCase().includes('triage')) {
+      <app-triage [(encounterId)]="encounterId" [patientId]="patientId()" [done]="c.done"
+        [patientName]="info().patient" [ageSex]="info().ageGender" [doctorName]="info().doctor" (saved)="refresh()" />
+
+      } @else if (c.type.toLowerCase().includes('ward')) {
+
+      <app-ward-round [(encounterId)]="encounterId" [patientId]="patientId()" [patientName]="info().patient"
+        [ageSex]="info().ageGender" ward="MICU" bedNo="12" [doctorName]="info().doctor" (saved)="refresh()" />
+
+      } @else if (c.type.toLowerCase().includes('discharge')) {
+      <app-discharge-summary [(encounterId)]="encounterId" [patientId]="patientId()" [patientName]="info().patient"
+        [ageSex]="info().ageGender" ward="MICU" bedNo="12" [doctorName]="info().doctor" (saved)="refresh()" />
+
+      }
+      @else {
+      <app-clinic-consultation [(encounterId)]="encounterId" [patientId]="patientId()" [done]="c.done"
+        [patientName]="info().patient" (saved)="refresh()" />
+
+      }
+      } @else {
+      <div class="enc-empty">
+        <gho-icon aria-hidden="true">event_note</gho-icon>
+        @if (!hasEncounters()) {
+          <span>No encounters yet for this patient — start a new one from the menu above.</span>
+        } @else if (listVisible()) {
+          <span>Select an encounter on the left, or start a new one.</span>
+        } @else {
+          <span>Start a new encounter, or <button type="button" class="enc-link" (click)="toggleList()">show the encounter list</button>.</span>
+        }
+      </div>
+      }
+    </main>
+  </div>
+</div>

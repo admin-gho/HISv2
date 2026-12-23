@@ -1,0 +1,60 @@
+<div class="doctor-department-card">
+
+  <div class="card-header">
+    <h3>Doctors by Department</h3>
+  </div>
+
+  <div class="table-container">
+    <table class="doctor-table">
+
+      <thead>
+        <tr>
+          <th class="department-column">Department</th>
+          <th>Present</th>
+          <th>On Leave</th>
+          <!-- <th>Not Checked-In</th> -->
+          <th>Total</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (department of doctorsByDepartment; track department.departmentName) {
+
+        <tr>
+
+          <td class="department-name">
+            <span class="status-dot" [style.background-color]="department.PresentCount > 0 ? '#0caf1a' : '#ff0000'">
+            </span>
+
+            <span>
+              {{ department.departmentName }}
+            </span>
+          </td>
+
+          <td>
+            {{ department.PresentCount }}
+          </td>
+
+          <!-- <td>
+              0
+            </td> -->
+
+          <td>
+            {{ department.AbsentCount }}
+          </td>
+
+          <td>
+            {{ department.DoctorCount }}
+          </td>
+
+        </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+  </div>
+
+</div>

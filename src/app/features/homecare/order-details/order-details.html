@@ -1,0 +1,151 @@
+<div class="details-section">
+  <div class="details-left">
+    <div class="booking-card">
+      <div class="booking-card__header">
+        <div class="booking-card__identity">
+          <div class="booking-card__avatar">
+            @if (orderDetails?.['_url']) {
+            <img [src]="orderDetails['_url']" [alt]="orderDetails?.['PatientName'] || 'Patient'"
+              class="booking-card__avatar-image" />
+            } @else {
+            {{ getPatientInitials(orderDetails?.['PatientName']) }}
+            }
+          </div>
+          <div class="booking-card__identity-text">
+            <h3 class="booking-card__name">
+              {{ orderDetails?.['PatientName'] }}
+            </h3>
+            <p class="booking-card__meta">
+              <span class="highlight-text">REQUEST ID :</span> {{ orderDetails?.['ID'] || ds?.['BookingID'] || '-' }}
+            </p>
+          </div>
+        </div>
+        <span class="badge" [class.badge-checked-in]="
+            ds?.['Status'] == 1 || ds?.['Status'] == 5
+          " [class.badge-pending]="ds?.['Status'] == 0" [class.badge-danger]="ds?.['Status'] == 6">
+
+          {{ orderDetails?.['Status'] }}
+        </span>
+      </div>
+      <div class="booking-card__body">
+        <div class="booking-card__chips">
+          <span class="chip">
+            <gho-icon>
+              medical_services
+            </gho-icon>
+            {{ orderDetails?.['Type'] }}
+          </span>
+          <span class="chip">
+            <gho-icon>
+              event
+            </gho-icon>
+            ·
+            {{ orderDetails?.['PreferredDate'] }}
+            ·
+            {{ orderDetails?.['PreferredTime'] }}
+          </span>
+          <span class="chip">
+            <gho-icon>
+              phone
+            </gho-icon>
+            {{ orderDetails?.['ContactNumber'] }}
+          </span>
+        </div>
+        <div class="booking-card__address">
+          <gho-icon>location_on</gho-icon>
+
+          <div class="booking-card__address-content">
+            <span class="address-label">Service Address</span>
+
+            <button type="button" class="address-link" (click)="viewOnMap(
+        orderDetails?.['DeliveryAddress'] || ds?.['Address']
+      )" [disabled]="!(
+        orderDetails?.['DeliveryAddress'] ||
+        ds?.['Address']
+      )">
+              <span class="address-text">
+                {{
+                orderDetails?.['DeliveryAddress'] ||
+                ds?.['Address'] ||
+                'No address available.'
+                }}
+              </span>
+
+              <gho-icon>open_in_new</gho-icon>
+            </button>
+          </div>
+        </div>
+        <div class="booking-card__footer">
+          <div class="booking-card__remarks">
+            <span class="remarks-label">
+              Remarks
+            </span>
+            <span class="remarks-text">
+              {{
+              orderDetails?.['AdminNotes'] ||
+              'No remarks available.'
+              }}
+            </span>
+          </div>
+          <div class="booking-card__actions">
+            @if (ds?.['Status'] === 'Request') {
+            <button type="button" class="action-btn action-btn-danger">
+              <gho-icon>
+                close
+              </gho-icon>
+              Decline
+            </button>
+            <button type="button" class="action-btn">
+              <gho-icon>
+                check
+              </gho-icon>
+              Accept
+            </button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="booking-remarks">
+      <app-add-remarks (save)="onRemarkSave($event)">
+      </app-add-remarks>
+    </div>
+  </div>
+
+ 
+@if (orderDetails?.['Status'] === 'Request' || orderDetails?.['Status'] === 0) {
+  <div class="booking-side">
+    <app-assign-provider
+      [providers]="providers"
+      [selectedProviderId]="selectedProviderId"
+      (providerSelected)="onProviderSelected($event)"
+      (action)="onBookingAction($event)">
+    </app-assign-provider>
+  </div>
+} @else {
+  <div class="booking-side booking-tracker">
+
+    @if (!showAssignProvider) {
+      <app-tracker
+        [events]="trackingEvents"
+        [requestId]="id ?? ''"
+        subtitle="Complete service activity"
+        (reassign)="onReassign()">
+      </app-tracker>
+    }
+
+    @if (showAssignProvider) {
+      <app-assign-provider
+        [providers]="providers"
+        [selectedProviderId]="selectedProviderId"
+        (providerSelected)="onProviderSelected($event)"
+        (action)="onBookingAction($event)">
+      </app-assign-provider>
+    }
+
+  </div>
+}
+
+
+
+</div>

@@ -1,0 +1,74 @@
+<aside class="el" aria-label="Encounters">
+  <ng-content />
+
+  <div class="el-head">
+    <h2>Encounters <span class="el-count">{{ encs().length }}</span></h2>
+    <button class="gho-btn gho-btn-icon" type="button" (click)="load()" [disabled]="loading()" title="Refresh" aria-label="Refresh encounters">
+      <gho-icon [class.spin]="loading()">refresh</gho-icon>
+    </button>
+  </div>
+
+<!--   <label class="el-search">
+    <gho-icon aria-hidden="true">search</gho-icon>
+    <input type="search" [ngModel]="search()" (ngModelChange)="setSearch($event)" placeholder="Search type or doctor" aria-label="Search encounters" />
+  </label> -->
+
+  <!-- category tiles: 3 across; click again to go back to All -->
+<!--   @if (encs().length) {
+    <div class="el-cats" role="group" aria-label="Encounter categories">
+      @for (t of tiles(); track t.key) {
+        <button type="button" class="el-cat" [class.on]="category() === t.key" [attr.aria-pressed]="category() === t.key"
+                [attr.title]="t.label + ': ' + t.count + (t.open ? ' (' + t.open + ' open)' : '')" (click)="setCategory(t.key)">
+          <gho-icon aria-hidden="true">{{ t.icon }}</gho-icon>
+          <span class="el-cat-label">{{ t.label }}</span>
+          <span class="el-cat-count">{{ t.count }}@if (t.open) { <i class="el-cat-open">{{ t.open }} open</i> }</span>
+        </button>
+      }
+    </div>
+  } -->
+
+  <div class="el-filters" role="group" aria-label="Filter encounters">
+    @for (f of filters; track f) {
+      <button type="button" class="el-filter" [class.on]="filter() === f" [attr.aria-pressed]="filter() === f" (click)="setFilter(f)">
+        {{ f }} <span>{{ count(f) }}</span>
+      </button>
+    }
+  </div>
+
+  @if (message()) { <div class="el-msg" role="alert">{{ message() }}</div> }
+
+  @if (loading() && !encs().length) {
+    <p class="el-empty">Loading…</p>
+  } @else {
+    @for (g of groups(); track g.label) {
+      <div class="el-day">{{ g.label }}</div>
+      @for (e of g.items; track e.id) {
+        <button type="button" class="el-row" [class.active]="isActive(e)" [attr.aria-current]="isActive(e) ? 'true' : null" (click)="pick(e)">
+          <gho-icon class="el-icon" [class.open]="!e.done" aria-hidden="true">{{ catIcon(e) }}</gho-icon>
+          <span class="el-text">
+            <b>{{ e.type }}</b>
+            <small>{{ toLocal(e.time) | date: 'h:mm a' }}@if (e.doctor) { · {{ e.doctor }} }</small>
+          </span>
+          <span class="el-badges">
+            <span class="el-badge" [class.scribe]="e.source === 'Scribe'">{{ e.source }}</span>
+            <span class="el-badge" [class.ok]="e.done" [class.warn]="!e.done">{{ e.done ? 'Completed' : 'Draft' }}</span>
+          </span>
+        </button>
+      }
+    } @empty {
+      <p class="el-empty">{{ search() || filter() !== 'All' || category() !== 'all' ? 'No encounters match.' : 'No encounters yet.' }}</p>
+    }
+  }
+
+  @if (pageCount() > 1) {
+    <nav class="el-pager" aria-label="Encounter pages">
+      <button class="gho-btn gho-btn-icon" type="button" (click)="goPage(page() - 1)" [disabled]="page() === 0" aria-label="Previous page">
+        <gho-icon>chevron_left</gho-icon>
+      </button>
+      <span aria-live="polite">{{ pageText() }}</span>
+      <button class="gho-btn gho-btn-icon" type="button" (click)="goPage(page() + 1)" [disabled]="page() >= pageCount() - 1" aria-label="Next page">
+        <gho-icon>chevron_right</gho-icon>
+      </button>
+    </nav>
+  }
+</aside>

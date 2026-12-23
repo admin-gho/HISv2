@@ -1,0 +1,30 @@
+/* Table */
+.gmail-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+/* .num-col {
+  text-align: right !important;
+  justify-content: flex-end !important; 
+} */
+
+.pl10 {
+  padding-left: 10px;
+}
+/* Row */
+
+/* Hover like Gmail */
+
+/* Keyboard focus */
+
+/* Selected row */
+
+/* Selected + hover */
+
+/* Cells */
+
+/* Optional unread/bold row */
+
+/* Header */

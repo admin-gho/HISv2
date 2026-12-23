@@ -1,0 +1,254 @@
+<div class="iv">
+
+  <!-- ================= header: title · date ================= -->
+  <header class="iv-head">
+    <div class="iv-title">
+      <span class="iv-title-icon"><gho-icon>receipt_long</gho-icon></span>
+      <div><h2>Invoices</h2><span>{{ selectedDate() | date:'EEEE, d MMMM y' }}</span></div>
+    </div>
+    <div class="iv-date">
+      <button type="button" class="iv-icon-btn" (click)="shiftDay(-1)" aria-label="Previous day"><gho-icon>chevron_left</gho-icon></button>
+      <button type="button" class="iv-date-btn" #calBtn [attr.aria-expanded]="calOpen()" [class.on]="calOpen()"
+              (click)="calOpen.set(!calOpen())" aria-haspopup="dialog">
+        <gho-icon>calendar_month</gho-icon>{{ isToday() ? 'Today' : (selectedDate() | date:'EEE') }}, {{ selectedDate() | date:'d MMM y' }}
+      </button>
+      <button type="button" class="iv-icon-btn" (click)="shiftDay(1)" aria-label="Next day"><gho-icon>chevron_right</gho-icon></button>
+      @if (!isToday()) { <button type="button" class="iv-text-btn" (click)="goToday()">Today</button> }
+      <button type="button" class="iv-icon-btn" (click)="get()" [disabled]="loading()" aria-label="Refresh" title="Refresh">
+        <gho-icon [class.spin]="loading()">refresh</gho-icon>
+      </button>
+      <gho-date-pop [anchor]="calBtn" [(open)]="calOpen" [value]="selectedDate()" (picked)="calendarChanged($event)" />
+    </div>
+  </header>
+
+  <!-- ================= figures ================= -->
+  <section class="iv-stats" [class.dim]="loading()">
+    <div class="iv-stat" data-tone="blue">
+      <span class="iv-stat-icon"><gho-icon>receipt_long</gho-icon></span>
+      <span class="iv-stat-label">Invoices</span>
+      <strong>{{ stat()['TotalInv'] ?? 0 }}</strong>
+    </div>
+    <div class="iv-stat" data-tone="violet">
+      <span class="iv-stat-icon"><gho-icon>functions</gho-icon></span>
+      <span class="iv-stat-label">Total billed</span>
+      <strong>{{ money(stat()['Total'] ?? 0) }}</strong>
+    </div>
+    <div class="iv-stat" data-tone="green">
+      <span class="iv-stat-icon"><gho-icon>paid</gho-icon></span>
+      <span class="iv-stat-label">Collected <em>{{ paidPct() }}%</em></span>
+      <strong>{{ money(stat()['Paid'] ?? 0) }}</strong>
+      <span class="iv-meter"><i [style.width.%]="paidPct()"></i></span>
+    </div>
+    <div class="iv-stat" data-tone="red">
+      <span class="iv-stat-icon"><gho-icon>pending_actions</gho-icon></span>
+      <span class="iv-stat-label">Pending <em>{{ duePct() }}%</em></span>
+      <strong>{{ money(stat()['Pending'] ?? 0) }}</strong>
+      <span class="iv-meter"><i [style.width.%]="duePct()"></i></span>
+    </div>
+  </section>
+
+  <!-- ================= invoices ================= -->
+  <section class="iv-card">
+    <header class="iv-card-head">
+      <h3><gho-icon>list_alt</gho-icon>Invoices<span class="iv-count">{{ filtered().length }}</span></h3>
+      <label class="iv-search">
+        <gho-icon>search</gho-icon>
+        <input type="search" placeholder="Search invoice, patient, doctor…" [value]="query()" (input)="setQuery($any($event.target).value)" />
+      </label>
+      @if (anyFilter()) {
+        <button type="button" class="iv-clear" (click)="clearFilters()" title="Clear filters" aria-label="Clear filters"><gho-icon>filter_alt_off</gho-icon></button>
+      }
+    </header>
+
+    @if (chips().length) {
+      <div class="iv-chips">
+        @for (g of chips(); track g.key) {
+          <div class="iv-chip-group">
+            <span class="iv-chip-label">{{ g.label }}</span>
+            @for (c of g.items; track c.value) {
+              <button type="button" class="iv-chip" [class.on]="isOn(g.key, c.value)" [attr.aria-pressed]="isOn(g.key, c.value)" (click)="toggle(g.key, c.value)">
+                @if (g.key === 'status') { <i class="iv-dot" [attr.data-tone]="tone(c.value)"></i> }
+                {{ c.value }}<span>{{ c.count }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    @if (loading() && !ds().length) {
+      <div class="iv-skel">@for (n of [1,2,3,4,5,6]; track n) { <span></span> }</div>
+    } @else if (rows().length) {
+      <div class="iv-table-wrap">
+        <table class="iv-table">
+          <thead>
+            <tr>
+              @for (c of cols(); track c) {
+                <th [class.num]="isMoney(c)" [attr.aria-sort]="sortKey() === c ? (sortDir() === 1 ? 'ascending' : 'descending') : null">
+                  <button type="button" (click)="sortBy(c)">{{ label(c) }}
+                    <gho-icon [class.on]="sortKey() === c">{{ sortKey() === c && sortDir() === -1 ? 'arrow_downward' : 'arrow_upward' }}</gho-icon>
+                  </button>
+                </th>
+              }
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track $index) {
+              <tr tabindex="0" [class.sel]="detailOpen() && selected() === r" (click)="rowclicked(r)" (keydown.enter)="rowclicked(r)">
+                @for (c of cols(); track c; let first = $first) {
+                  <td [class.num]="isMoney(c)" [class.due]="isDue(c) && num(r[c]) > 0">
+                    @if (isStatus(c)) { <span class="iv-pill" [attr.data-tone]="tone(r[c])">{{ r[c] }}</span> }
+                    @else if (isMoney(c)) { {{ money(r[c]) }} }
+                    @else if (c === patientKey()) { <span class="iv-who"><span class="iv-ini">{{ initials(r[c]) }}</span>{{ r[c] }}</span> }
+                    @else if (first) { <strong>{{ r[c] }}</strong> }
+                    @else { {{ r[c] }} }
+                  </td>
+                }
+                <td class="iv-go"><gho-icon>chevron_right</gho-icon></td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              @for (c of cols(); track c; let first = $first) {
+                <td [class.num]="isMoney(c)">
+                  @if (first) { Total ({{ filtered().length }}) } @else if (isMoney(c)) { {{ money(totals()[c]) }} }
+                </td>
+              }
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <footer class="iv-pager">
+        <label>Rows
+          <select [value]="'' + pageSize()" (change)="setPageSize(+$any($event.target).value)">
+            @for (n of [10, 15, 25, 50, 100]; track n) { <option [value]="'' + n" [selected]="n === pageSize()">{{ n }}</option> }
+          </select>
+        </label>
+        <span>{{ page() * pageSize() + 1 }}–{{ page() * pageSize() + rows().length }} of {{ filtered().length }}</span>
+        <button type="button" class="iv-icon-btn sm" [disabled]="page() === 0" (click)="page.set(page() - 1)" aria-label="Previous page"><gho-icon>chevron_left</gho-icon></button>
+        <button type="button" class="iv-icon-btn sm" [disabled]="page() >= pages() - 1" (click)="page.set(page() + 1)" aria-label="Next page"><gho-icon>chevron_right</gho-icon></button>
+      </footer>
+    } @else if (loadError()) {
+      <gho-load-error what="invoices" [detail]="loadError()" (retry)="get()" />
+    } @else if (!loading()) {
+      <div class="iv-empty">
+        <gho-icon>receipt_long</gho-icon>
+        <strong>{{ anyFilter() ? 'No invoices match these filters' : 'No invoices for this day' }}</strong>
+        @if (anyFilter()) { <button type="button" class="iv-text-btn" (click)="clearFilters()">Clear filters</button> }
+        @else { <span>Pick another date to see its invoices.</span> }
+      </div>
+    }
+  </section>
+
+  <!-- ================= breakdown ================= -->
+  @if (serviceBars().length || doctorBars().length) {
+    <div class="iv-split">
+      @for (b of [{ t: 'By service', i: 'medical_services', d: serviceBars() }, { t: 'By doctor', i: 'badge', d: doctorBars() }]; track b.t) {
+        <section class="iv-card">
+          <header class="iv-card-head"><h3><gho-icon>{{ b.i }}</gho-icon>{{ b.t }}</h3><span class="iv-note">amount · cumulative %</span></header>
+          @if (b.d.length) {
+            <ul class="iv-bars">
+              @for (x of b.d; track x.label) {
+                <li [title]="x.label + ': ' + money(x.value)">
+                  <span class="iv-bar-label">{{ x.label }}</span>
+                  <span class="iv-bar"><i [style.width.%]="x.pct"></i></span>
+                  <strong>{{ money(x.value) }}</strong>
+                  <em>{{ x.cum }}%</em>
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="iv-empty sm"><gho-icon>bar_chart</gho-icon>No data</div>
+          }
+        </section>
+      }
+    </div>
+  }
+</div>
+
+<!-- ================= detail drawer ================= -->
+@if (detailOpen()) {
+  <div class="iv-backdrop" (click)="closeDetail()"></div>
+  <aside class="iv-drawer" role="dialog" aria-modal="true" aria-labelledby="iv-dtitle" (keydown.escape)="closeDetail()" tabindex="-1">
+    <header class="iv-drawer-head">
+      <div>
+        <span class="iv-kicker">Invoice</span>
+        <h3 id="iv-dtitle">#{{ value(selected(), invNoKey()) || id() }}</h3>
+        <span class="iv-sub">
+          {{ value(selected(), patientKey()) }}{{ value(selected(), dateKey()) ? ' · ' + value(selected(), dateKey()) : '' }}
+        </span>
+      </div>
+      @if (statusKey()) { <span class="iv-pill" [attr.data-tone]="tone(value(selected(), statusKey()))">{{ value(selected(), statusKey()) }}</span> }
+      <button type="button" class="iv-icon-btn" (click)="closeDetail()" aria-label="Close"><gho-icon>close</gho-icon></button>
+    </header>
+
+    <div class="iv-drawer-body" [class.dim]="detailLoading()">
+      <div class="iv-sum">
+        <div><span>Amount</span><strong>{{ money(amountKey() ? value(selected(), amountKey()) : itemsTotal()) }}</strong></div>
+        <div><span>Paid</span><strong class="g">{{ money(paidKey() ? value(selected(), paidKey()) : payTotal()) }}</strong></div>
+        <div [class.alert]="selDue() > 0"><span>Due</span><strong>{{ money(selDue()) }}</strong></div>
+      </div>
+      @if (selDue() > 0) {
+        <button type="button" class="iv-collect" (click)="isPayment.set(true)"><gho-icon>payments</gho-icon>Collect {{ money(selDue()) }}</button>
+      }
+      @if (value(selected(), doctorKey())) {
+        <div class="iv-line"><gho-icon>badge</gho-icon>{{ value(selected(), doctorKey()) }}</div>
+      }
+
+      <h4>Items</h4>
+      @if (detailLoading() && !dtl().length) {
+        <div class="iv-skel">@for (n of [1,2,3]; track n) { <span></span> }</div>
+      } @else if (dtl().length) {
+        <div class="iv-table-wrap flat">
+          <table class="iv-table compact">
+            <thead><tr>@for (c of itemCols(); track c) { <th [class.num]="isMoney(c)">{{ label(c) }}</th> }</tr></thead>
+            <tbody>
+              @for (d of dtl(); track $index) {
+                <tr>@for (c of itemCols(); track c) { <td [class.num]="isMoney(c)">{{ isMoney(c) ? money(d[c]) : d[c] }}</td> }</tr>
+              }
+            </tbody>
+            @if (itemsTotal() !== null) {
+              <tfoot><tr><td [attr.colspan]="itemCols().length - 1">Total</td><td class="num">{{ money(itemsTotal()) }}</td></tr></tfoot>
+            }
+          </table>
+        </div>
+      } @else {
+        <p class="iv-muted">No items.</p>
+      }
+
+      <h4>Payments @if (pay().length) { <span class="iv-count">{{ pay().length }}</span> }</h4>
+      @if (pay().length) {
+        <ul class="iv-pays">
+          @for (p of pay(); track $index) {
+            <li>
+              <span class="iv-pay-icon"><gho-icon>{{ payIcon(p['PayMode']) }}</gho-icon></span>
+              <div class="iv-pay-main">
+                <strong>{{ p['PayMode'] || 'Payment' }}</strong>
+                <span>{{ p['PayDate'] | date:'d MMM y, h:mm a' }}{{ p['CreatedBy'] ? ' · ' + p['CreatedBy'] : '' }}</span>
+                <span class="iv-ref">{{ p['FullBillNo'] || '' }}{{ p['Account'] ? ' · ' + p['Account'] : '' }}</span>
+              </div>
+              <strong class="iv-pay-amt">{{ money(p['Amount']) }}</strong>
+            </li>
+          }
+        </ul>
+      } @else if (!detailLoading()) {
+        <p class="iv-muted">No payments yet.</p>
+      }
+    </div>
+  </aside>
+}
+
+@if (isPayment()) {
+  <div class="azure-blade open iv-pay-blade">
+    <div class="azure-header edit-header">
+      <span class="gho-label">Collect Payment</span>
+      <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closePayment()"><gho-icon>close</gho-icon></button>
+    </div>
+    <div class="blade-content">
+      <payment [invoiceid]="id()"></payment>
+    </div>
+  </div>
+}

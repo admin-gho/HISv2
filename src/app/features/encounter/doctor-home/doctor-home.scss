@@ -1,0 +1,124 @@
+:host {
+  display: block;
+  --dh-bg: #f6f7f9;
+  --dh-card: #fff;
+  --dh-line: #e4e7ec;
+  --dh-text: #1d2939;
+  --dh-muted: #667085;
+  --dh-primary: #2f5d8a;
+  --dh-primary-bg: #eaf1f8;
+  --dh-radius: 14px;
+  /* height of the app header above this page; override if different */
+  --dh-offset: 64px;
+  color: var(--dh-text);
+  font-size: 14px;
+}
+
+.dh {
+  background: var(--dh-bg);
+  min-height: calc(100dvh - var(--dh-offset));
+  padding: 16px 20px 20px;
+  box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 14px;
+}
+
+/* ---------- header ---------- */
+.dh-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.dh-hello { flex: 1; min-width: 220px;
+  h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+  p { margin: 2px 0 0; color: var(--dh-muted); font-size: 13px; }
+}
+.dh-next {
+  all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px;
+  background: var(--dh-card); border: 1px solid var(--dh-line); border-radius: 999px; padding: 6px 14px 6px 6px;
+  max-width: 100%; transition: border-color .15s, box-shadow .15s;
+  &:hover { border-color: var(--dh-primary); box-shadow: 0 2px 8px rgba(16, 24, 40, .06); }
+  &:focus-visible { outline: 2px solid var(--dh-primary); outline-offset: 2px; }
+  gho-icon { color: var(--dh-primary); }
+}
+.dh-next-tag { background: var(--dh-primary); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.dh-next-txt { display: flex; flex-direction: column; min-width: 0;
+  b { font-size: 13px; } small { color: var(--dh-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; } }
+.dh-bar { border-radius: 4px; margin-top: -8px; }
+.dh-error { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: #fef3f2; color: #b42318; border: 1px solid #fecdca; }
+
+/* ---------- tiles ---------- */
+.dh-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.dh-tile {
+  all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 12px; align-items: flex-start;
+  background: var(--dh-card); border: 1px solid var(--dh-line); border-radius: var(--dh-radius); padding: 14px;
+  transition: transform .12s, box-shadow .12s, border-color .12s;
+  &:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(16, 24, 40, .07); border-color: color-mix(in srgb, var(--tone) 40%, var(--dh-line)); }
+  &:focus-visible { outline: 2px solid var(--dh-primary); outline-offset: 2px; }
+}
+.dh-tile-icon { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--tone-bg); color: var(--tone); gho-icon { font-size: 21px; width: 21px; height: 21px; } }
+.dh-tile-body { display: flex; flex-direction: column; min-width: 0; }
+.dh-tile-label { font-size: 12px; color: var(--dh-muted); font-weight: 500; }
+.dh-tile-value { font-size: 26px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.dh-tile-sub { font-size: 12px; color: var(--dh-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tone-slate  { --tone: #475467; --tone-bg: #f2f4f7; }
+.tone-green  { --tone: #3b7d5c; --tone-bg: #ecf5ef; }
+.tone-amber  { --tone: #a15c07; --tone-bg: #fdf4e3; }
+.tone-blue   { --tone: #2f5d8a; --tone-bg: #eaf1f8; }
+.tone-violet { --tone: #5b4b9a; --tone-bg: #f1effa; }
+.tone-red    { --tone: #b42318; --tone-bg: #fef3f2; .dh-tile-sub { color: #b42318; font-weight: 600; } }
+.tone-teal   { --tone: #2e6f73; --tone-bg: #e9f4f4; }
+
+/* ---------- main layout ---------- */
+.dh-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 14px; }
+.dh-left { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.dh-card { background: var(--dh-card); border: 1px solid var(--dh-line); border-radius: var(--dh-radius); padding: 14px; box-sizing: border-box; }
+.dh-card-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
+  &.wrap { flex-wrap: wrap; row-gap: 8px; }
+  h2 { margin: 0; font-size: 15px; font-weight: 650; display: flex; align-items: center; gap: 6px;
+    gho-icon { font-size: 18px; width: 18px; height: 18px; color: var(--dh-muted); } }
+}
+.dh-muted { color: var(--dh-muted); font-size: 12px; }
+.dh-spacer { flex: 1; }
+
+/* ---------- labs: <app-lab-list> has its own styles ---------- */
+.dh-labs { flex: 1; min-height: 180px; }
+
+/* ---------- avatar (header "Next patient") ---------- */
+.dh-avatar {
+  width: 30px; height: 30px; border-radius: 50%; background: #e7ecf2; color: #344054;
+  display: grid; place-items: center; font-size: 11px; font-weight: 700;
+}
+
+/* ---------- appointment list: <app-appt-list> has its own styles ---------- */
+.dh-appts { min-height: 0; }
+
+.dh-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 12px; color: var(--dh-muted);
+  gho-icon { font-size: 32px; width: 32px; height: 32px; color: #c0c6d0; }
+  &.sm { flex-direction: row; justify-content: center; padding: 18px 8px; font-size: 13px; gho-icon { font-size: 18px; width: 18px; height: 18px; color: #3b7d5c; } } }
+
+/* ---------- responsive ---------- */
+@media (min-width: 1100px) {
+  /* fit the page: lists scroll inside their cards */
+  .dh { height: calc(100dvh - var(--dh-offset)); }
+}
+@media (max-width: 1280px) { .dh-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1099px) {
+  .dh-main { grid-template-columns: minmax(0, 1fr); }
+  .dh-left { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
+@media (max-width: 760px) {
+  .dh { padding: 12px; }
+  .dh-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .dh-tile { padding: 10px; gap: 8px; }
+  .dh-tile-icon { width: 32px; height: 32px; }
+  .dh-tile-value { font-size: 22px; }
+  .dh-left { display: flex; }
+  .dh-next-txt small { max-width: 160px; }
+}
+
+/* grid/flex children may shrink below their content (stops sideways overflow) */
+.dh-main > *, .dh-left > * { min-width: 0; }
+@media (max-width: 760px) {
+  .dh-appts { order: -1; }          /* phone: appointments first */
+  .dh-head { gap: 8px; }
+  .dh-hello { flex-basis: calc(100% - 56px); }
+  .dh-head > button.gho-btn-icon { order: 1; }
+  .dh-next { order: 2; width: 100%; }
+}

@@ -1,0 +1,170 @@
+<div class="main">
+    <div class="order">
+        <div>
+            <p class="orderId"> Order Details <span class="orderNumber">{{dhdr?.LabOrderID}}</span> </p>
+        </div>
+        <div>
+            <span class="status pending">Pending</span>
+        </div>
+    </div>
+    <div class="info-section">
+        <div class="clinical-card">
+            <div class="clinical-header">
+                <div class="clinical-avatar">
+                    <img [src]="image" alt="Patient" />
+                </div>
+                <div class="clinical-content">
+                    <label class="label">
+                        Patient Info
+                    </label>
+                    <h3 class="clinical-name">
+                        {{ dhdr?.Patient }}
+                    </h3>
+                    <div class="clinical-sub-info">
+                        <span>{{ dhdr?.Age }} years</span>
+                        <span>{{ dhdr?.Gender }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="clinical-details">
+                <div class="clinical-item">
+                    <label class="label">Patient ID</label>
+                    <span class="value">-</span>
+                </div>
+                <div class="clinical-item">
+                    <label class="label">MID </label>
+                    <span class="value">-</span>
+                </div>
+                <div class="clinical-item">
+                    <label class="label">Mobile Number</label>
+                    <span class="value"> {{ dhdr?.PatientPhone }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="clinical-card">
+            <div class="clinical-header">
+                <div class="clinical-avatar">
+                    <img [src]="'doctor-icon.png'" alt="doctor" />
+                </div>
+                <div class="clinical-content">
+                    <label class="label">
+                        Prescriber
+                    </label>
+                    <h3 class="clinical-name">
+                        Dr. {{ dhdr?.Doctor }}
+                    </h3>
+                    <div class="clinical-sub-info">
+                        <span>
+                            {{ dhdr?.Specialty || 'Specialty not available' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="clinical-details">
+                <div class="clinical-item">
+                    <label class="label">Mobile Number</label>
+                    <span class="value">{{ dhdr?.DoctorPhone }}</span>
+                </div>
+
+                <div class="clinical-item">
+                    <label class="label">Order Date</label>
+                    <span class="value">{{ dhdr?.OrderDate | date: 'MMMM d, y, h:mm a' }}</span>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+    <div class="action-card">
+        <h3 class="subtitle">Lab Order Actions</h3>
+        <div class="action-buttons">
+            <button class="action-btn print">
+                <gho-icon>print</gho-icon>
+                <span>Print Sample Labels</span>
+            </button>
+            <button (click)="enterResult()" class="action-btn results">
+                <gho-icon>edit_note</gho-icon>
+                <span>Enter Results</span>
+            </button>
+            @if(dhdr['BillID'] == '0') {
+            <button class="action-btn create-bill"  (click)="createBill()">
+                <gho-icon>receipt_long</gho-icon>
+                <span>Create Bill</span>
+            </button>
+            }
+            <button class="action-btn complete">
+                <gho-icon>task_alt</gho-icon>
+                <span>Mark as Complete</span>
+            </button>
+        </div>
+    </div>
+    <gho-tabs class="azure-tabs" [(selectedIndex)]="idx">
+        <gho-tab>
+            <ng-template ghoTabLabel> <gho-icon>fact_check</gho-icon> Lab Tests </ng-template>
+            <div class="medication-section">
+                <div class="table-container">
+                    <table class="medication-table">
+                        <thead>
+                            <tr>
+                                <th>Test Name</th>
+                                <th class="right">Rate</th>
+                                <th class="pr10"> </th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @for (test of ddtl; track test.TestName) {
+                            <tr>
+                                <td>
+                                    {{ test.TestName }}
+                                </td>
+
+                                <td class="right">
+                                    ₹{{ test.RateAmount | number:'1.2-2' }}
+                                </td>
+                                <td class="pr10"> </td>
+                                <td>
+                                    {{ test.LabStatus }}
+                                </td>
+                            </tr>
+                            } @empty {
+                            <tr>
+                                <td colspan="3">
+                                    No lab tests found
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="doctor-notes">
+                    <p class="notes-title">Notes from Doctor</p>
+                    <p class="notes-content">
+                        Please complete the recommended lab investigations.
+                        Review the results during the next consultation.
+                    </p>
+                </div>
+            </div>
+        </gho-tab>
+        <gho-tab>
+            <ng-template ghoTabLabel> <gho-icon>payments</gho-icon>Payments </ng-template>
+            @if(dhdr['BillID'] != '0') {
+            <payment [invoiceid]="dhdr['BillID']" [payhandle]="payhandle"> </payment>
+            }
+            
+        </gho-tab>
+    </gho-tabs>
+
+    @if(islabResult){
+    <div class="azure-blade-xl" [class.open]="islabResult">
+        <div class="azure-header edit-header">
+            <span class="gho-label"> Lab Result </span>
+            <gho-icon (click)="islabResult = false">close</gho-icon>
+        </div>
+        <div class="blade-content">
+            <lab-result-entery></lab-result-entery>
+        </div>
+    </div>
+    }

@@ -1,0 +1,18 @@
+<div class="department-card">
+    <div class="card-header">
+        <div>
+            <h3>Consultation by Department</h3>
+            <p>
+                Today's schedule OPD appointments by department
+            </p>
+        </div>
+    </div>
+    <div class="chart-wrapper">
+        <apx-chart [series]="series" [chart]="chart" [plotOptions]="plotOptions" [dataLabels]="dataLabels"
+            [xaxis]="xaxis" [yaxis]="yaxis" [grid]="grid" [tooltip]="tooltip">
+        </apx-chart>
+    </div>
+    <div class="x-axis-title">
+        Appointments
+    </div>
+</div>

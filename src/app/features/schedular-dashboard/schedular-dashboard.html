@@ -1,0 +1,166 @@
+<div class="dash">
+  <div class="toolbar">
+    <div class="greeting-block">
+      <span class="greeting-icon" [style.background]="greetingAccent.bg" [style.color]="greetingAccent.color">
+        <gho-icon>{{ greetingIcon }}</gho-icon>
+      </span>
+      <div class="greeting-text">
+        <h1 class="greeting">{{ greeting }}</h1>
+        <p class="greeting-sub">{{ todayLabel }}</p>
+      </div>
+    </div>
+
+    <div class="toolbar-actions">
+      <span class="sync"><gho-icon>sync</gho-icon>Last sync {{ dstile["SyncDate"] }}</span>
+      <gho-date-picker class="date-picker" [selectedDate]="currentDate" (dateChange)="onDateSelected($event)">
+      </gho-date-picker>
+      <button type="button" class="primary-btn" (click)="createAppointment()">
+        <gho-icon>add</gho-icon><span>Create appointment</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    @for (k of kpis; track k.key) {
+    <div class="kpi" role="button" tabindex="0" (click)="navigateTo(k.route)" (keydown.enter)="navigateTo(k.route)">
+      <gho-icon class="kpi-icon" [style.color]="k.color" [style.background]="k.bg">{{ k.icon }}</gho-icon>
+      <div class="kpi-text">
+        <p class="kpi-label">{{ k.label }}</p>
+        <p class="kpi-value">
+          {{ k.prefix }}{{ dstile[k.key] ?? 0 }}
+          @if ((dstile[k.key] ?? 0) > (dstile[k.prevKey] ?? 0)) {
+          <gho-icon class="trend up" aria-label="Up">trending_up</gho-icon>
+          } @else if ((dstile[k.key] ?? 0) < (dstile[k.prevKey] ?? 0)) { <gho-icon class="trend down" aria-label="Down">
+            trending_down</gho-icon>
+            } @else {
+            <gho-icon class="trend flat" aria-label="No change">trending_flat</gho-icon>
+            }
+        </p>
+        <p class="kpi-sub"><span class="delta">{{ dstile[k.prevKey] ?? 0 }}</span> vs previous day</p>
+      </div>
+    </div>
+    }
+  </div>
+
+  <div class="main-grid">
+    <section class="panel appt-panel">
+      <div class="panel-head">
+        <h2 class="with-icon"><gho-icon>calendar_month</gho-icon>Today's appointments</h2>
+        <div class="qa-row" role="group" aria-label="Quick actions">
+          @for (a of quickActions; track a.label) {
+          <button type="button" class="qa" (click)="a.action()">
+            <gho-icon class="qa-icon" [style.background]="a.bg" [style.color]="a.color">{{ a.icon }}</gho-icon>
+            <span>{{ a.label }}</span>
+            <gho-icon class="qa-go">chevron_right</gho-icon>
+          </button>
+          }
+        </div>
+      </div>
+      <div class="cal-scroll">
+        <calander-view></calander-view>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="with-icon"><gho-icon>bar_chart</gho-icon>Today's summary</h2>
+        </div>
+        <ul class="summary">
+          @for (s of summary; track s.label) {
+          <li><span>{{ s.label }}</span><strong>{{ s.prefix }}{{ dstile[s.key] ?? 0 }}</strong></li>
+          }
+        </ul>
+      </section>
+
+      <!-- Child component: on duty / out of office (styled when its files are shared) -->
+      <section class="panel panel--child">
+        <app-doctor-availability [selectedDate]="currentDate">
+        </app-doctor-availability>
+      </section>
+
+      <!-- MOVED (unchanged) from the bottom row -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="with-icon"><gho-icon>science</gho-icon>Lab orders today, by status</h2>
+          <a class="link" role="button" (click)="navigateTo('externallaborders')"
+            (keydown.enter)="navigateTo('externallaborders')" tabindex="0">View all</a>
+        </div>
+        <div class="lab">
+          <div class="donut" [style.background]="donutGradient">
+            <div class="donut-hole"><strong>{{ labTotal }}</strong><span>Orders</span></div>
+          </div>
+          <ul class="legend">
+            @for (l of labStatus; track l.label) {
+            <li>
+              <i [style.background]="l.color"></i>
+              <span>{{ l.label }}</span>
+              <strong>{{ dstile[l.key] ?? 0 }}</strong>
+            </li>
+            }
+          </ul>
+        </div>
+      </section>
+
+      <!-- MOVED (unchanged) from the bottom row -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="with-icon"><gho-icon>credit_card</gho-icon>Recent payments</h2>
+          <a class="link" role="button" (click)="navigateTo('revenue')" (keydown.enter)="navigateTo('revenue')"
+            tabindex="0">View all</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Receipt #</th>
+                <th>Patient</th>
+                <th>Type</th>
+                <th class="r">Amount</th>
+                <th class="r">Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of payments; track p.receipt) {
+              <tr>
+                <td>{{ p.receipt }}</td>
+                <td>{{ p.patient }}</td>
+                <td>{{ p.type }}</td>
+                <td class="r">{{ p.amount | currency }}</td>
+                <td class="r">{{ p.time }}</td>
+              </tr>
+              } @empty {
+              <tr class="empty">
+                <td colspan="5">No payments collected yet today.</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+@if (isAppointment) {
+<div class="azure-blade-xl" [class.open]="isAppointment">
+  <div class="azure-header edit-header">
+    <span class="gho-label">New Appointment</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isAppointment = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <appointment-booking (closeAppointment)="isAppointment = false"></appointment-booking>
+  </div>
+</div>
+}
+@if (isEdit) {
+<div class="azure-blade" [class.open]="isEdit">
+  <div class="azure-header edit-header">
+    <span class="gho-label">{{ edittitle }}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeEdit()"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #editoj (closeedit)="closeEdit()" (saveSuccess)="onPatientSaveSuccess($event)"></gho-dw>
+  </div>
+</div>
+}

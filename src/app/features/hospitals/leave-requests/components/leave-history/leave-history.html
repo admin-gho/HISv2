@@ -1,0 +1,101 @@
+<div class="leave-history">
+    <div class="filter-card">
+        <div class="filter-row first-row">
+
+            <div class="filter-item date-item">
+                <label>From Date</label>
+
+                <gho-date-picker
+                    [selectedDate]="fromDate"
+                    (dateChange)="onFromDateSelected($event)">
+                </gho-date-picker>
+            </div>
+
+            <div class="filter-item date-item">
+                <label>To Date</label>
+
+                <gho-date-picker
+                    [selectedDate]="toDate"
+                    (dateChange)="onToDateSelected($event)">
+                </gho-date-picker>
+            </div>
+
+            <div class="filter-item search-item">
+                <label class="gho-field">
+                    <span class="gho-field-label">Employee Name</span>
+
+                    <input class="gho-control"
+                        [(ngModel)]="employeeName"
+                        placeholder="Search employee name">
+                        
+                </label>
+            </div>
+
+        </div>
+
+        <!-- Row 2 -->
+        <div class="filter-row second-row">
+
+            <div class="filter-item">
+                <label class="gho-field">
+                    <span class="gho-field-label">Role</span>
+
+                    <select class="gho-control" [(ngModel)]="selectedRole">
+                        <option value="">All Roles</option>
+                        <option value="D">Doctor</option>
+                        <option value="N">Nurse</option>
+                        <option value="A">Admin</option>
+                        <option value="E">Ambulance</option>
+                        <option value="L">Lab</option>
+                        <option value="P">Pharmacy</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="filter-item">
+                <label class="gho-field">
+                    <span class="gho-field-label">Leave Status</span>
+
+                    <select class="gho-control" [(ngModel)]="selectedLeaveStatus">
+                        <option value="">All Status</option>
+                        <option value="1">Approved</option>
+                        <option value="2">Rejected</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="filter-actions">
+
+                <button
+                    type="button"
+                    class="search-btn"
+                    (click)="getLeaveHistory()">
+
+                    <gho-icon>search</gho-icon>
+                    Search
+                </button>
+
+                <button
+                    type="button"
+                    class="clear-btn"
+                    (click)="clearFilters()">
+
+                    <gho-icon>refresh</gho-icon>
+                    Clear
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="table-container">
+        <gho-table
+            [ds]="pendingLeaveRequests"
+            [dataoninit]="false"
+            [perpagecount]="10">
+        </gho-table>
+    </div>
+
+</div>

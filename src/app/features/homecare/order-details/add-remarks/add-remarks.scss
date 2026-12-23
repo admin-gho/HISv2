@@ -1,0 +1,139 @@
+
+.remarks-form {
+  width: 100%;
+  padding: 16px;
+  background: var(--prx-surface);
+  border-radius: 10px;
+  box-sizing: border-box;
+
+  * {
+    box-sizing: border-box;
+  }
+
+  &__header {
+    margin-bottom: 8px;
+
+    h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--title-color);
+    }
+
+    p {
+      margin: 3px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+  }
+
+  &__body {
+    position: relative;
+
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--label-color);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 9px 10px;
+
+      border: 2px solid var(--prx-border);
+      border-radius: 7px;
+
+      background: var(--prx-surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+
+      &::placeholder {
+        color: var(--text-muted);
+      }
+
+      &:focus {
+        border: 2px solid var(--prx-blue-600, #2563eb);
+        box-shadow: 0 0 0 2px
+          rgba(37, 99, 235, 0.08);
+      }
+    }
+  }
+
+  &__count {
+    margin-top: 3px;
+    text-align: right;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+  }
+}
+
+.muted {
+  font-size: 10px;
+  color: #878585;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  min-width: 80px;
+  height: 32px;
+  padding: 0 12px;
+
+  border: 0;
+  border-radius: 6px;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  gho-icon {
+    width: 15px;
+    height: 15px;
+    font-size: 15px;
+    line-height: 15px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.action-btn-cancel {
+  background: transparent;
+  border: 1px solid var(--prx-border);
+  color: var(--text-secondary);
+
+  &:hover {
+    background: var(--prx-blue-050);
+  }
+}
+
+.action-btn-save {
+  background: var(--prx-blue-600, #2563eb);
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+}
+

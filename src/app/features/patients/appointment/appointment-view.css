@@ -1,0 +1,183 @@
+.appointment-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 5px;
+
+}
+
+.appointment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.booking-id {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4b5563;
+}
+
+.status-badge {
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 16px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px; 
+}
+
+.info-item .label {
+    margin: 0;
+    padding: 0;
+    line-height: 1.1;
+}
+
+.info-item .value {
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
+   
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.details-section {
+    margin-top: 6px;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.detail-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.detail-card h4 {
+    margin: 0 0 8px;
+}
+
+.detail-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #374151;
+    line-height: 1.7;
+    white-space: pre-line;
+    word-break: break-word;
+}
+
+@media (max-width: 768px) {
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .appointment-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+}
+
+.booking-id {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+
+}
+
+
+.booking-id span {
+    color: #111827;
+
+}
+
+.status-badge {
+    background: #ecfdf5;
+    color: #047857;
+    padding: 3px 10px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 18px;
+    row-gap: 10px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    min-height: 32px;
+}
+
+.info-item label {
+    letter-spacing: .2px;
+}
+
+
+
+.info-item span {
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width:900px) {
+
+    .info-grid {
+        grid-template-columns: repeat(2, 1fr);
+
+    }
+
+}
+
+
+
+@media(max-width:600px) {
+
+    .info-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+
+    .appointment-header {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 8px;
+
+    }
+
+}
+

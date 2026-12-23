@@ -1,0 +1,21 @@
+<div class="summary">
+  <div><span>Total Billed</span><strong class="blue">{{ totalBilled | currency }}</strong></div>
+  <div><span>Total Paid</span><strong class="green">{{ totalPaid | currency }}</strong></div>
+  <div class="due"><span>Current Due</span><strong>{{ totalDue | currency }}</strong></div>
+</div>
+
+<div class="content">
+  <section class="panel">
+    @if (loadingList) { <p>Loading invoices...</p> }
+    @else {
+    <gho-table (clear)="clear()" [ds]="invoices" [rowonclick]="true" [hidepagesize]="true" [perpagecount]="15"
+      [dataoninit]="false" (rowclicked)="openInvoice($event)">
+    </gho-table>
+    }
+  </section>
+
+  <section class="panel details">
+    <patient-invoices-dtl   [invsrvs]="invdesc" [pat]="pat"  [invid]="invoiceNumber"></patient-invoices-dtl>
+  </section>
+</div>
+

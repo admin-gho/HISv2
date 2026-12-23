@@ -1,0 +1,400 @@
+<div class="print-actions">
+    <button class="print-btn" type="button" [disabled]="isPdfLoading || loading || !details" (click)="downloadPdf()">
+        @if (isPdfLoading) {
+        <gho-icon class="loading-icon">sync</gho-icon>
+        <span>Generating PDF...</span>
+        } @else {
+        <gho-icon>picture_as_pdf</gho-icon>
+        <span>Download PDF</span>
+        }
+    </button>
+
+    <button class="print-btn secondary" type="button" [disabled]="isPdfLoading || loading || !details"
+        (click)="printSummary()">
+        <gho-icon>print</gho-icon>
+        <span>Print</span>
+    </button>
+</div>
+
+@if (loading) {
+<div class="summary-message">
+    <gho-icon class="loading-icon">sync</gho-icon>
+    <span>Loading admission details...</span>
+</div>
+} @else if (errorMessage) {
+<div class="summary-message error-message">
+    <gho-icon>info</gho-icon>
+    <span>{{ errorMessage }}</span>
+</div>
+} @else if (details) {
+<div class="consultation-summary">
+     <app-hospital-header />
+    <!-- Patient Information -->
+    <div class="patient-info">
+        <div class="info-item">
+            <gho-icon>person</gho-icon>
+            <div>
+                <span class="info-label">Patient Name</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ details.Patient }}</span>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <gho-icon>badge</gho-icon>
+            <div>
+                <span class="info-label">Patient ID</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ details.PatientID }}</span>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <gho-icon>person_outline</gho-icon>
+            <div>
+                <span class="info-label">Age / Gender</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ details.Age }} / {{ details.Gender }}</span>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <gho-icon>phone</gho-icon>
+            <div>
+                <span class="info-label">Contact No.</span>
+                <span class="separator">:</span>
+                <span class="info-value phone-number">{{ display(details.PatientPhone) }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inpatient Admission Information -->
+    <div class="summary-card admission-card">
+        <div class="card-header">
+            <span>INPATIENT ADMISSION INFORMATION</span>
+        </div>
+
+        <div class="card-content">
+            <div class="admission-grid">
+
+                <div class="admission-item">
+                    <span class="admission-label">
+                        <gho-icon>confirmation_number</gho-icon>
+                        Admission ID
+                    </span>
+                    <strong>{{ display(details.ID) }}</strong>
+                </div>
+
+                <div class="admission-item">
+                    <span class="admission-label">
+                        <gho-icon>calendar_today</gho-icon>
+                        Admission Date
+                    </span>
+                    <strong>{{ formatDate(details.AdmissionDate) }}</strong>
+                </div>
+
+                <div class="admission-item">
+                    <span class="admission-label">
+                        <gho-icon>person</gho-icon>
+                        Admitted By
+                    </span>
+                    <strong>{{ display(details.AdmittedBy) }}</strong>
+                </div>
+
+                <div class="admission-item">
+                    <span class="admission-label">
+                        <gho-icon>medical_services</gho-icon>
+                        Admitting Doctor
+                    </span>
+                    <strong>{{ display(details.Doctor) }}</strong>
+                </div>
+
+                <div class="admission-item">
+                    <span class="admission-label">
+                        <gho-icon>domain</gho-icon>
+                        Specialty
+                    </span>
+                    <strong>{{ display(details.Specialty) }}</strong>
+                </div>
+
+                <div class="admission-item">
+                    <span class="admission-label">
+                        <gho-icon>bed</gho-icon>
+                        Ward / Bed
+                    </span>
+                    <strong>{{ display(details.BedNo) }}</strong>
+                </div>
+
+                <div class="admission-item">
+                    <span class="admission-label">
+                        <gho-icon>medical_information</gho-icon>
+                        Diagnosis
+                    </span>
+                    <strong>{{ display(details.Diagnosis) }}</strong>
+                </div>
+
+                <div class="admission-item">
+                    <span class="admission-label">
+                        <gho-icon>event_available</gho-icon>
+                        Discharge Date
+                    </span>
+                    <strong>{{ formatDate(details.DisChargeDate) }}</strong>
+                </div>
+
+                <div class="admission-item">
+                    <span class="admission-label">
+                        <gho-icon>assignment_turned_in</gho-icon>
+                        Outcome
+                    </span>
+                    <strong>{{ display(details.Outcome) }}</strong>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Admission Status -->
+    <div class="admission-status">
+        <span>Admission Status</span>
+        <strong [class.discharged]="isDischarged">
+            <span class="status-dot"></span>
+            {{ isDischarged ? 'Discharged' : 'Currently Admitted' }}
+        </strong>
+    </div>
+
+    <!-- Discharge Summary -->
+    @if (dischargeSummary) {
+    <div class="summary-card discharge-summary-card">
+        <div class="card-header">
+            <span>DISCHARGE SUMMARY</span>
+        </div>
+
+        <div class="card-content discharge-summary-content">
+
+            @if (hasValue(dischargeSummary.Summary)) {
+            <div class="discharge-summary-item">
+                <span class="discharge-summary-label">Summary</span>
+                <p>{{ dischargeSummary.Summary }}</p>
+            </div>
+            }
+
+            @if (hasValue(dischargeSummary.DischargeDiagnosis)) {
+            <div class="discharge-summary-item">
+                <span class="discharge-summary-label">Discharge Diagnosis</span>
+                <p>{{ dischargeSummary.DischargeDiagnosis }}</p>
+            </div>
+            }
+
+            @if (hasValue(dischargeSummary.Procedures)) {
+            <div class="discharge-summary-item">
+                <span class="discharge-summary-label">Procedures</span>
+                <p>{{ dischargeSummary.Procedures }}</p>
+            </div>
+            }
+
+            @if (hasValue(dischargeSummary.TreatmentGiven)) {
+            <div class="discharge-summary-item">
+                <span class="discharge-summary-label">Treatment Given</span>
+                <p>{{ dischargeSummary.TreatmentGiven }}</p>
+            </div>
+            }
+
+            @if (hasValue(dischargeSummary.HospitalCourse)) {
+            <div class="discharge-summary-item">
+                <span class="discharge-summary-label">Hospital Course</span>
+                <p>{{ dischargeSummary.HospitalCourse }}</p>
+            </div>
+            }
+
+            @if (hasValue(dischargeSummary.DischargeMedications)) {
+            <div class="discharge-summary-item">
+                <span class="discharge-summary-label">Discharge Medications</span>
+                <p>{{ dischargeSummary.DischargeMedications }}</p>
+            </div>
+            }
+
+            @if (hasValue(dischargeSummary.FollowUpInstructions)) {
+            <div class="discharge-summary-item">
+                <span class="discharge-summary-label">Follow-up Instructions</span>
+                <p>{{ dischargeSummary.FollowUpInstructions }}</p>
+            </div>
+            }
+
+            @if (hasValue(dischargeSummary.DischargeCondition)) {
+            <div class="discharge-summary-item">
+                <span class="discharge-summary-label">Discharge Condition</span>
+                <p>{{ dischargeSummary.DischargeCondition }}</p>
+            </div>
+            }
+
+            @if (hasValue(dischargeSummary.DischargeType)) {
+            <div class="discharge-summary-item">
+                <span class="discharge-summary-label">Discharge Type</span>
+                <p>{{ getDischargeType(dischargeSummary.DischargeType) }}</p>
+            </div>
+            }
+
+            @if (hasValue(dischargeSummary.DischargeDate)) {
+            <div class="discharge-summary-item">
+                <span class="discharge-summary-label">Discharge Date</span>
+                <p>{{ formatDate(dischargeSummary.DischargeDate) }}</p>
+            </div>
+            }
+
+        </div>
+    </div>
+    }
+
+    <!-- Laboratory Investigations -->
+    @if (labs.length > 0) {
+    <div class="summary-card lab-summary-card">
+
+        <div class="card-header">
+            <span>LABORATORY INVESTIGATIONS</span>
+        </div>
+
+        <div class="card-content">
+
+            @if (labLoading) {
+            <p>Loading laboratory investigations...</p>
+            } @else {
+
+            @for (order of labs; track order.id) {
+
+            <div class="lab-order">
+
+                <div class="lab-order-header">
+                    <div>
+                        <strong>Order #{{ order.orderID }}</strong>
+                        <span class="lab-order-date">
+                            {{ formatDate(order.orderDate) }}
+                        </span>
+                    </div>
+
+                    <span class="lab-test-count">
+                        {{ getLabTestCount(order) }} Tests
+                    </span>
+                </div>
+
+                <table class="lab-test-table">
+                    <thead>
+                        <tr>
+                            <th>Investigation</th>
+                            <th>Status</th>
+                            <th class="amount-col">Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for (test of order.tests; track test.DetailID) {
+                        <tr>
+                            <td class="lab-test-name">
+                                {{ test.testName }}
+                            </td>
+
+                            <td>
+                                <span class="lab-status" [ngClass]="{
+                                                'completed': test.labStatus === true || test.labStatus === 'Completed',
+                                                'pending': test.labStatus === false || test.labStatus === 'Pending'
+                                            }">
+                                    {{ getLabStatus(test.labStatus) }}
+                                </span>
+                            </td>
+
+                            <td class="amount-col">
+                                {{ test.rateAmount | currency:'INR':'symbol':'1.2-2' }}
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="lab-order-total">
+                    <span>
+                        Total Investigation Amount
+                    </span>
+
+                    <strong>
+                        {{ getLabOrderTotal(order) | currency:'INR':'symbol':'1.2-2' }}
+                    </strong>
+                </div>
+
+            </div>
+            }
+            }
+        </div>
+    </div>
+    }
+    @if (!prescriptionLoading && prescriptions.length > 0) {
+    <div class="summary-card lab-summary-card">
+        <div class="card-header">
+            <span>PRESCRIPTION / DISCHARGE MEDICINES</span>
+        </div>
+
+        <div class="card-content">
+
+            @for (order of prescriptions; track order.i) {
+            <div class="lab-order">
+
+                <div class="lab-order-header">
+                    <div>
+                        <strong>Order #{{ order.ii }}</strong>
+                        <span class="lab-order-date">
+                            {{ formatDate(order.dt) }}
+                        </span>
+                    </div>
+
+                    <span class="lab-test-count">
+                        {{ order.d.length }} Medicines
+                    </span>
+                </div>
+
+                <table class="lab-test-table">
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Dosage</th>
+                            <th>Quantity</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for (medicine of order.d; track medicine.i) {
+                        <tr>
+                            <td class="lab-test-name">
+                                {{ medicine.n }}
+                            </td>
+                            <td>{{ medicine.Dosage || '-' }}</td>
+                            <td>{{ medicine.Quantity ?? '-' }}</td>
+                            <td>
+                                {{ medicine.DurationDays ?? '-' }}
+                                @if (medicine.DurationDays) {
+                                days
+                                }
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+            }
+
+        </div>
+    </div>
+    }
+    <!-- Doctor Signature -->
+    <div class="doctor-signature">
+        @if (details.docSign) {
+        <img class="signature-image" [src]="details.docSign" alt="Doctor signature">
+        }
+
+        <div class="signature-line"></div>
+        <strong>{{ display(details.Doctor) }}</strong>
+        <span>{{ display(details.Specialty) }}</span>
+        <span>Admitting Doctor</span>
+    </div>
+
+</div>
+}

@@ -1,0 +1,269 @@
+:host {
+  --med-blue-50: #f0f8ff;
+  --med-blue-100: #dbeeff;
+  --med-blue-200: #b6dcfe;
+  --med-blue-400: #3baee9;
+  --med-blue-500: #1e90cc;
+  --med-blue-700: #155f8a;
+
+  --med-success: #22c55e;
+  --med-warning: #f59e0b;
+  --med-error: #ef4444;
+  --med-question: #8b5cf6;
+
+  --med-text-primary: #0f3650;
+  --med-text-body: #2c5f7a;
+
+  --med-radius: 14px;
+  --med-shadow: 0 8px 40px rgba(30, 100, 170, 0.18),
+                0 2px 10px rgba(30, 100, 170, 0.10);
+}
+
+.med-dialog-card {
+  width: 100%;
+  background: #fff;
+  border-radius: var(--med-radius);
+  box-shadow: var(--med-shadow);
+  border-top: 4px solid var(--med-blue-400);
+  overflow: hidden;
+}
+
+.med-dialog-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 12px 20px;
+  background: var(--med-blue-50);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--med-blue-700);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.med-dialog-logo {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+}
+
+.med-dialog-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: var(--med-blue-100);
+  color: var(--med-blue-700);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s, color 0.18s, transform 0.15s;
+}
+
+.med-dialog-x:hover {
+  background: var(--med-blue-400);
+  color: #fff;
+  transform: rotate(90deg) scale(1.1);
+}
+
+.med-dialog-x svg {
+  width: 16px;
+  height: 16px;
+}
+
+.med-dialog-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--med-blue-200),
+    transparent
+  );
+}
+
+.med-dialog-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 24px 8px;
+}
+
+.icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.icon-badge svg {
+  width: 24px;
+  height: 24px;
+}
+
+.icon-badge--info {
+  background: #e0f3ff;
+  color: var(--med-blue-500);
+  box-shadow: 0 0 0 6px #c8e8fa40;
+}
+
+.icon-badge--success {
+  background: #dcfce7;
+  color: var(--med-success);
+  box-shadow: 0 0 0 6px #bbf7d040;
+}
+
+.icon-badge--warning {
+  background: #fef9c3;
+  color: var(--med-warning);
+  box-shadow: 0 0 0 6px #fde68a40;
+}
+
+.icon-badge--error {
+  background: #fee2e2;
+  color: var(--med-error);
+  box-shadow: 0 0 0 6px #fecaca40;
+}
+
+.icon-badge--question {
+  background: #ede9fe;
+  color: var(--med-question);
+  box-shadow: 0 0 0 6px #ddd6fe40;
+}
+
+.med-dialog-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--med-text-primary);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.med-dialog-body {
+  padding: 12px 24px 24px;
+  text-align: center;
+}
+
+.med-dialog-message {
+  margin: 0;
+  font-size: 0.97rem;
+  line-height: 1.65;
+  color: var(--med-text-body);
+}
+
+.med-dialog-footer {
+  display: flex;
+  justify-content: center;
+  padding: 0 24px 24px;
+  gap: 12px;
+}
+
+.med-btn-cancel,
+.med-btn-confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  padding: 11px 24px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.med-btn-cancel {
+  border: 1px solid var(--med-blue-200);
+  background: #fff;
+  color: var(--med-blue-700);
+}
+
+.med-btn-cancel:hover {
+  background: var(--med-blue-50);
+  border-color: var(--med-blue-400);
+}
+
+.med-btn-confirm {
+  border: none;
+  background: linear-gradient(
+    135deg,
+    var(--med-blue-400),
+    var(--med-blue-500)
+  );
+  color: #fff;
+  box-shadow: 0 3px 12px rgba(30, 144, 204, 0.35);
+}
+
+.med-btn-confirm:hover {
+  background: linear-gradient(
+    135deg,
+    var(--med-blue-500),
+    var(--med-blue-700)
+  );
+  transform: translateY(-1px);
+}
+
+@media (max-width: 400px) {
+  .med-dialog-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .med-btn-cancel,
+  .med-btn-confirm {
+    min-width: 0;
+    flex: 1;
+    padding: 11px 12px;
+  }
+}
+.med-dialog-card {
+  width: 100%;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.med-dialog-topbar {
+  border-radius: 0;
+}
+.med-btn-confirm:disabled,
+.med-btn-cancel:disabled,
+.med-dialog-x:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dialog-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: dialog-spin 0.7s linear infinite;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.med-btn-confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+@keyframes dialog-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

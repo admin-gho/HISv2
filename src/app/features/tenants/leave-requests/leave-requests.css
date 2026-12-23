@@ -1,0 +1,22 @@
+.lr { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.lr-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.lr-skel { height: 92px !important; }
+.lr-list { display: flex; flex-direction: column; gap: 8px; }
+.lr-card {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+  border: 1px solid var(--g-line); border-left: 3px solid #f79009; border-radius: 12px; background: #fff;
+}
+.lr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.lr-who { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lr-who strong { font-size: 14px; }
+.lr-when { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; color: #344054; font-weight: 600; }
+.lr-when gho-icon { font-size: 16px; width: 16px; height: 16px; color: var(--g-faint); }
+.lr-days { padding: 0 8px; border-radius: 999px; background: #fffaeb; color: #b54708; font-size: 11.5px; line-height: 20px; }
+.lr-reason { margin: 2px 0 0; color: #475467; font-style: italic; line-height: 1.45; overflow-wrap: anywhere; }
+.lr-actions { display: flex; gap: 6px; flex-wrap: wrap; align-self: center; }
+@media (max-width: 760px) {
+  .lr-card { flex-wrap: wrap; }
+  .lr-main { flex-basis: calc(100% - 60px); }
+  .lr-actions { width: 100%; }
+  .lr-actions .g-btn { flex: 1; }
+}

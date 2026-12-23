@@ -1,0 +1,51 @@
+.appt-layout {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 10px;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+}
+
+.inpatient-layout {
+    padding: 10px 0;
+}
+
+.inpatient-layout patient-info-vertical {
+    display: block;
+    min-width: 0;
+    height: fit-content;
+}
+
+.patient-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    /* border: 1px solid #dce3ea;
+    border-radius: 10px; */
+    padding: 12px;
+    background: #fff;
+}
+
+.inpatient-tabs {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 1000px) {
+    .appt-layout {
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 12px;
+    }
+}
+
+@media (max-width: 768px) {
+    .appt-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .inpatient-layout patient-info-vertical {
+        width: 100%;
+    }
+}

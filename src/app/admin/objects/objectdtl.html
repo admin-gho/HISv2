@@ -1,0 +1,65 @@
+<div class="bt">
+  <table class="p10">
+    <tr>
+      <td class="subtitle">({{key}}) {{tname}} : {{ rows().length }} Columns </td>
+      <td style="padding-left:50px ;"> <span class="gho-label value">Filter</span>
+      </td>
+      <td><input class="gho-input " aria-label="Filter" placeholder="enter column name" [value]="filter()" (input)="filter.set($any($event.target).value)" />
+      </td>
+      <td style="padding-left:50px ;" class="action-add-btn ">
+        <button class="gho-btn gho-btn-outline azure-btn" (click)="addcompute()">
+          Add Computed Column
+        </button>
+      </td>
+    </tr>
+  </table>
+</div>
+
+<gho-grid label="Columns" [rows]="rows()" [cols]="cols()" [filter]="filter()" [pageSize]="20" [pageSizeOptions]="[20, 35, 50]" (rowClick)="onRowClick($event)" />
+<!-- Right Edit Panel -->
+<div class="azure-blade" [class.open]="showEdit">
+  <div class="edit-header azure-header">
+    <span class="gho-label">App-DB-Object-Detail (Column)</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="showEdit = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <div class="gridmd">
+      @if (editds['ID'] == '0') {
+      <label class="gho-field azure-medium-field">
+        <span class="gho-field-label">Computed Column Name</span>
+        <input class="gho-control" name="SortOrder" [(ngModel)]="editds['Label']" />
+      </label>
+      } @else {
+      <div class="title">Column : {{ editds['ColumnName'] }}</div>
+      <div>DB Required : {{ editds['DBRequired'] }}</div>
+      <span class="gho-label value">Sort order</span>
+      <input class="gho-input w100" name="SortOrder" [(ngModel)]="editds['SortOrder']" />
+      <span class="gho-label value">Label</span>
+      <input class="gho-input w100" name="Label" [(ngModel)]="editds['Label']" />
+      <span class="gho-label value">Default Value</span>
+      <input class="gho-input w100" name="DefaultValue" [(ngModel)]="editds['DefaultValue']" />
+      <span class="gho-label value">Edit Type {{ editds['InputType'] }}</span>
+      <select class="gho-input w100" [(ngModel)]="editds['InputType']" name="inputTypes"
+        [compareWith]="compareInputType" [disabled]="editds['InputType'] === '99'">
+        @for (item of dsinputs; track item['i']) {
+        <option [ngValue]="item['i']">{{ item['t'] }}</option>
+        }
+      </select>
+      }
+      <span class="gho-label value">Screen Size </span>
+      <select class="gho-input w100" [(ngModel)]="editds['InputSize']" name="inputsize"
+        [compareWith]="compareInputType">
+        <option [ngValue]=0>X-Small</option>
+        <option [ngValue]=1>Small</option>
+        <option [ngValue]=2>Medium</option>
+        <option [ngValue]=3>Large</option>
+        <option [ngValue]=4>X-Large</option>
+        <option [ngValue]=5>XX-Large</option>
+      </select>
+    </div>
+    <div class="blade-footer">
+      <button class="gho-btn gho-btn-elevated" (click)="showEdit = false">Cancel</button>
+      <button class="gho-btn gho-btn-elevated" (click)="save()">Save</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,16 @@
+@use '../ui/ui';
+:host { @include ui.host; }
+.pv { @include ui.card; padding: 14px 16px; }
+.pv-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.pv-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; color: var(--g-ink); }
+.pv-actions { display: flex; align-items: center; gap: 6px; }
+.pv-btn { &.light { @include ui.btn-light; } &.soft { @include ui.btn-soft; } height: 34px !important; padding: 0 12px !important; font-size: 13px !important; }
+.pv-icon { @include ui.btn-icon(34px); }
+.pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: 8px; margin: 0; transition: opacity .15s;
+  &.dim { opacity: .5; } }
+.pv-tile { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--g-subtle); border: 1px solid #f2f4f7; min-width: 0;
+  dt { font-size: 12px; font-weight: 500; color: var(--g-muted); }
+  dd { margin: 0; font-size: 14px; font-weight: 600; color: var(--g-ink); word-break: break-word; &.none { color: var(--g-faint); font-weight: 500; } }
+  .sk { display: block; height: 12px; @include ui.skeleton; } .w40 { width: 40%; } .w70 { width: 70%; height: 16px; } }
+.pv-empty { display: flex; align-items: center; gap: 8px; padding: 16px; font-size: 13.5px; color: var(--g-muted); gho-icon { font-size: 18px; } }
+.pv-edit { padding-top: 4px; }

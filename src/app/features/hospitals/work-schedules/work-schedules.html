@@ -1,0 +1,69 @@
+
+      
+      <div class="employee-headerx">
+        <span class="weekly-hours">
+          {{ formatMinutes(weeklyMinutes()) }} / week
+        </span>
+        <button type="button" class="icon-btn-add" (click)="openAddShift()" aria-label="Add shift">
+          <gho-icon>add</gho-icon>
+        </button>
+      </div>
+
+      @for (day of DAYS; track day) {
+        <div class="day-row">
+          <div class="day-label">{{ day }}</div>
+          <div class="chips-wrapper">
+            @for (s of shiftsByDay()[day]; track s.id) {
+              <div class="shift-chip" (click)="openEditShift(s)">
+                <gho-icon class="chip-icon">schedule</gho-icon>
+
+                <span class="chip-time">
+                  {{ s.hoursDisplay || (s.start + '–' + s.end) }}
+                </span>
+
+                @if (s.start && s.end) {
+                  <span class="duration">({{ formatHours(s.start, s.end) }})</span>
+                }
+
+                @if (s.workCategory) {
+                  <span class="category-tag" [title]="s.workCategory">
+                    {{ s.workCategory }}
+                  </span>
+                }
+
+                <div class="chip-actions">
+                  <button
+                    type="button"
+                    class="chip-btn danger"
+                    (click)="$event.stopPropagation(); removeShift(s.id)"
+                    [attr.aria-label]="'Delete shift on ' + day"
+                  >
+                    <gho-icon>delete</gho-icon>
+                  </button>
+                </div>
+              </div>
+            }
+
+            <button type="button" class="btn-add-chip" (click)="openAddShift(day)" [attr.aria-label]="'Add shift on ' + day">
+              <gho-icon>add</gho-icon>
+            </button>
+          </div>
+        </div>
+      }
+
+<div class="azure-blade" [class.open]="isEdit">
+  <div class="azure-header edit-header">
+    <span>{{ edittitle }}</span>
+    <gho-icon (click)="onCloseEdit()" class="close-btn">close</gho-icon>
+  </div>
+
+  <div class="blade-content">
+   <gho-dw
+  #editoj
+  [title]="edittitle"
+  (closeedit)="onCloseEdit()"
+  (saveSuccess)="onSaveSuccess($event)"
+  (presave)="onPresave($event)"
+></gho-dw>
+  </div>
+</div>

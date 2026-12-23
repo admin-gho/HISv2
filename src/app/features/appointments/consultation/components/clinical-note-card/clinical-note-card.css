@@ -1,0 +1,80 @@
+.clinical-card {
+
+  /* background: #ffffff; */
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+
+
+.clinical-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid #eef1f5;
+
+}
+
+
+
+.clinical-actions {
+
+  display: flex;
+  gap: 12px;
+
+}
+
+
+
+.action-icon {
+
+  font-size: 18px;
+  height: 18px;
+  width: 18px;
+  color: #64748b;
+  cursor: pointer;
+
+}
+
+
+
+.action-icon:hover {
+
+  color: #2563eb;
+
+}
+
+
+
+.clinical-body {
+
+  padding: 12px 14px;
+
+}
+
+
+
+.clinical-body p {
+
+  margin: 0;
+
+  font-size: 13px;
+
+  line-height: 1.6;
+
+  color: #374151;
+
+}
+
+
+
+.empty-text {
+
+  color: #9ca3af !important;
+
+  font-style: italic;
+
+}

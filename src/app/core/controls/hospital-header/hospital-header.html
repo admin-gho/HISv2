@@ -1,0 +1,29 @@
+@if (isLoading) {
+  <div class="hh hh-skel" aria-busy="true" aria-label="Loading hospital details">
+    <span class="sk sk-logo"></span>
+    <div class="hh-info"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div>
+  </div>
+} @else if (hospital) {
+  <header class="hh">
+    <div class="hh-logo">
+      @if (hospital.logo) {
+        <img [src]="hospital.logo" [alt]="hospital.name + ' logo'" />
+      } @else {
+        <gho-icon>local_hospital</gho-icon>
+      }
+    </div>
+    <div class="hh-info">
+      <h1>{{ hospital.name }}</h1>
+      @if (hospital.address) {
+        <p><gho-icon>location_on</gho-icon><span>{{ hospital.address }}</span></p>
+      }
+    </div>
+    @if (phoneNumbers.length) {
+      <div class="hh-phones">
+        @for (phone of phoneNumbers; track phone) {
+          <a class="hh-phone" [href]="telHref(phone)"><gho-icon>call</gho-icon><span>{{ phone }}</span></a>
+        }
+      </div>
+    }
+  </header>
+}

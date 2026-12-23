@@ -1,0 +1,136 @@
+/* skinny scroll bar: 6px in Chrome/Edge/Safari, "thin" in Firefox */
+@mixin thin-scrollbar {
+  &::-webkit-scrollbar { width: 6px; height: 6px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: #c4cad3; border-radius: 999px; }
+  &::-webkit-scrollbar-thumb:hover { background: #98a2b3; }
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: #c4cad3 transparent;
+  }
+}
+
+:host {
+  display: flex; flex-direction: column; min-height: 0; min-width: 0;
+  /* change from the parent, e.g. <app-appt-day style="--ad-primary: #1d4ed8; --ad-max: 640px" /> */
+  --ad-card: #fff;
+  --ad-line: #e4e7ec;
+  --ad-text: #101828;
+  --ad-text-2: #344054;
+  --ad-primary: #2f5d8a;
+  --ad-radius: 14px;
+  --ad-tile-w: 210px;      /* tile width */
+  color: var(--ad-text);
+  font-size: 14px;
+}
+
+.ad {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  background: var(--ad-card); border: 1px solid var(--ad-line); border-radius: var(--ad-radius); padding: 14px; box-sizing: border-box;
+}
+
+/* inside another card: no border/padding, slim header with only the switch */
+.ad.embedded { border: 0; border-radius: 0; padding: 0; background: transparent;
+  .ad-head { padding: 8px 0 6px; border-bottom: 0; } }
+
+/* ---------- header ---------- */
+.ad-head { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--ad-line); }
+.ad-title { padding: 0 4px; min-width: 150px;
+  h2 { margin: 0; font-size: 15px; font-weight: 650; }
+  .ad-sub { font-size: 12px; color: var(--ad-text-2); } }
+.ad-today { min-width: 0; height: 32px; padding: 0 10px; }
+.ad-spacer { flex: 1; }
+
+/* small on/off switch */
+.ad-switch {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px; font-weight: 550; color: var(--ad-text-2);
+  input { position: absolute; opacity: 0; pointer-events: none; }
+  .ad-switch-track { width: 30px; height: 18px; border-radius: 999px; background: #d0d5dd; position: relative; transition: background .15s;
+    &::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; } }
+  input:checked + .ad-switch-track { background: var(--ad-primary); &::after { transform: translateX(12px); } }
+  input:focus-visible + .ad-switch-track { outline: 2px solid var(--ad-primary); outline-offset: 2px; }
+}
+
+.ad-bar { margin-top: 6px; border-radius: 4px; }
+.ad-error { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 12px; border-radius: 10px;
+  background: #fef3f2; color: #b42318; border: 1px solid #fecdca; }
+
+/* ---------- slots ---------- */
+.ad-body {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; max-height: var(--ad-max, none);
+  margin: 0 -6px; padding: 0 6px; @include thin-scrollbar;
+}
+
+.ad-slot {
+  display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 12px;
+  padding: 6px 0; min-height: 56px; border-bottom: 1px solid #f2f4f7;
+
+  &.now { background: linear-gradient(90deg, #eaf1f8, transparent 70%); border-radius: 8px;
+    .ad-time-label { color: var(--ad-primary); } }
+  &.empty { min-height: 40px; }
+}
+
+/* time + count badge */
+.ad-time { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 6px 0 0 6px; }
+.ad-time-label { font-size: 13px; font-weight: 650; color: var(--ad-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ad-empty-slot .ad-time-label, .empty .ad-time-label { color: #667085; font-weight: 550; }
+.ad-count {
+  min-width: 20px; height: 18px; padding: 0 6px; border-radius: 999px; box-sizing: border-box;
+  font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+  background: #eef2f6; color: #344054;
+  &.many { background: var(--ad-primary); color: #fff; }   /* 2 or more in the same slot */
+}
+
+/* tiles side by side; scroll sideways if they don't fit */
+.ad-tiles {
+  display: flex; gap: 8px; align-items: stretch; min-width: 0;
+  overflow-x: auto; padding-bottom: 2px; @include thin-scrollbar;
+}
+
+.ad-tile {
+  all: unset; box-sizing: border-box; cursor: pointer; flex: 0 0 var(--ad-tile-w);
+  display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; row-gap: 4px; align-items: center;
+  padding: 7px 10px; border-radius: 10px; background: #fff;
+  border: 1px solid var(--ad-line); border-left: 4px solid var(--tone, #98a2b3);
+  transition: box-shadow .12s, transform .12s;
+  &:hover { box-shadow: 0 3px 10px rgba(16, 24, 40, .08); transform: translateY(-1px); }
+  &:focus-visible { outline: 2px solid var(--ad-primary); outline-offset: 1px; }
+  &.st-cancelled, &.st-no-show { .ad-tile-text b { text-decoration: line-through; } }
+}
+.ad-avatar { grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 50%; background: #e7ecf2; color: #344054;
+  display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+.ad-tile-text { display: flex; align-items: baseline; gap: 6px; min-width: 0;
+  b { font-size: 13.5px; font-weight: 600; color: var(--ad-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  small { flex: none; font-size: 12px; font-weight: 500; color: var(--ad-text-2); } }
+.ad-status { justify-self: start; font-size: 11px; font-weight: 650; padding: 1px 8px; border-radius: 999px; line-height: 16px;
+  background: var(--tone-bg, #f2f4f7); color: var(--tone, #344054); white-space: nowrap; }
+
+/* status colours: --tone = border + text, --tone-bg = pill */
+.st-confirmed       { --tone: #2f5d8a; --tone-bg: #eaf1f8; }
+.st-checked-in      { --tone: #93510a; --tone-bg: #fdf4e3; }
+.st-in-consultation { --tone: #2f5d8a; --tone-bg: #2f5d8a; .ad-status { color: #fff; } }
+.st-completed       { --tone: #2f6b4d; --tone-bg: #ecf5ef; }
+.st-no-show         { --tone: #b42318; --tone-bg: #fef3f2; }
+.st-cancelled       { --tone: #667085; --tone-bg: #f2f4f7; }
+
+/* "+" to book a slot: small for busy slots, full width for empty ones */
+.ad-add {
+  all: unset; box-sizing: border-box; cursor: pointer; flex: none; display: grid; place-items: center;
+  width: 34px; border-radius: 10px; border: 1px dashed #d0d5dd; color: #667085; opacity: 0; transition: opacity .12s;
+  gho-icon { font-size: 18px; width: 18px; height: 18px; }
+  &:hover { border-color: var(--ad-primary); color: var(--ad-primary); background: #f5f8fb; }
+  &:focus-visible { opacity: 1; outline: 2px solid var(--ad-primary); }
+}
+.ad-slot:hover .ad-add { opacity: 1; }
+.ad-slot.empty .ad-add { flex: 1; height: 28px; align-self: center; }
+
+.ad-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 12px; color: var(--ad-text-2);
+  gho-icon { font-size: 32px; width: 32px; height: 32px; color: #98a2b3; } }
+
+/* ---------- phone ---------- */
+@media (max-width: 600px) {
+  :host { --ad-tile-w: 180px; }
+  .ad-slot { grid-template-columns: 62px minmax(0, 1fr); gap: 8px; }
+  .ad-time-label { font-size: 12px; }
+  .ad-add { opacity: 1; }          /* no hover on touch screens */
+}

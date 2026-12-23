@@ -1,0 +1,173 @@
+<section class="schedule-shell">
+  <div class="main-layout">
+    <aside class="left-panel">
+      <div class="side-card p10">
+        <table class="w100">
+          <tr>
+            <td class="title-icon">
+              <gho-icon>home_health</gho-icon>
+            </td>
+            <td class="center">
+              <span class="title">In-Patients</span>
+              <br>
+              <span class="subtitle">Admission Management</span>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="side-card inpatient-filter-card">
+        <div class="side-title">
+          <gho-icon>event_note</gho-icon>
+          <span>Admission Overview</span>
+        </div>
+        <button type="button" class="inpatient-filter" [class.active]="inpatientFilter() === '1'"
+          (click)="onInpatientFilterChange('1')">
+
+          <gho-icon>personal_injury</gho-icon>
+          <span>Currently Admitted</span>
+
+          @if (inpatientFilter() === '1') {
+          <gho-icon class="filter-check">check_circle</gho-icon>
+          }
+        </button>
+
+
+        <button type="button" class="inpatient-filter" [class.active]="inpatientFilter() === '2'"
+          (click)="onInpatientFilterChange('2')">
+
+          <gho-icon>person_add</gho-icon>
+          <span>Admitted Today</span>
+
+          @if (inpatientFilter() === '2') {
+          <gho-icon class="filter-check">check_circle</gho-icon>
+          }
+        </button>
+        <button type="button" class="inpatient-filter" [class.active]="inpatientFilter() === '3'"
+          (click)="onInpatientFilterChange('3')">
+          <gho-icon>logout</gho-icon>
+          <span>Discharged Today</span>
+          @if (inpatientFilter() === '3') {
+          <gho-icon class="filter-check">check_circle</gho-icon>
+          }
+        </button>
+        <div class="date-picker-wrapper">
+
+          <button #readyCalendarButton type="button"
+            class="date-filter-button" [class.active]="inpatientFilter() === '5'" (click)="toggleReadyCalendar()">
+
+            <gho-icon>event_available</gho-icon>
+
+            <span class="date-filter-content">
+              <strong>Ready to Discharge</strong>
+
+              @if (selectedDate()) {
+              <small>{{ selectedDate() | date:'dd MMM yyyy' }}</small>
+              }
+            </span>
+
+            <gho-icon class="date-chevron">
+              {{ showReadyCalendar() ? 'expand_less' : 'expand_more' }}
+            </gho-icon>
+          </button>
+
+          <gho-date-pop [anchor]="readyCalendarButton" [(open)]="showReadyCalendar" [value]="readyDischargeDate()" (picked)="readyCalendarChanged($event)" />
+
+        </div>
+        <div class="date-picker-wrapper">
+
+          <button #calendarButton type="button"
+            class="date-filter-button" [class.active]="inpatientFilter() === '4'" (click)="toggleCalendar()">
+
+            <gho-icon>calendar_month</gho-icon>
+
+            <span class="date-filter-content">
+              <strong>Admission Date</strong>
+
+              @if (selectedDate()) {
+              <small>{{ selectedDate() | date:'dd MMM yyyy' }}</small>
+              }
+            </span>
+
+            <gho-icon class="date-chevron">
+              {{ showCalendar() ? 'expand_less' : 'expand_more' }}
+            </gho-icon>
+          </button>
+
+          <gho-date-pop [anchor]="calendarButton" [(open)]="showCalendar" [value]="selectedDate()" (picked)="calendarChanged($event)" />
+
+        </div>
+
+
+      </div>
+
+      <div class="side-card">
+        <div class="side-title">
+          <gho-icon>stethoscope</gho-icon>
+          <span>Doctors </span>
+        </div>
+
+        @for (dc of doctorCounts(); track dc.doctor) {
+        <button type="button" class="quick-filter" (click)="setfilter('Doctor',dc.doctor)">
+          <span>{{ dc.doctor }}</span>
+          <strong>{{ dc.count }}</strong>
+        </button>
+        }
+      </div>
+
+    </aside>
+
+
+    <div class="azure-card p10">
+      <div class="filter-bar pt10 inpatient-search-bar">
+        <div class="gho-field inpatient-search-field">
+          <input class="gho-control" placeholder="Search patient or phone..." [(ngModel)]="searchText"
+            (keyup.enter)="searchInpatients()" />
+
+          @if (searchText) {
+          <button class="gho-suffix gho-btn gho-btn-icon" type="button" title="Clear search" (click)="clearSearch()">
+            <gho-icon>close</gho-icon>
+          </button>
+          }
+        </div>
+
+        <button class="gho-btn gho-btn-icon inpatient-search-btn" title="Search" type="button"
+          (click)="searchInpatients()" [disabled]="loading || !searchText.trim()">
+          <gho-icon>search</gho-icon>
+        </button>
+      </div>
+
+
+      @if (loading) {
+      <div class="loading-container">
+        <gho-spinner [diameter]="60"></gho-spinner>
+      </div>
+      } @else {
+      <gho-table id="pats" title="In-Patients" [ds]="appointments()" [allowadd]="true" [showtitle]="true"
+        (addnew)="addInpatient()" [dataoninit]="false" [perpagecount]="20" [filtertext]="filtertext()"
+        (rowclicked)="rowclicked.emit($event)" [externaldata]="true" (refreshrequested)="get()">
+      </gho-table>
+
+      @if (appointments().length === 0) {
+      <div class="empty-state">
+        <gho-icon>event_busy</gho-icon>
+        <strong>No in-patients found</strong>
+        <span>Change the date or filters to view in-patients.</span>
+      </div>
+      }
+      }
+    </div>
+  </div>
+</section>
+
+@if (isAddInpatient) {
+<div class="azure-blade-xl" [class.open]="isAddInpatient">
+  <div class="azure-header edit-header">
+    <span class="gho-label">New Inpatient Admission</span>
+    <gho-icon (click)="isAddInpatient = false">close</gho-icon>
+  </div>
+  <div class="blade-content">
+     <add-inpatient (closeAdmission)="closeInpatientAdmission()">
+        </add-inpatient>
+  </div>
+</div>
+}

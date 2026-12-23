@@ -1,0 +1,1536 @@
+/* 
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: #172554;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.section-heading p {
+  margin: 3px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.step-badge {
+  padding: 5px 10px;
+  color: #0e7c86;
+  background: #eaf6f6;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+
+.patient-search-area {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  overflow: visible;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-input.patient-lookup {
+  position: relative;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  flex: 0 0 400px;
+  width: 400px;
+  max-width: 100%;
+  min-width: 0;
+  height: 42px;
+  border: 1px solid #dbe2ea;
+  border-radius: 7px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.patient-lookup:focus-within {
+  border-color: #117f87;
+  box-shadow: 0 0 0 2px rgba(17, 127, 135, 0.1);
+}
+
+.patient-lookup > input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 12px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #1e293b;
+  font-size: 13px;
+}
+
+.patient-lookup > input::placeholder {
+  color: #94a3b8;
+}
+
+.patient-lookup > button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  flex-shrink: 0;
+  border: none;
+  background: #eaf6f6;
+  color: #117f87;
+  cursor: pointer;
+}
+
+.patient-lookup > button:hover:not(:disabled) {
+  background: #d6eeee;
+}
+
+.patient-lookup > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+.patient-search-panel {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  width: 520px;
+  max-width: min(520px, calc(100vw - 32px));
+  max-height: 350px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 9999;
+  background: #fff;
+  border: 1px solid #dbe2ea;
+  border-radius: 9px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.13);
+  box-sizing: border-box;
+}
+
+.patient-search-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 13px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.patient-search-header strong {
+  color: #172554;
+  font-size: 13px;
+}
+
+.patient-search-header button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.patient-search-header button:hover {
+  background: #e2e8f0;
+}
+
+.patient-search-table {
+  width: 100%;
+  overflow: visible;
+}
+
+.patient-search-table table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  white-space: normal;
+}
+
+.patient-search-table th,
+.patient-search-table td {
+  padding: 10px;
+  overflow-wrap: break-word;
+  text-align: left;
+}
+
+.patient-search-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.patient-search-table td {
+  color: #334155;
+  font-size: 12px;
+  border-top: 1px solid #edf2f7;
+}
+
+.patient-search-table tbody tr {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.patient-search-table tbody tr:hover {
+  background: #f0fdfa;
+}
+
+.patient-search-message {
+  padding: 22px 12px;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+
+
+.create-patient-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  min-height: 38px;
+  margin-left: auto;
+  padding: 0 13px;
+  color: #0e7c86;
+  background: #eaf6f6;
+  border: none;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 160ms ease;
+}
+
+.create-patient-btn:hover {
+  background: #d6eeee;
+}
+
+.create-patient-btn gho-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+
+.selected-patient {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 16px;
+  padding: 11px 12px;
+  background: #f0fdfa;
+  border-radius: 8px;
+}
+
+.patient-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: #0e7c86;
+  background: #d5f5ef;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.patient-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.patient-label {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.patient-info strong {
+  font-size: 16px;
+  color: #1e293b;
+}
+
+.patient-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.patient-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.patient-meta gho-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.clear-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: #64748b;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.clear-btn:hover {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+.next-step-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: #0e7c86;
+  font-size: 12px;
+}
+
+.next-step-placeholder gho-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+
+.referral-section {
+  margin-top: 24px;
+}
+
+.referral-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 1px solid #dbe2ea;
+  border-radius: 7px;
+  outline: none;
+  font-size: 14px;
+  color: #1e293b;
+  background: #fff;
+}
+
+.form-group input:focus {
+  border-color: #117f87;
+  box-shadow: 0 0 0 2px rgba(17, 127, 135, 0.1);
+}
+
+.form-group input::placeholder {
+  color: #94a3b8;
+}
+
+.referral-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+
+.continue-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 7px;
+  background: #117f87;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.continue-btn:hover:not(:disabled) {
+  background: #0d6870;
+}
+
+.continue-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+.external-lab-booking {
+  margin-top: 6px;
+  padding-top: 6px;
+}
+
+.booking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.booking-header h2 {
+  margin: 0;
+  color: #172554;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.booking-header p {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.booking-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  color: #117f87;
+  background: #eaf6f6;
+  border: none;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back-btn:hover {
+  background: #d6eeee;
+}
+
+.back-btn gho-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+
+.booking-patient-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  background: #f0fdfa;
+  border: 1px solid #ccfbf1;
+  border-radius: 9px;
+}
+
+.booking-patient-summary > gho-icon {
+  color: #117f87;
+}
+
+.booking-patient-summary div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.booking-patient-summary strong {
+  color: #134e4a;
+  font-size: 13px;
+}
+
+.booking-patient-summary span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+
+.department-section {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #dde5ef;
+  border-radius: 12px;
+}
+
+.empty-order {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  padding: 25px 15px;
+  color: #64748b;
+  text-align: center;
+}
+
+.empty-order gho-icon {
+  width: 36px;
+  height: 36px;
+  font-size: 36px;
+  color: #94a3b8;
+}
+
+.empty-order p {
+  margin: 10px 0 4px;
+  font-weight: 600;
+}
+
+.empty-order span {
+  font-size: 12px;
+}
+
+
+.prescription-container {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 12px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.prescription-container .azure-card {
+  min-width: 0;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #dde5ef;
+  border-radius: 9px;
+}
+
+.prescription-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.prescription-right .azure-card {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.prescription-orders {
+  overflow-x: auto;
+}
+
+.prescription-orders .azure-header {
+  padding: 10px;
+  color: #172554;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.prescription-orders table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.prescription-orders tr {
+  border-bottom: 1px solid #edf2f7;
+}
+
+.prescription-orders td {
+  padding: 9px 10px;
+  color: #334155;
+  font-size: 12px;
+}
+
+.prescription-orders .value {
+  color: #172554;
+  font-weight: 600;
+}
+
+.prescription-orders .icon-sm {
+  width: 35px;
+  text-align: center;
+}
+
+.prescription-orders .hand {
+  cursor: pointer;
+}
+
+.prescription-orders .red {
+  color: #dc2626;
+}
+
+.prescription-orders gho-icon {
+  vertical-align: middle;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.empty-prescription-orders {
+  padding: 20px 12px;
+  color: #94a3b8;
+  font-size: 12px;
+  text-align: center;
+}
+
+.prescription-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+
+.orders-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px;
+  border-top: 1px solid #e5eaf0;
+  margin-top: 10px;
+}
+
+.complete-order-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #0e7c86;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.complete-order-btn:hover {
+  background: #09666e;
+}
+
+.complete-order-btn:disabled {
+  background: #aebfc1;
+  cursor: not-allowed;
+}
+
+
+@media (max-width: 768px) {
+  .prescription-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .referral-form {
+    grid-template-columns: 1fr;
+  }
+
+  .patient-search-area {
+    flex-wrap: wrap;
+  }
+
+  .search-input.patient-lookup {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .patient-search-panel {
+    width: 100%;
+    max-width: calc(100vw - 32px);
+  }
+
+  .create-patient-btn {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .patient-search-area {
+    align-items: center;
+  }
+
+  .create-patient-btn {
+    width: 100%;
+  }
+
+  .booking-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .booking-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .department-section {
+    padding: 14px;
+  }
+
+  .patient-meta {
+    gap: 10px;
+  }
+} */ 
+
+:host {
+  --accent: #0b74c4;
+  --tint: #eaf4fc;
+  --line: #d8e0ea;
+  --ink: #14233b;
+  --soft: #5f6f86;
+
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.external-lab-container {
+  width: 100%;
+  min-width: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+gho-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+/* Steps */
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  color: var(--soft);
+}
+
+.steps li {
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+
+.steps .current {
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+/* Common Cards */
+
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.gap {
+  margin-top: 10px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  background: #f6f8fb;
+}
+
+.head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.muted {
+  color: var(--soft);
+  font-size: 12px;
+}
+
+.empty {
+  margin: 0;
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--soft);
+}
+
+/* Inputs and Buttons */
+
+.control {
+  width: 100%;
+  height: 36px;
+  min-width: 0;
+  padding: 0 10px;
+  border: 1px solid #c3cedc;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 400;
+  outline-offset: 1px;
+}
+
+.control:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn gho-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+/* Patient Finder */
+
+.finder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: end;
+  padding: 12px;
+}
+
+.finder label {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.finder .control {
+  width: 100%;
+  height: 36px;
+}
+
+/* Patient Search Results */
+
+.patient {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 1fr 1fr auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+}
+
+button.patient {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+button.patient:hover {
+  background: var(--tint);
+}
+
+.patient strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.patient span {
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.patient.columns {
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+  background: #f6f8fb;
+}
+
+.patient.columns span {
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.link {
+  color: var(--accent) !important;
+  font-weight: 600;
+  min-width: 44px;
+}
+
+.scroll {
+  max-height: 300px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* Selected Patient Banner */
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  background: var(--tint);
+  border: 1px solid #c5ddf2;
+  border-radius: 6px;
+}
+
+.banner div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.banner span {
+  color: var(--soft);
+  font-size: 11px;
+}
+
+.banner strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.change {
+  margin-left: auto;
+  height: 30px;
+}
+
+/* Referral Details */
+
+.referral-card {
+  margin-top: 10px;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 12px;
+}
+
+.form label {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.form .control {
+  width: 100%;
+  height: 36px;
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 12px 12px;
+}
+
+/* Pharmacy Booking */
+
+.department-section {
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #dde5ef;
+  border-radius: 8px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: #172554;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.section-heading p {
+  margin: 3px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.prescription-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Prescription Layout */
+
+.prescription-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+.prescription-container .azure-card {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #d8e0ea;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* Medicine List and Details: 50 / 50 */
+
+.prescription-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.medicine-card,
+.medicine-details-card {
+  display: flex;
+  flex-direction: column;
+  height: 590px;
+  min-height: 0;
+}
+
+/* Card Headers */
+
+.medicine-header,
+.prescription-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px;
+  background: #f6f8fb;
+  border-bottom: 1px solid #d8e0ea;
+  box-sizing: border-box;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.medicine-header h3 {
+  margin: 0;
+  color: #14233b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.medicine-header .muted {
+  color: #718096;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Medicine Search */
+
+.medicine-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin: 12px;
+  padding: 0 10px;
+  border: 1px solid #c3cedc;
+  border-radius: 4px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.medicine-search:focus-within {
+  border-color: #0b74c4;
+  box-shadow: 0 0 0 2px rgba(11, 116, 196, 0.08);
+}
+
+.medicine-search-input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #14233b;
+  font-size: 13px;
+}
+
+.medicine-search-input::placeholder {
+  color: #94a3b8;
+}
+
+.medicine-search gho-icon {
+  color: #718096;
+  flex-shrink: 0;
+}
+
+/* Medicine Table */
+
+.medicine-table {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.medicine-table-header,
+.medicine-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 85px;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 12px;
+}
+
+.medicine-table-header {
+  background: #f6f8fb;
+  color: #5f6f86;
+  font-size: 12px;
+  font-weight: 600;
+  border-top: 1px solid #e5eaf0;
+  border-bottom: 1px solid #d8e0ea;
+  flex-shrink: 0;
+}
+
+.medicine-table-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.medicine-row {
+  min-height: 43px;
+  box-sizing: border-box;
+  border-bottom: 1px solid #e9eef4;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.medicine-row:hover,
+.medicine-row.selected {
+  background: #eaf4fc;
+}
+
+.medicine-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #26364d;
+  font-size: 13px;
+}
+
+.select-medicine-btn {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #0b74c4;
+  border-radius: 4px;
+  background: #fff;
+  color: #0b74c4;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.select-medicine-btn:hover {
+  background: #0b74c4;
+  color: #fff;
+}
+
+.medicine-empty {
+  padding: 36px 12px;
+  text-align: center;
+  color: #718096;
+  font-size: 13px;
+}
+
+/* Medicine Pagination */
+
+.medicine-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid #d8e0ea;
+  background: #f6f8fb;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.medicine-pager label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: auto;
+  color: #5f6f86;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.medicine-pager select {
+  height: 30px;
+  padding: 0 5px;
+  border: 1px solid #c3cedc;
+  border-radius: 4px;
+  background: #fff;
+  color: #14233b;
+}
+
+.medicine-pager button {
+  padding: 6px 10px;
+  border: 1px solid #c3cedc;
+  border-radius: 4px;
+  background: #fff;
+  color: #26364d;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.medicine-pager button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Medicine Details */
+
+.medicine-details-content {
+  flex: 1;
+  min-height: 0;
+  padding: 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Full Width Orders */
+
+.prescription-orders {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 180px;
+}
+
+.order-count {
+  color: #718096;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.orders-content {
+  width: 100%;
+  flex: 1;
+  overflow-x: auto;
+}
+
+.prescription-order-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.prescription-order-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #e9eef4;
+  color: #334155;
+  font-size: 13px;
+}
+
+.prescription-order-table .order-heading {
+  background: #f6f8fb;
+  font-weight: 600;
+}
+
+.prescription-order-table .value {
+  color: #172554;
+}
+
+.prescription-order-table .icon-sm {
+  width: 36px;
+  text-align: center;
+}
+
+.prescription-order-table .hand {
+  cursor: pointer;
+}
+
+.prescription-order-table .red {
+  color: #dc2626;
+}
+
+.prescription-order-table gho-icon {
+  vertical-align: middle;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.orders-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  padding: 20px;
+  color: #718096;
+  text-align: center;
+  font-size: 13px;
+}
+
+.orders-empty gho-icon {
+  color: #94a3b8;
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.orders-empty p {
+  margin: 8px 0 0;
+}
+
+/* Complete Order */
+
+.complete-order-footer {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.complete-order-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: #117f87;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 160ms ease;
+}
+
+.complete-order-btn:hover {
+  background: #0d6970;
+  box-shadow: 0 3px 10px rgb(17 127 135 / 20%);
+}
+
+.complete-order-btn gho-icon {
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+}
+
+/* Empty Medicine List */
+
+.empty-order {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  padding: 25px 15px;
+  color: #64748b;
+  text-align: center;
+}
+
+.empty-order gho-icon {
+  width: 36px;
+  height: 36px;
+  font-size: 36px;
+  color: #94a3b8;
+}
+
+.empty-order p {
+  margin: 10px 0 4px;
+  font-weight: 600;
+}
+
+.empty-order span {
+  font-size: 12px;
+}
+
+/* Responsive */
+
+@media (max-width: 850px) {
+  .prescription-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .medicine-card,
+  .medicine-details-card {
+    height: 590px;
+  }
+}
+
+@media (max-width: 760px) {
+  .finder,
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .finder .btn {
+    width: 100%;
+  }
+
+  .banner {
+    gap: 12px 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .patient {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .patient.columns {
+    display: none;
+  }
+
+  button.patient > span:nth-child(2),
+  button.patient > span:nth-child(3) {
+    display: none;
+  }
+
+  .change {
+    margin-left: 0;
+  }
+
+  .foot .btn {
+    width: 100%;
+  }
+
+  .department-section {
+    padding: 12px;
+  }
+
+  .medicine-pager {
+    justify-content: center;
+  }
+
+  .medicine-pager label {
+    margin-right: 0;
+  }
+
+  .medicine-table-header,
+  .medicine-row {
+    grid-template-columns: minmax(0, 1fr) 70px;
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+}

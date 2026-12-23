@@ -1,0 +1,260 @@
+<div class="ia">
+
+  <!-- ===== sticky header: patient, status, scribe (same as ward round) ===== -->
+  <header class="ia-head">
+    <div class="ia-patient">
+      <span class="ia-avatar" aria-hidden="true">{{ initials() }}</span>
+      <div class="ia-id">
+        <div class="ia-name">{{ patientName() || patientId() }}</div>
+        <div class="ia-meta">
+          @if (ageSex()) { <span>{{ ageSex() }}</span> }
+          @if (ward() || bedNo()) { <span><gho-icon>bed</gho-icon>{{ ward() }}@if (bedNo()) { · Bed {{ bedNo() }} }</span> }
+          <span><gho-icon>badge</gho-icon>{{ patientId() }}</span>
+          @if (doctorName()) { <span><gho-icon>person</gho-icon>Dr. {{ doctorName() }}</span> }
+        </div>
+      </div>
+
+      <span class="ia-status" [class]="'ia-status ia-st-' + status().cls">
+        <gho-icon>{{ status().icon }}</gho-icon>{{ status().text }}
+        @if (status().cls === 'saved' && lastSaved()) { <small>{{ lastSaved() | date: 'h:mm a' }}</small> }
+      </span>
+
+      <gs-scribe-menu class="ia-scribe" [(encounterId)]="encounterId" [mode]="IntakeAssessment" [mrn]="patientId()"
+        [isvoiceexists]="isScribe()" [disabled]="locked()" (encounterCreated)="refresh($event)" (completed)="refresh($event)" />
+    </div>
+
+    @if (busy()) { <progress class="gho-bar" aria-label="Loading"></progress> }
+  </header>
+
+  <!-- ===== messages ===== -->
+  @if (!encounterId()) {
+    <div class="ia-note ia-info"><gho-icon>info</gho-icon>Start the encounter from the scribe menu to record with the scribe, or type the note and save.</div>
+  }
+  @if (signOff(); as so) {
+    <div class="ia-note ia-info"><gho-icon>verified</gho-icon>
+      Signed off@if (so.by) { by <strong>{{ so.by }}</strong> }@if (so.at) { on {{ so.at | date: 'MMM d, y · h:mm a' }} } — the intake assessment is read-only.</div>
+  } @else if (done()) {
+    <div class="ia-note ia-info"><gho-icon>lock</gho-icon>This encounter is completed — the intake assessment is read-only.</div>
+  }
+  @if (error()) {
+    <div class="ia-note ia-error" role="alert"><gho-icon>error</gho-icon><span>{{ error() }}</span>
+      <button class="gho-btn gho-btn-icon" type="button" (click)="error.set('')" aria-label="Dismiss"><gho-icon>close</gho-icon></button></div>
+  }
+  @if (message()) {
+    <div class="ia-note ia-ok" role="status"><gho-icon>check_circle</gho-icon><span>{{ message() }}</span></div>
+  }
+
+  @if (!(locked() && savedVitals().length)) {
+  <!-- ===== vitals at intake (gs-vitals-menu): BP, pulse, SpO₂, temperature, pain score, height, weight ===== -->
+  <section class="ia-card ia-vitals" [class.ia-ro-vitals]="locked()" [attr.inert]="locked() ? '' : null">
+    <gs-vitals-menu [patientId]="patientId()" [encounterId]="encounterId()" (postsave)="setvitalid($event)" />
+  </section>
+  }
+
+  <!-- ===== AI review + transcript ===== -->
+  @if (!locked() && (scribeCount() || transcript())) {
+    <section class="ia-ai">
+      @if (scribeCount()) {
+        <div class="ia-ai-row">
+          <gho-icon>auto_awesome</gho-icon>
+          <span><strong>{{ scribeCount() }}</strong> field(s) have scribe notes — shown in blue in each field title.</span>
+        </div>
+      }
+      @if (transcript()) {
+        <details class="ia-transcript">
+          <summary><gho-icon>subject</gho-icon>Transcript</summary>
+          <p>{{ transcript() }}</p>
+          <button class="gho-btn gho-btn-text" type="button" (click)="copyTranscript()"><gho-icon>content_copy</gho-icon>Copy</button>
+        </details>
+      }
+    </section>
+  }
+
+  @if (locked()) {
+  <!-- ===== read-only note (signed off / completed) ===== -->
+  <div class="ia-read">
+    @if (savedVitals().length) {
+      <section class="ia-rcard">
+        <h3 class="ia-rhead"><gho-icon>monitor_heart</gho-icon>Vitals
+          @if (data().VitalsAt) { <span class="ia-rtime"><gho-icon>schedule</gho-icon>{{ data().VitalsAt | date: 'MMM d, y · h:mm a' }}</span> }
+        </h3>
+        <div class="ia-vgrid">
+          @for (v of savedVitals(); track v.Key) {
+            <div class="ia-vital">
+              <div class="ia-rlabel">{{ v.Label }}</div>
+              <div class="ia-vcur">{{ v.Current }}@if (v.Unit) { <span class="ia-runit">{{ v.Unit }}</span> }</div>
+              @if (v.Previous) { <div class="ia-vprev">Previous {{ v.Previous }}</div> }
+            </div>
+          }
+        </div>
+      </section>
+    }
+    @for (sec of readView(); track sec.name) {
+      <section class="ia-rcard">
+        <h3 class="ia-rhead"><gho-icon>{{ sec.icon }}</gho-icon>{{ sec.name }}</h3>
+        <div class="ia-rgrid">
+          @for (f of sec.fields; track f.key) {
+            @let v = val(f.key);
+            @let ls = lines(v);
+            <div class="ia-ritem" [class.wide]="isWide(f, v)">
+              @if (!sameAsTitle(f.label, sec.name)) { <div class="ia-rlabel">{{ f.label }}</div> }
+            @if (f.type === 'choice') {
+              <div class="ia-rpills">@for (x of items(v); track $index) { <span class="ia-rpill">{{ x }}</span> }</div>
+            } @else if (ls.length > 1) {
+              <ul class="ia-rlist">@for (l of ls; track $index) { <li>{{ l }}</li> }</ul>
+            } @else {
+              <p class="ia-rval">{{ v }}@if (f.suffix) { <span class="ia-runit">{{ f.suffix }}</span> }</p>
+            }
+            </div>
+          }
+        </div>
+      </section>
+    } @empty {
+      @if (!savedVitals().length) { <div class="ia-rcard ia-rempty"><gho-icon>notes</gho-icon>Nothing was recorded in this note.</div> }
+    }
+  </div>
+  } @else {
+  <div class="ia-body">
+    <!-- ===== sections ===== -->
+    <div class="ia-sections">
+      @for (g of groups; track g.name) {
+        @let p = progress()[g.name];
+        <section class="ia-card">
+          <h3 class="ia-card-title">
+            <gho-icon>{{ g.icon }}</gho-icon>{{ g.name }}
+            <span class="ia-count" [class.complete]="p.filled === p.total">{{ p.filled }}/{{ p.total }}</span>
+          </h3>
+
+          <div class="ia-grid">
+            @for (f of fieldsOf(g.name); track f.key) {
+              @let v = data()[f.key];
+              @let src = sources()[f.key];
+              @let sc = scribe()[f.key];
+              <div class="ia-field" [class.wide]="f.type === 'area' || f.type === 'choice' || f.type === 'reasons' || !!sc">
+
+                <!-- title: label + scribed text in colour -->
+                <div class="ia-title">
+                  <span class="ia-label">{{ f.label }}@if (f.suffix) { <small>({{ f.suffix }})</small> }</span>
+                  @if (src) { <span class="ia-src" title="Entered manually">M</span> }
+                  @if (sc) {
+                    <span class="ia-scribed" title="From scribe (read-only)">
+                      <gho-icon aria-hidden="true">auto_awesome</gho-icon>{{ sc }}@if (f.suffix) { {{ ' ' + f.suffix }} }
+                    </span>
+                  }
+                </div>
+
+                @if (f.type === 'reasons') {
+                  <!-- reason for visit: compact text + search on one row, common reasons as chips -->
+                  <div class="ia-reason">
+                    <div class="ia-reason-row">
+                      <div class="gho-field ia-reason-text">
+                        <input class="gho-control" [placeholder]="f.placeholder ?? ''" [disabled]="locked()" [attr.aria-label]="f.label"
+                          [value]="v" (input)="setField(f.key, $any($event.target).value)">
+                        @if (v && !locked()) {
+                          <button type="button" class="gho-suffix gho-btn gho-btn-icon ia-clear" (click)="clearField(f.key)" aria-label="Clear reason for visit"><gho-icon>close</gho-icon></button>
+                        }
+                      </div>
+                      @if (!locked()) {
+                        <gho-suggest class="ia-reason-search" label="Search reasons" [(query)]="reasonSearch" [groups]="filteredReasons()" [chosen]="reasons()" (picked)="addReason($event)" />
+                      }
+                    </div>
+                    <div class="ia-reason-picks" aria-label="Common reasons">
+                      @for (p of reasonQuick; track p) {
+                        <button type="button" class="ia-pick" [class.on]="hasReason(p)" [attr.aria-pressed]="hasReason(p)"
+                          [disabled]="locked()" (click)="toggleReason(p)">{{ hasReason(p) ? '✓' : '+' }} {{ p }}</button>
+                      }
+                      @for (r of otherReasons(); track r) {
+                        <button type="button" class="ia-pick on" [disabled]="locked()" (click)="removeReason(r)"
+                          [attr.aria-label]="'Remove ' + r">✓ {{ r }} <gho-icon aria-hidden="true">close</gho-icon></button>
+                      }
+                    </div>
+                  </div>
+                } @else if (f.type === 'choice') {
+                  <div class="ia-choices" [class.compact]="f.compact" role="radiogroup" [attr.aria-label]="f.label">
+                    @for (o of f.options; track o) {
+                      <button type="button" role="radio" class="ia-choice" [class.on]="v === o"
+                        [attr.aria-checked]="v === o" [disabled]="locked()" (click)="pick(f, o)">
+                        @if (v === o) { <gho-icon>check</gho-icon> }{{ o }}
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <div class="gho-field">
+                    @switch (f.type) {
+                      @case ('area') {
+                        <textarea class="gho-autosize gho-control"
+                          [placeholder]="f.placeholder ?? ''" [disabled]="locked()" [attr.aria-label]="f.label"
+                          [value]="v" (input)="setField(f.key, $any($event.target).value)" rows="2" style="--min-rows: 2; --max-rows: 12"></textarea>
+                      }
+                      @case ('number') {
+                        <input class="gho-control" type="number" inputmode="numeric" min="0" [placeholder]="f.placeholder ?? ''"
+                          [disabled]="locked()" [attr.aria-label]="f.label" [value]="v" (input)="setField(f.key, $any($event.target).value)">
+                      }
+                      @default {
+                        <input class="gho-control" [placeholder]="f.placeholder ?? ''" [disabled]="locked()" [attr.aria-label]="f.label"
+                          [value]="v" (input)="setField(f.key, $any($event.target).value)">
+                      }
+                    }
+                    @if (f.suffix) { <span class="gho-suffix">{{ f.suffix }}</span> }
+                    @if (v && !locked()) {
+                      <button type="button" class="gho-suffix gho-btn gho-btn-icon ia-clear" (click)="clearField(f.key)"
+                        [attr.aria-label]="'Clear ' + f.label"><gho-icon>close</gho-icon></button>
+                    }
+                  </div>
+
+                  @if (f.quick && !locked()) {
+                    <div class="ia-quick">
+                      @for (q of f.quick; track q) {
+                        <button type="button" class="ia-chip" [class.on]="v.split(', ').includes(q)" (click)="pick(f, q)">{{ q }}</button>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- ===== sticky footer ===== -->
+  <footer class="ia-foot">
+    <span class="ia-foot-info">
+      {{ totalFilled() }} field(s) filled
+      @if (scribeCount() && !locked()) { · <span class="ia-ai-text">{{ scribeCount() }} from scribe</span> }
+      @if (dirty() && !locked()) { · <strong>unsaved changes</strong> }
+    </span>
+    @if (!locked()) { <span class="ia-hint">Ctrl + S</span> }
+    @if (!locked()) {
+      <button class="gho-btn gho-btn-filled" type="button" (click)="save()" [disabled]="!canSave()">
+      <gho-icon>save</gho-icon>Save assessment
+    </button>
+      <button type="button" class="gho-btn gho-btn-outline ia-signoff" (click)="signoff()" [disabled]="!canSignOff()">
+        <gho-icon>verified</gho-icon>Sign off
+      </button>
+    } @else {
+      <span class="ia-ro"><gho-icon>lock</gho-icon>Read-only</span>
+    }
+  </footer>
+</div>
+
+<!-- ===== sign off dialog ===== -->
+@if (confirmOpen()) {
+  <div class="ia-dlg-back" (click)="cancelSignOff()">
+    <div class="ia-dlg" role="alertdialog" aria-modal="true" aria-labelledby="ia-dlg-title" aria-describedby="ia-dlg-msg"
+         ghoModal (click)="$event.stopPropagation()">
+      <span class="ia-dlg-icon"><gho-icon>verified</gho-icon></span>
+      <h2 id="ia-dlg-title">Sign off {{ noteName }}?</h2>
+      <p id="ia-dlg-msg">Once signed off, this {{ noteName }} is locked and can't be edited. The vitals currently shown are saved with it.</p>
+
+      <div class="ia-dlg-actions">
+        <button type="button" class="gho-btn gho-btn-outline ia-dlg-cancel" (click)="cancelSignOff()">Cancel</button>
+        <button type="button" class="gho-btn gho-btn-filled ia-dlg-ok" data-autofocus [disabled]="signLoading()" (click)="confirmSignOff()">
+          <gho-icon>verified</gho-icon>Sign off
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,280 @@
+<div class="nn">
+
+  <!-- ===== sticky header: patient, status, scribe (same as ward round) ===== -->
+  <header class="nn-head">
+    <div class="nn-patient">
+      <span class="nn-avatar" aria-hidden="true">{{ initials() }}</span>
+      <div class="nn-id">
+        <div class="nn-name">{{ patientName() || patientId() }}</div>
+        <div class="nn-meta">
+          @if (ageSex()) { <span>{{ ageSex() }}</span> }
+          <span><gho-icon>badge</gho-icon>{{ patientId() }}</span>
+          @if (doctorName()) { <span><gho-icon>person</gho-icon>Dr. {{ doctorName() }}</span> }
+          <span><gho-icon>clinical_notes</gho-icon>Nurse note</span>
+        </div>
+      </div>
+
+      <span class="nn-status" [class]="'nn-status nn-st-' + status().cls">
+        <gho-icon>{{ status().icon }}</gho-icon>{{ status().text }}
+        @if (status().cls === 'saved' && lastSaved()) { <small>{{ lastSaved() | date: 'h:mm a' }}</small> }
+      </span>
+
+      <gs-scribe-menu class="nn-scribe" [(encounterId)]="encounterId" [mode]="NurseNoteMode" [mrn]="patientId()"
+        [isvoiceexists]="isScribe()" [disabled]="locked()" (encounterCreated)="refresh($event)" (completed)="refresh($event)" />
+    </div>
+
+    @if (busy()) { <progress class="gho-bar" aria-label="Loading"></progress> }
+  </header>
+
+  <!-- ===== messages ===== -->
+  @if (!encounterId()) {
+    <div class="nn-note nn-info"><gho-icon>info</gho-icon>Start the encounter from the scribe menu to record with the scribe, or type the note and save.</div>
+  }
+  @if (signOff(); as so) {
+    <div class="nn-note nn-info"><gho-icon>verified</gho-icon>
+      Signed off@if (so.by) { by <strong>{{ so.by }}</strong> }@if (so.at) { on {{ so.at | date: 'MMM d, y · h:mm a' }} } — the nurse note is read-only.</div>
+  } @else if (done()) {
+    <div class="nn-note nn-info"><gho-icon>lock</gho-icon>This encounter is completed — the nurse note is read-only.</div>
+  }
+  @if (error()) {
+    <div class="nn-note nn-error" role="alert"><gho-icon>error</gho-icon><span>{{ error() }}</span>
+      <button class="gho-btn gho-btn-icon" type="button" (click)="error.set('')" aria-label="Dismiss"><gho-icon>close</gho-icon></button></div>
+  }
+  @if (message()) {
+    <div class="nn-note nn-ok" role="status"><gho-icon>check_circle</gho-icon><span>{{ message() }}</span></div>
+  }
+
+  @if (!(locked() && savedVitals().length)) {
+  <!-- ===== vitals (gs-vitals-menu) ===== -->
+  <section class="nn-card nn-vitals" [class.nn-ro-vitals]="locked()" [attr.inert]="locked() ? '' : null">
+    <gs-vitals-menu [patientId]="patientId()" [encounterId]="encounterId()" (postsave)="setvitalid($event)" />
+  </section>
+  }
+
+  <!-- ===== AI review + transcript ===== -->
+  @if (!locked() && (scribeCount() || transcript())) {
+    <section class="nn-ai">
+      @if (scribeCount()) {
+        <div class="nn-ai-row">
+          <gho-icon>auto_awesome</gho-icon>
+          <span><strong>{{ scribeCount() }}</strong> field(s) have scribe notes — shown in blue in each field title.</span>
+        </div>
+      }
+      @if (transcript()) {
+        <details class="nn-transcript">
+          <summary><gho-icon>subject</gho-icon>Transcript</summary>
+          <p>{{ transcript() }}</p>
+          <button class="gho-btn gho-btn-text" type="button" (click)="copyTranscript()"><gho-icon>content_copy</gho-icon>Copy</button>
+        </details>
+      }
+    </section>
+  }
+
+  @if (locked()) {
+  <!-- ===== read-only note (signed off / completed) ===== -->
+  <div class="nn-read">
+    @if (savedVitals().length) {
+      <section class="nn-rcard">
+        <h3 class="nn-rhead"><gho-icon>monitor_heart</gho-icon>Vitals
+          @if (data().VitalsAt) { <span class="nn-rtime"><gho-icon>schedule</gho-icon>{{ data().VitalsAt | date: 'MMM d, y · h:mm a' }}</span> }
+        </h3>
+        <div class="nn-vgrid">
+          @for (v of savedVitals(); track v.Key) {
+            <div class="nn-vital">
+              <div class="nn-rlabel">{{ v.Label }}</div>
+              <div class="nn-vcur">{{ v.Current }}@if (v.Unit) { <span class="nn-runit">{{ v.Unit }}</span> }</div>
+              @if (v.Previous) { <div class="nn-vprev">Previous {{ v.Previous }}</div> }
+            </div>
+          }
+        </div>
+      </section>
+    }
+    @for (sec of readView(); track sec.name) {
+      <section class="nn-rcard">
+        <h3 class="nn-rhead"><gho-icon>{{ sec.icon }}</gho-icon>{{ sec.name }}</h3>
+        <div class="nn-rgrid">
+          @for (f of sec.fields; track f.key) {
+            @let v = val(f.key);
+            @let ls = lines(v);
+            <div class="nn-ritem" [class.wide]="isWide(f, v)">
+              @if (!sameAsTitle(f.label, sec.name)) { <div class="nn-rlabel">{{ f.label }}</div> }
+            @if (f.type === 'choice' || f.type === 'multi') {
+              <div class="nn-rpills">@for (x of items(v); track $index) { <span class="nn-rpill">{{ x }}</span> }</div>
+            } @else if (f.type === 'codes') {
+              <table class="nn-rcodes"><tbody>
+                @for (r of codeRows(f.key); track $index) { <tr><td>{{ r.code }}</td><td>{{ r.description }}</td></tr> }
+              </tbody></table>
+            } @else if (ls.length > 1) {
+              <ul class="nn-rlist">@for (l of ls; track $index) { <li>{{ l }}</li> }</ul>
+            } @else {
+              <p class="nn-rval">{{ v }}@if (f.suffix) { <span class="nn-runit">{{ f.suffix }}</span> }</p>
+            }
+            </div>
+          }
+        </div>
+      </section>
+    } @empty {
+      @if (!savedVitals().length) { <div class="nn-rcard nn-rempty"><gho-icon>notes</gho-icon>Nothing was recorded in this note.</div> }
+    }
+  </div>
+  } @else {
+  <div class="nn-body">
+    <!-- ===== sections ===== -->
+    <div class="nn-sections">
+      @for (g of groups; track g.name) {
+        @let p = progress()[g.name];
+        <section class="nn-card" [class.nn-two]="g.name === 'Plan'">
+          <h3 class="nn-card-title">
+            <gho-icon>{{ g.icon }}</gho-icon>{{ g.name }}
+            <span class="nn-count" [class.complete]="p.filled === p.total">{{ p.filled }}/{{ p.total }}</span>
+          </h3>
+
+          <div class="nn-grid">
+            @for (f of fieldsOf(g.name); track f.key) {
+              @let v = data()[f.key];
+              @let src = sources()[f.key];
+              @let sc = scribe()[f.key];
+              <div class="nn-field" [class.wide]="f.layout !== 'half'">
+
+                <!-- title: label + scribed text in colour -->
+                <div class="nn-title">
+                  <span class="nn-label">{{ f.label }}@if (f.suffix) { <small>({{ f.suffix }})</small> }</span>
+                  @if (src) { <span class="nn-src" title="Entered manually">M</span> }
+                  @if (sc) {
+                    <span class="nn-scribed" title="From scribe (read-only)">
+                      <gho-icon aria-hidden="true">auto_awesome</gho-icon>{{ sc }}@if (f.suffix && !sc.toLowerCase().includes(f.suffix.toLowerCase())) { {{ ' ' + f.suffix }} }
+                    </span>
+                  }
+                </div>
+
+                @if (f.type === 'multi') {
+                  <!-- several answers: toggle buttons on one row, wrapping on small screens -->
+                  <div class="nn-choices compact wrap" role="group" [attr.aria-label]="f.label">
+                    @for (o of f.options; track o) {
+                      <button type="button" class="nn-choice" [class.on]="isPicked(v, o)" [attr.aria-pressed]="isPicked(v, o)"
+                        [disabled]="locked()" (click)="pick(f, o)">
+                        @if (isPicked(v, o)) { <gho-icon>check</gho-icon> }{{ o }}
+                      </button>
+                    }
+                  </div>
+                } @else if (f.type === 'codes') {
+                  <!-- ICD-10: code + description rows -->
+                  <div class="nn-codes">
+                    @for (r of codeRows(f.key); track $index; let i = $index) {
+                      <div class="nn-code-row">
+                        <label class="gho-field nn-code">
+                          <span class="gho-field-label">Code</span>
+                          <input class="gho-control" [value]="r.code" [disabled]="locked()" placeholder="I10"
+                            [attr.aria-label]="f.label + ' code ' + (i + 1)" (input)="setCode(f.key, i, 'code', $any($event.target).value)">
+                        </label>
+                        <label class="gho-field nn-desc">
+                          <span class="gho-field-label">Description</span>
+                          <input class="gho-control" [value]="r.description" [disabled]="locked()" placeholder="Essential hypertension"
+                            [attr.aria-label]="f.label + ' description ' + (i + 1)" (input)="setCode(f.key, i, 'description', $any($event.target).value)">
+                        </label>
+                        @if (!locked()) {
+                          <button class="gho-btn gho-btn-icon" type="button" (click)="removeCodeRow(f.key, i)" [attr.aria-label]="'Remove ' + f.label + ' row ' + (i + 1)">
+                            <gho-icon>delete</gho-icon>
+                          </button>
+                        }
+                      </div>
+                    } @empty {
+                      <div class="nn-codes-empty">No codes added.</div>
+                    }
+                    @if (!locked()) {
+                      <button type="button" class="gho-btn gho-btn-outline nn-add" (click)="addCodeRow(f.key)"><gho-icon>add</gho-icon>Add code</button>
+                    }
+                  </div>
+                } @else if (f.type === 'choice') {
+                  <div class="nn-choices" [class.compact]="f.compact" role="radiogroup" [attr.aria-label]="f.label">
+                    @for (o of f.options; track o) {
+                      @let sev = severity(o);
+                      <button type="button" role="radio" class="nn-choice" [class.on]="v === o"
+                        [class.sev]="!!sev" [attr.data-sev]="sev"
+                        [attr.aria-checked]="v === o" [disabled]="locked()" (click)="pick(f, o)">
+                        @if (v === o) { <gho-icon>check</gho-icon> } @else if (sev) { <span class="nn-dot" aria-hidden="true"></span> }{{ o }}
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <div class="nn-input" [class.inline]="f.layout === 'inline'">
+                  <div class="gho-field">
+                    @switch (f.type) {
+                      @case ('area') {
+                        <textarea class="gho-autosize gho-control"
+                          [placeholder]="f.placeholder ?? ''" [disabled]="locked()" [attr.aria-label]="f.label"
+                          [value]="v" (input)="setField(f.key, $any($event.target).value)" rows="2" style="--min-rows: 2; --max-rows: 12"></textarea>
+                      }
+                      @case ('number') {
+                        <input class="gho-control" type="number" inputmode="numeric" min="0" [placeholder]="f.placeholder ?? ''"
+                          [disabled]="locked()" [attr.aria-label]="f.label" [value]="v" (input)="setField(f.key, $any($event.target).value)">
+                      }
+                      @default {
+                        <input class="gho-control" [placeholder]="f.placeholder ?? ''" [disabled]="locked()" [attr.aria-label]="f.label"
+                          [value]="v" (input)="setField(f.key, $any($event.target).value)">
+                      }
+                    }
+                    @if (f.suffix) { <span class="gho-suffix">{{ f.suffix }}</span> }
+                    @if (v && !locked()) {
+                      <button type="button" class="gho-suffix gho-btn gho-btn-icon nn-clear" (click)="clearField(f.key)"
+                        [attr.aria-label]="'Clear ' + f.label"><gho-icon>close</gho-icon></button>
+                    }
+                  </div>
+
+                  @if (f.quick && !locked()) {
+                    <div class="nn-quick">
+                      @for (q of f.quick; track q) {
+                        <button type="button" class="nn-chip" [class.on]="isPicked(v, q)" [attr.aria-pressed]="isPicked(v, q)" (click)="pick(f, q)">{{ q }}</button>
+                      }
+                    </div>
+                  }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- ===== sticky footer ===== -->
+  <footer class="nn-foot">
+    <span class="nn-foot-info">
+      {{ totalFilled() }} field(s) filled
+      @if (scribeCount() && !locked()) { · <span class="nn-ai-text">{{ scribeCount() }} from scribe</span> }
+      @if (dirty() && !locked()) { · <strong>unsaved changes</strong> }
+    </span>
+    @if (!locked()) { <span class="nn-hint">Ctrl + S</span> }
+    @if (!locked()) {
+      <button class="gho-btn gho-btn-filled" type="button" (click)="save()" [disabled]="!canSave()">
+      <gho-icon>save</gho-icon>Save note
+    </button>
+      <button type="button" class="gho-btn gho-btn-outline nn-signoff" (click)="signoff()" [disabled]="!canSignOff()">
+        <gho-icon>verified</gho-icon>Sign off
+      </button>
+    } @else {
+      <span class="nn-ro"><gho-icon>lock</gho-icon>Read-only</span>
+    }
+  </footer>
+</div>
+
+<!-- ===== sign off dialog ===== -->
+@if (confirmOpen()) {
+  <div class="nn-dlg-back" (click)="cancelSignOff()">
+    <div class="nn-dlg" role="alertdialog" aria-modal="true" aria-labelledby="nn-dlg-title" aria-describedby="nn-dlg-msg"
+         ghoModal (click)="$event.stopPropagation()">
+      <span class="nn-dlg-icon"><gho-icon>verified</gho-icon></span>
+      <h2 id="nn-dlg-title">Sign off {{ noteName }}?</h2>
+      <p id="nn-dlg-msg">Once signed off, this {{ noteName }} is locked and can't be edited. The vitals currently shown are saved with it.</p>
+
+      <div class="nn-dlg-actions">
+        <button type="button" class="gho-btn gho-btn-outline nn-dlg-cancel" (click)="cancelSignOff()">Cancel</button>
+        <button type="button" class="gho-btn gho-btn-filled nn-dlg-ok" data-autofocus [disabled]="signLoading()" (click)="confirmSignOff()">
+          <gho-icon>verified</gho-icon>Sign off
+        </button>
+      </div>
+    </div>
+  </div>
+}

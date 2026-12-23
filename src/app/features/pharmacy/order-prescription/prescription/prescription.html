@@ -1,0 +1,534 @@
+<div class="prescription-container">
+  <div class="prescription-top">
+    <div class="azure-card medicine-card">
+
+      <div class="medicine-header">
+        <div>
+          <h3>Medicines</h3>
+        </div>
+          <span class="muted">{{ filteredMedicines.length }} medicines available</span>
+      </div>
+
+      <div class="medicine-search">
+        <input type="search" class="medicine-search-input" placeholder="Search medicines..."
+          [(ngModel)]="medicineSearch" (ngModelChange)="medicinePage = 0" />
+        <gho-icon>search</gho-icon>
+      </div>
+
+      <div class="medicine-table">
+
+        <div class="medicine-table-header">
+          <span>Medicine Name</span>
+          <span>Action</span>
+        </div>
+
+        <div class="medicine-table-body">
+
+          @for (medicine of pagedMedicines; track medicine.ID) {
+          <div class="medicine-row" [class.selected]="selectedMedicineId === medicine.ID"
+            (click)="itemchanged(medicine)" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+            <span class="medicine-name">
+              {{ medicine.Medicine }}
+            </span>
+
+            <button type="button" class="select-medicine-btn" (click)="itemchanged(medicine); $event.stopPropagation()">
+              Select
+            </button>
+          </div>
+          } @empty {
+          <div class="medicine-empty">
+            @if (medicineSearch) {
+            No medicines found.
+            } @else {
+            No medicines available.
+            }
+          </div>
+          }
+
+        </div>
+
+        <div class="medicine-pager">
+
+          <label>
+            Rows
+            <select [(ngModel)]="medicinePageSize" (ngModelChange)="medicinePage = 0">
+              @for (size of pageSizes; track size) {
+              <option [ngValue]="size">{{ size }}</option>
+              }
+            </select>
+          </label>
+
+          <span>
+            Page {{ medicinePage + 1 }} of {{ medicinePageCount }}
+          </span>
+
+          <button type="button" [disabled]="medicinePage === 0" (click)="medicinePage = medicinePage - 1">
+            Previous
+          </button>
+
+          <button type="button" [disabled]="medicinePage + 1 >= medicinePageCount"
+            (click)="medicinePage = medicinePage + 1">
+            Next
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Add Medicine Details -->
+    <div class="azure-card medicine-details-card">
+
+      <div class="prescription-section-header">
+        <span>Add Medicine Details</span>
+      </div>
+
+      <div class="p10">
+        @if (dwVisible) {
+        <gho-dw [detailkey]="ordkey" (presave)="presave($event)" [handle]="entryhandle" [extvalues]="extvals"
+          tag="prescriptionorderdetail" savetext="Add to Prescription Order" [showcancel]="false" [key]="medicinekey"
+          (postsave)="postsave($event)">
+        </gho-dw>
+        }
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- BOTTOM SECTION: FULL WIDTH ORDERS -->
+  <div class="azure-card prescription-orders">
+
+    <div class="prescription-section-header">
+      <span>Orders</span>
+
+      <span class="order-count">
+        {{ dsitems.length }} orders
+      </span>
+    </div>
+
+    <div class="orders-content">
+
+      @if (dsitems?.length > 0) {
+
+      <table class="full-width prescription-order-table">
+
+        @for (i of dsitems; track i['i']) {
+
+        <tr class="order-heading">
+          <td class="value">{{ i['ii'] }}</td>
+
+          <td class="icon-sm hand">
+            <gho-icon>print</gho-icon>
+          </td>
+        </tr>
+
+        @if (i?.d?.length > 0) {
+        @for (dt of i['d']; track dt['i']) {
+
+        <tr class="order-detail-row">
+          <td>{{ dt['n'] }}</td>
+
+          <td class="icon-sm red hand">
+            <button type="button" class="gho-icon-btn" aria-label="Delete" (click)="del(dt['i'], i['i'])"><gho-icon class="red">delete_forever</gho-icon></button>
+          </td>
+        </tr>
+
+        }
+        }
+
+        }
+
+      </table>
+
+      } @else {
+
+      <div class="orders-empty">
+        <gho-icon>receipt_long</gho-icon>
+        <p>No medicines added yet.</p>
+      </div>
+
+      }
+
+    </div>
+
+  </div>
+
+  <!-- Complete Order -->
+  @if (dsitems?.length > 0) {
+  <div class="complete-order-footer">
+    <button type="button" class="complete-order-btn" (click)="completePrescriptionOrder()">
+      <gho-icon>check_circle</gho-icon>
+      Complete Prescription Order
+    </button>
+  </div>
+  }
+
+</div>
+
+<style>
+  /* Main Layout */
+
+  .prescription-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+
+  .prescription-container .azure-card {
+    background: #fff;
+    border: 1px solid #d8e0ea;
+    border-radius: 6px;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  /* Top 50 / 50 Layout */
+
+  .prescription-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  /* Medicine Card */
+
+  .medicine-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .medicine-header,
+  .prescription-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    min-height: 52px;
+    background: #f6f8fb;
+    border-bottom: 1px solid #d8e0ea;
+    font-size: 14px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .medicine-header h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #14233b;
+  }
+
+  .medicine-header gho-icon {
+    color: #0b74c4;
+  }
+
+  .muted {
+    color: #718096;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  /* Search */
+
+  .medicine-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px;
+    padding: 0 10px;
+    height: 40px;
+    flex-shrink: 0;
+    border: 1px solid #c3cedc;
+    border-radius: 4px;
+  }
+
+  .medicine-search-input {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+  }
+
+  .medicine-search gho-icon {
+    color: #718096;
+  }
+
+  /* Medicine Table */
+
+  .medicine-table {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .medicine-table-header,
+  .medicine-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 85px;
+    gap: 10px;
+    align-items: center;
+    padding: 9px 12px;
+  }
+
+  .medicine-table-header {
+    background: #f6f8fb;
+    color: #5f6f86;
+    font-size: 12px;
+    font-weight: 600;
+    border-top: 1px solid #e5eaf0;
+    border-bottom: 1px solid #d8e0ea;
+    flex-shrink: 0;
+  }
+
+  .medicine-table-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .medicine-row {
+    min-height: 43px;
+    border-bottom: 1px solid #e9eef4;
+    cursor: pointer;
+    transition: background 150ms ease;
+  }
+
+  .medicine-row:hover,
+  .medicine-row.selected {
+    background: #eaf4fc;
+  }
+
+  .medicine-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    color: #26364d;
+  }
+
+  .select-medicine-btn {
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid #0b74c4;
+    border-radius: 4px;
+    background: #fff;
+    color: #0b74c4;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .select-medicine-btn:hover {
+    background: #0b74c4;
+    color: #fff;
+  }
+
+  .medicine-empty {
+    padding: 36px 12px;
+    text-align: center;
+    color: #718096;
+    font-size: 13px;
+  }
+
+  /* Pagination */
+
+  .medicine-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid #d8e0ea;
+    background: #f6f8fb;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .medicine-pager label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-right: auto;
+  }
+
+  .medicine-pager select {
+    height: 30px;
+    border: 1px solid #c3cedc;
+    border-radius: 4px;
+    background: #fff;
+  }
+
+  .medicine-pager button {
+    padding: 6px 10px;
+    border: 1px solid #c3cedc;
+    border-radius: 4px;
+    background: #fff;
+    color: #26364d;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .medicine-pager button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+
+  .medicine-card {
+    display: flex;
+    flex-direction: column;
+    height: 590px;
+  }
+
+  .medicine-table-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .prescription-section-header {
+    color: #172554;
+  }
+
+  /* Full Width Orders */
+
+  .prescription-orders {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 180px;
+  }
+
+  .order-count {
+    color: #718096;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .orders-content {
+    width: 100%;
+    flex: 1;
+    overflow-x: auto;
+  }
+
+  .prescription-order-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .prescription-order-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #e9eef4;
+  }
+
+  .prescription-order-table .order-heading {
+    background: #f6f8fb;
+    font-weight: 600;
+  }
+
+  .prescription-order-table .order-detail-row td:first-child {
+    padding-left: 24px;
+  }
+
+  .prescription-order-table .icon-sm {
+    width: 36px;
+    text-align: center;
+  }
+
+  .orders-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+    padding: 20px;
+    text-align: center;
+    color: #718096;
+    font-size: 13px;
+  }
+
+  .orders-empty gho-icon {
+    color: #94a3b8;
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .orders-empty p {
+    margin: 8px 0 0;
+  }
+
+  /* Complete Order */
+
+  .complete-order-footer {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    padding: 4px 0;
+  }
+
+  .complete-order-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: #117f87;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 160ms ease;
+  }
+
+  .complete-order-btn:hover {
+    background: #0d6970;
+    box-shadow: 0 3px 10px rgb(17 127 135 / 20%);
+  }
+
+  .complete-order-btn gho-icon {
+    font-size: 19px;
+    width: 19px;
+    height: 19px;
+  }
+
+  /* Responsive */
+
+  @media (max-width: 850px) {
+    .prescription-top {
+      grid-template-columns: 1fr;
+    }
+
+    .medicine-card {
+      min-height: 450px;
+    }
+
+    .medicine-table-body {
+      max-height: 400px;
+    }
+  }
+
+  @media (max-width: 468px) {
+    .medicine-pager {
+      justify-content: center;
+    }
+
+    .medicine-pager label {
+      margin-right: 0;
+    }
+  }
+</style>

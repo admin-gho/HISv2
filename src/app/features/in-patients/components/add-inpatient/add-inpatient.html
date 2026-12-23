@@ -1,0 +1,267 @@
+<div class="admission-container">
+
+    <section class="admission-section">
+        @if (!selectedPatient) {
+        <div class="section-heading">
+            <div>
+                <h2>Patient Details</h2>
+                <p>Search for an existing patient or register a new patient.</p>
+            </div>
+            <span class="step-badge" [class.completed]="selectedPatient">Step 1</span>
+        </div>
+
+
+        <div class="patient-search-area">
+            <div class="search-input patient-lookup">
+                <input type="text" placeholder="Search patient name or phone number..." [(ngModel)]="patientSearchText"
+                    (keyup.enter)="searchPatients()" (focus)="patientSearchOpen = false" />
+
+                <button type="button" [disabled]="!patientSearchText.trim() || patientSearchLoading"
+                    (click)="searchPatients()" title="Search patients">
+                    <gho-icon>search</gho-icon>
+                </button>
+
+                @if (patientSearchOpen) {
+                <div class="patient-search-panel">
+                    <div class="patient-search-header">
+                        <strong>Search Results</strong>
+                        <button type="button" (click)="closePatientSearch()">
+                            <gho-icon>close</gho-icon>
+                        </button>
+                    </div>
+
+                    @if (patientSearchLoading) {
+                    <div class="patient-search-message">
+                        Loading patients...
+                    </div>
+                    } @else if (patientSearchResults.length > 0) {
+                    <div class="patient-search-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    @for (col of patientSearchColumns; track col) {
+                                    <th>{{ col }}</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (patient of patientSearchResults; track patient.ID) {
+                                <tr (click)="selectPatient(patient)">
+                                    @for (col of patientSearchColumns; track col) {
+                                    <td>{{ patient[col] }}</td>
+                                    }
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    } @else {
+                    <div class="patient-search-message">
+                        No patients found.
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+
+            <button type="button" class="create-patient-btn" (click)="openAddPatient()">
+                <gho-icon>person_add</gho-icon>
+                <span>Register New Patient</span>
+            </button>
+        </div>
+        }
+
+        @if (selectedPatient) {
+        <div class="selected-patient">
+            <div class="patient-icon">
+                <gho-icon>person</gho-icon>
+            </div>
+
+            <div class="patient-info">
+                <span class="patient-label">SELECTED PATIENT</span>
+
+                @if (isPatientLoading) {
+                <strong>Loading patient details...</strong>
+                } @else if (patientInfo?.ID) {
+                <div class="patient-details-row">
+                    <strong class="patient-name">{{ patientInfo?.Name }}</strong>
+
+                    <span class="patient-detail">
+                        <gho-icon>phone</gho-icon>
+                        {{ patientInfo?.Phone || '-' }}
+                    </span>
+
+                    <span class="patient-detail">
+                        <gho-icon>person_outline</gho-icon>
+                        {{ patientInfo?.Age ?? '-' }} Years
+                    </span>
+
+                    <span class="patient-detail">
+                        <gho-icon>calendar_today</gho-icon>
+                        {{ patientInfo?.DOB || '-' }}
+                    </span>
+                </div>
+                } @else {
+                <strong>Unable to load patient details</strong>
+                }
+            </div>
+
+            <button type="button" class="clear-btn" (click)="clearPatient()" title="Change patient">
+                <gho-icon>close</gho-icon>
+            </button>
+        </div>
+        }
+    </section>
+
+    @if (selectedPatient && !isPatientLoading && patientInfo?.ID) {
+    <section class="admission-section admission-details-section">
+        <div class="section-heading">
+            <div>
+                <h2>Admission Details</h2>
+                <p>Enter the patient's admission information.</p>
+            </div>
+            <span class="step-badge">Step 2</span>
+        </div>
+
+        <div class="admission-form">
+            <div class="form-group">
+                <label>Admitting Doctor <span class="required">*</span></label>
+                <select [(ngModel)]="admissionDetails.DoctorID" [disabled]="doctorsLoading">
+                    <option value="0">
+                        {{ doctorsLoading ? 'Loading doctors...' : 'Select Doctor' }}
+                    </option>
+                    @for (d of drs; track d['id']) {
+                    <option [value]="d['id']">
+                        {{ d['dr'] }}
+                    </option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Admission Date & Time <span class="required">*</span></label>
+                <input type="datetime-local" [(ngModel)]="admissionDetails.AdmissionDateTime" />
+            </div>
+
+            <div class="form-group full-width">
+                <label>Diagnosis <span class="required">*</span></label>
+                <textarea rows="3" placeholder="Enter diagnosis..." [(ngModel)]="admissionDetails.Diagnosis"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Bystander Name</label>
+                <input type="text" placeholder="Enter bystander name" [(ngModel)]="admissionDetails.BystanderName" />
+            </div>
+
+            <div class="form-group">
+                <label>Bystander Phone Number</label>
+                <input type="tel" maxlength="10" placeholder="Enter phone number"
+                    [(ngModel)]="admissionDetails.BystanderPhone" />
+            </div>
+        </div>
+    </section>
+
+    <section class="admission-section">
+        <div class="section-heading">
+            <div>
+                <h2>Room & Bed Allocation</h2>
+                <p>Select ward, room type and available bed.</p>
+            </div>
+            <span class="step-badge">Step 3</span>
+        </div>
+
+        <div class="admission-form">
+            <div class="form-group">
+                <label>Ward / Location <span class="required">*</span></label>
+                <select [(ngModel)]="admissionDetails.Ward" (ngModelChange)="onWardChange()"
+                    [disabled]="roomsLoading || !rooms.length">
+                    <option value="">
+                        {{ roomsLoading ? 'Loading locations...' : 'Select ward' }}
+                    </option>
+                    @for (location of availableLocations; track location.LocationID) {
+                    <option [value]="location.LocationID">
+                        {{ location.LocationName }}
+                    </option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Room Type <span class="required">*</span></label>
+                <select [(ngModel)]="admissionDetails.RoomCategory" (ngModelChange)="onBedTypeChange()"
+                    [disabled]="!admissionDetails.Ward">
+                    <option value="">Select room type</option>
+                    @for (type of availableBedTypes; track type) {
+                    <option [value]="type">
+                        {{ getBedTypeLabel(type) }}
+                    </option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Available Bed <span class="required">*</span></label>
+                <select [(ngModel)]="admissionDetails.Bed" (ngModelChange)="onBedChange($event)"
+                    [disabled]="!admissionDetails.RoomCategory">
+                    <option value="">Select available bed</option>
+                    @for (bed of filteredBeds; track bed.BedID) {
+                    <option [value]="bed.BedID">
+                        {{ bed.BedNo }}
+                    </option>
+                    }
+                </select>
+
+                @if (admissionDetails.RoomCategory && filteredBeds.length === 0) {
+                <small class="text-red-500">
+                    No vacant beds available.
+                </small>
+                }
+            </div>
+
+            @if (admissionDetails.Bed) {
+            <div class="form-group">
+                <label>Selected Bed Number</label>
+                <input type="text" [value]="admissionDetails.Room" readonly />
+            </div>
+            }
+        </div>
+
+        @if (!roomsLoading && rooms.length === 0) {
+        <div class="patient-search-message">
+            No vacant beds available.
+        </div>
+        }
+    </section>
+
+    <div class="admission-actions">
+        <button type="button" class="cancel-btn" (click)="resetAdmission()">
+            <gho-icon>refresh</gho-icon>
+            Reset
+        </button>
+
+        <button type="button" class="admit-btn" [disabled]="!canSubmitAdmission || isSubmitting"
+            (click)="submitAdmission()">
+            @if (isSubmitting) {
+            <gho-icon>hourglass_empty</gho-icon>
+            Admitting...
+            } @else {
+            <gho-icon>check_circle</gho-icon>
+            Admit Patient
+            }
+        </button>
+    </div>
+    }
+</div>
+
+@if (isEdit) {
+<div class="azure-blade-xl" [class.open]="isEdit">
+    <div class="azure-header edit-header">
+        <span class="gho-label">Register New Patient</span>
+        <gho-icon (click)="closeEdit()">close</gho-icon>
+    </div>
+    <div class="blade-content">
+        <gho-dw #editoj (closeedit)="closeEdit()" (saveSuccess)="onPatientSaveSuccess($event)">
+        </gho-dw>
+    </div>
+</div>
+}

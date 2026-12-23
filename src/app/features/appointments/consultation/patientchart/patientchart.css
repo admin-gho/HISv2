@@ -1,0 +1,434 @@
+.two-col {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+ 
+  > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+ 
+  @media (max-width: 600px) {
+    flex-direction: column;
+  }
+}
+
+.tile-card
+{
+  padding-bottom: 20px !important;
+}
+
+* { box-sizing: border-box; }
+
+.patient-chart {
+  width: 100%;
+  padding: 18px;
+  background:
+    radial-gradient(circle at top right, rgba(55,164,255,.08), transparent 28%),
+    #f6f9fc;
+}
+
+.patient-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid #e5edf5;
+  border-radius: 16px;
+  box-shadow: 0 7px 24px rgba(27,61,96,.06);
+}
+
+.avatar {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(145deg,#0e8de5,#0b6fc2);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.patient-main { flex: 1; min-width: 0; }
+
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.name-row h2 {
+  margin: 0;
+  color: #102847;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #087a53;
+  background: #e9faf3;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.patient-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 16px;
+  margin-top: 7px;
+  color: #64758a;
+  font-size: 13px;
+}
+
+.patient-meta strong { color: #34485f; }
+
+.blood-group {
+  min-width: 135px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 18px;
+  border-left: 1px solid #e6edf5;
+}
+
+.blood-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #cf233c;
+  background: #fff0f2;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.blood-group small,
+.blood-group strong { display: block; }
+
+.blood-group small {
+  color: #78889a;
+  font-size: 11px;
+}
+
+.blood-group strong {
+  margin-top: 2px;
+  color: #cf233c;
+  font-size: 18px;
+}
+
+
+
+.vitals-card { margin-bottom: 16px; }
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.card-header.compact {
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.card-header h3 {
+  margin: 0;
+  color: #163252;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.card-header p {
+  margin: 4px 0 0;
+  color: #8390a0;
+  font-size: 12px;
+}
+
+.recorded-at {
+  padding: 6px 9px;
+  border-radius: 8px;
+  color: #58708b;
+  background: #f3f7fb;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.clinical-metrics {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 11px;
+  margin-top: 11px;
+}
+
+.metric {
+  padding: 12px 14px;
+  border: 1px solid #e4edf5;
+  border-radius: 12px;
+  background: #fbfdff;
+}
+
+.metric span,.metric strong,.metric small { display:block; }
+.metric span { color:#65778c; font-size:11px; }
+.metric strong { margin-top:3px; color:#193350; font-size:20px; }
+.metric small { margin-top:1px; color:#8491a1; font-size:10px; }
+
+.two-column {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+  height: calc(100vh - 64px) !important;
+}
+
+.count {
+  min-width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: #176ba8;
+  background: #eaf5fd;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.count.danger { color:#bb3043; background:#ffedf0; }
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.allergy-tag {
+  color: #9e2e41;
+  background: #fff1f3;
+  border: 1px solid #f8dce2;
+}
+
+.tag-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d73d56;
+}
+
+.list { border-top:1px solid #eef3f7; }
+
+.list-row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:48px;
+  padding:8px 2px;
+  border-bottom:1px solid #eef3f7;
+}
+
+.list-row:last-child { border-bottom:0; }
+
+.row-icon {
+  width:32px;
+  height:32px;
+  display:grid;
+  place-items:center;
+  border-radius:9px;
+  font-size:11px;
+  font-weight:800;
+}
+
+.medication-icon { color:#106bb3; background:#eaf5fd; }
+.row-main strong { color:#293f58; font-size:12px; font-weight:600; }
+
+.data-table {
+  overflow:hidden;
+  border:1px solid #e7edf4;
+  border-radius:11px;
+}
+
+.table-head,.table-row {
+  display:grid;
+  grid-template-columns:145px 1fr;
+  gap:12px;
+  align-items:center;
+  min-height:42px;
+  padding:0 12px;
+}
+
+.lab-table .table-head,
+.lab-table .table-row {
+  grid-template-columns:120px 1fr 1fr;
+}
+
+.table-head {
+  color:#6a7a8d;
+  background:#f5f9fc;
+  border-bottom:1px solid #e7edf4;
+  font-size:10px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+
+.table-row {
+  color:#44586f;
+  border-bottom:1px solid #eef3f7;
+  font-size:12px;
+}
+
+.table-row:last-child { border-bottom:0; }
+.table-row strong { color:#263e58; font-size:12px; font-weight:600; }
+.table-row .date { color:#66798e; }
+
+.document-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+
+.document-card {
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  text-align:left;
+  border:1px solid #e5edf5;
+  border-radius:12px;
+  background:#fbfdff;
+  cursor:pointer;
+  transition:.18s ease;
+}
+
+.document-card:not(.disabled):hover {
+  transform:translateY(-1px);
+  border-color:#b9ddf7;
+  box-shadow:0 8px 20px rgba(29,101,154,.08);
+}
+
+.document-card.disabled { cursor:default; opacity:.62; }
+
+.document-icon {
+  width:40px;
+  height:40px;
+  flex:0 0 40px;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  color:#d84747;
+  background:#fff0f0;
+}
+
+.document-icon span { font-size:9px; font-weight:800; }
+
+.document-info { min-width:0; flex:1; }
+
+.document-info strong,
+.document-info span {
+  display:block;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.document-info strong { color:#2d455f; font-size:12px; font-weight:600; }
+.document-info span { margin-top:3px; color:#8390a0; font-size:10px; }
+.document-arrow { color:#1686d7; font-size:16px; }
+
+.empty-state {
+  display:grid;
+  place-items:center;
+  min-height:120px;
+  padding:20px;
+  color:#8a97a6;
+  border:1px dashed #dce5ed;
+  border-radius:12px;
+  background:#fbfdff;
+  font-size:12px;
+}
+
+.empty-state.small { min-height:78px; }
+
+@media (max-width:1050px) {
+  .vitals-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .document-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+@media (max-width:760px) {
+  .patient-chart { padding:10px; }
+  .patient-summary { align-items:flex-start; padding:14px; }
+  .blood-group { display:none; }
+  .two-column { grid-template-columns:1fr; }
+  .clinical-metrics { grid-template-columns:1fr; }
+  .document-grid { grid-template-columns:1fr; }
+
+  .table-head,.table-row { grid-template-columns:110px 1fr; }
+
+  .lab-table .table-head,
+  .lab-table .table-row { grid-template-columns:95px 1fr; }
+
+  .lab-table .table-head span:nth-child(3),
+  .lab-table .table-row span:nth-child(3) { display:none; }
+}
+
+@media (max-width:520px) {
+  .patient-summary { gap:11px; }
+
+  .avatar {
+    width:46px;
+    height:46px;
+    flex-basis:46px;
+    font-size:16px;
+  }
+
+  .name-row {
+    align-items:flex-start;
+    flex-direction:column;
+    gap:5px;
+  }
+
+  .name-row h2 { font-size:18px; }
+  .patient-meta { gap:6px 10px; }
+  .card { padding:13px; }
+
+  .card-header { flex-direction:column; }
+
+  .vitals-grid {
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+
+  .vital {
+    min-height:86px;
+    gap:8px;
+    padding:10px;
+  }
+
+  .vital-icon {
+    width:33px;
+    height:33px;
+    flex-basis:33px;
+    font-size:11px;
+  }
+
+  .vital strong { font-size:17px; }
+  .vital span,.vital small { font-size:10px; }
+}

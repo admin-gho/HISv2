@@ -1,0 +1,77 @@
+<div class="ec-container">
+
+  <div class="ec-header">
+    <h2>Emergency Contacts</h2>
+    <p class="ec-subtext">Add at least one person we can reach in case of an emergency.</p>
+  </div>
+
+  <table class="ec-table">
+    <thead>
+      <tr>
+        <th>Full Name</th>
+        <th>Phone</th>
+        <th>Relationship</th>
+        <th class="ec-action-col"></th>
+      </tr>
+    </thead>
+    <tbody>
+       @for (contact of contacts; track contact) {
+      <tr >
+        <td>
+          <input
+            type="text"
+            [(ngModel)]="contact.fullName"
+            placeholder="Full name"
+            class="ec-input" />
+        </td>
+        <td>
+          <input
+            type="tel"
+            [(ngModel)]="contact.phone"
+            placeholder="Phone number"
+            class="ec-input" />
+        </td>
+        <td>
+          <select
+            [(ngModel)]="contact.relationship"
+            class="ec-input">
+            <option value="" disabled selected>Select relationship</option>
+            <option *ngFor="let option of relationshipOptions" [value]="option">
+              {{ option }}
+            </option>
+          </select>
+        </td>
+        <td class="ec-action-col">
+          <button
+            type="button"
+            class="ec-remove-btn"
+           
+            [disabled]="contacts.length === 1"
+            title="Remove contact">
+            &times;
+          </button>
+        </td>
+      </tr>
+    }
+    </tbody>
+  </table>
+
+  <button type="button" class="ec-add-btn" (click)="addContact()">
+    + Add contact
+  </button>
+
+  <div class="ec-footer">
+    <div class="ec-messages">
+      <span class="ec-error" *ngIf="saveError">{{ saveError }}</span>
+      <span class="ec-success" *ngIf="saveMessage">{{ saveMessage }}</span>
+    </div>
+    <button
+      type="button"
+      class="ec-save-btn"
+      (click)="save()"
+      [disabled]="isSaving">
+      {{ isSaving ? 'Saving…' : 'Save contacts' }}
+    </button>
+  </div>
+
+</div>

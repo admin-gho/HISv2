@@ -1,0 +1,125 @@
+/* ===== Header card ===== */
+.hd {
+  display: flex;
+  flex-direction: row;
+  /* overrides the column layout from .g-card */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 10px 20px;
+}
+
+.hd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+/* Name and details */
+.hd-id {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.hd-id h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+  color: #0a3a66;
+}
+
+.hd-meta,
+.hd-meta a {
+  color: #44586d;
+  text-decoration: none;
+}
+
+.hd-meta strong,
+.hd-edit {
+  color: #0b5cad;
+}
+
+/* Signature box */
+.hd-sign {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 8px 8px 14px;
+  border: 1px dashed #a9bfd5;
+  border-radius: 10px;
+}
+
+.hd-sign>gho-icon {
+  flex: none;
+  color: #0b5cad;
+}
+
+.hd-sign-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.hd-sign-text span {
+  font-size: 13px;
+  color: #52667a;
+}
+
+/* ===== Change password blade ===== */
+.ed-pw {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+/* Input with the show/hide button inside it */
+.ed-pw-input {
+  position: relative;
+  display: block;
+}
+
+.ed-pw-input input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 44px;
+}
+
+.ed-pw-input button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 44px;
+  border: 0;
+  background: none;
+  color: #52667a;
+  cursor: pointer;
+}
+
+/* Messages under the fields */
+.ed-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #52667a;
+}
+
+.ed-hint.bad {
+  color: #a8281e;
+}
+
+.ed-hint.ok {
+  color: #0d6039;
+}
+
+.ed-hint gho-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.ed-pw-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}

@@ -1,0 +1,42 @@
+<div class="dt" [class.with-time]="showTime">
+  <div #field class="dt-field" [class.open]="isOpen()"
+       tabindex="0" role="button" aria-haspopup="dialog" [attr.aria-expanded]="isOpen()"
+       [attr.aria-label]="(row?.['n'] || 'Date') + (display ? ': ' + display : '')"
+       (click)="open()" (keydown.enter)="open()" (keydown.space)="$event.preventDefault(); open()" (keydown.arrowdown)="open()">
+    <gho-icon class="dt-ic">{{ isBirth ? 'cake' : 'calendar_month' }}</gho-icon>
+    <span class="dt-text" [class.ph]="!display">{{ display || (isBirth ? 'Date of birth' : 'Pick a date') }}</span>
+    @if (hasValue) {
+      <span class="dt-clear" role="button" aria-label="Clear date" title="Clear" (click)="clear($event)"><gho-icon>close</gho-icon></span>
+    }
+  </div>
+
+  @if (showTime) {
+    <div class="dt-time" role="group" aria-label="Time" (click)="$event.preventDefault()">
+      <gho-icon class="dt-ic">schedule</gho-icon>
+      <select aria-label="Hour" (change)="setTime('hh', $any($event.target).value)">
+        @for (h of hours; track h) { <option [value]="h" [selected]="h == hh">{{ h }}</option> }
+      </select>
+      <span class="dt-colon">:</span>
+      <select aria-label="Minute" (change)="setTime('mm', $any($event.target).value)">
+        @for (m of minutes; track m) { <option [value]="m" [selected]="m == mm">{{ m }}</option> }
+      </select>
+      <div class="dt-ampm">
+        @for (p of periods; track p) {
+          <button type="button" [class.on]="p == am" [attr.aria-pressed]="p == am" (click)="setTime('am', p)">{{ p }}</button>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+<gho-pop modal [anchor]="field" [(open)]="isOpen">
+  @if (isOpen()) {
+  <div class="dt-panel" role="dialog" [attr.aria-label]="row?.['n'] || 'Choose date'">
+    @if (isBirth) {
+      <gho-dob [value]="selectedDate" (picked)="dateChanged($event)" />
+    } @else {
+      <gho-cal [value]="selectedDate" (picked)="dateChanged($event)" />
+    }
+  </div>
+  }
+</gho-pop>

@@ -1,0 +1,65 @@
+
+.date-card{
+  display: flex;
+  gap: 10px;
+}
+
+.date-picker {
+    width: 350px;
+}
+
+.refresh-aptBtn {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--prx-border);
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  padding: 1px;
+}
+
+.refresh-aptBtn gho-icon {
+  font-size: 24px;
+}
+
+.create-btn {
+    height: 45px;             
+    padding: 0 20px;
+    border-radius: 6px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+}
+
+.create-btn:hover {
+    background: #1d4ed8;
+}
+
+::ng-deep .azure-tabs .gho-tabs-body {
+  overflow: hidden !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+::ng-deep .azure-tabs .gho-tab-panel {
+  overflow: hidden !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+::ng-deep .azure-tabs .gho-tab-panel {
+  overflow: hidden !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}

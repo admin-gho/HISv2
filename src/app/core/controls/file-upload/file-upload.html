@@ -1,0 +1,253 @@
+<div class="file-upload-wrapper" [class.compact]="compact">
+    @if (mode === 'avatar' || mode === 'both' || mode === 'all') {
+    <div class="avatar-container">
+        <div class="avatar-circle">
+            @if (previewUrl) {
+            <img [src]="previewUrl" alt="Profile Photo" class="avatar-img" />
+            } @else {
+            <gho-icon>person</gho-icon>
+            }
+        </div>
+        <input #imageInput type="file" accept="image/*" [multiple]="isMulti" [attr.capture]="captureMode"
+            style="display:none" (change)="onFileSelected($event)" />
+
+        @if (showCameraIcon) {
+        <gho-menu label="Change photo">
+        <button trigger type="button" class="avatar-upload-btn" [class.uploading]="isUploading" [disabled]="isUploading"
+            [title]="isUploading ? 'Uploading...' : 'Change Photo'">
+            <gho-icon>{{ isUploading ? 'sync' : 'photo_camera' }}</gho-icon>
+        </button>
+            <button type="button" role="menuitem" class="gho-menu-item action-btn" (click)="openCameraFromMenu()">
+                <gho-icon>photo_camera</gho-icon>
+                <span>Take Photo</span>
+            </button>
+
+            <button type="button" role="menuitem" class="gho-menu-item action-btn" (click)="triggerCapture(null, imageInput)">
+                <gho-icon>folder</gho-icon>
+                <span>Upload Photo</span>
+            </button>
+
+        </gho-menu>
+        }
+    </div>
+    }
+
+    @if (mode === 'action-buttons' || mode === 'both' || mode === 'all') {
+    <div class="photo-picker">
+        <div class="photo-wrapper">
+
+            <!-- Round image -->
+            <div class="photo-circle" [class.uploading]="isUploading">
+                @if (previewUrl) {
+                <img [src]="previewUrl" alt="Profile Photo" class="photo-img" />
+                } @else {
+                <gho-icon class="photo-placeholder">person</gho-icon>
+                }
+
+                @if (isUploading) {
+                <div class="photo-loader">
+                    <gho-icon class="spinning">sync</gho-icon>
+                </div>
+                }
+            </div>
+
+            <input #actionImageInput type="file" accept="image/*" [multiple]="isMulti" [attr.capture]="captureMode"
+                style="display:none" (change)="onFileSelected($event)" />
+
+            <!-- Icons on the avatar -->
+            <button type="button" class="photo-badge camera" [disabled]="isUploading" title="Take Photo"
+                (click)="triggerCapture('user', actionImageInput)">
+                <gho-icon>photo_camera</gho-icon>
+            </button>
+
+            <button type="button" class="photo-badge upload" [disabled]="isUploading" title="Upload Photo"
+                (click)="triggerCapture(null, actionImageInput)">
+                <gho-icon>file_upload</gho-icon>
+            </button>
+
+        </div>
+    </div>
+    }
+    @if (mode === 'document' || mode === 'both' || mode === 'all') {
+    <div class="document-upload-section">
+        @if (uploadedFiles.length === 0) {
+
+        @if (compact) {
+        <!-- Small button: click or drop a file on it -->
+        <button type="button" class="upload-btn" [class.dragover]="isDragOver" [disabled]="isUploading"
+            (click)="compactInput.click()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+            (drop)="onDrop($event)">
+            {{ isUploading ? 'Uploading…' : 'Upload' }}
+        </button>
+        <input #compactInput type="file" [accept]="allowedTypes" [multiple]="false" style="display:none"
+            (change)="onFileSelected($event)" />
+
+        } @else {
+        <!-- Large drop box (default) -->
+        <div class="section-header">
+            <h4>Attachments</h4>
+        </div>
+        <div class="dropzone" [class.dragover]="isDragOver" [class.disabled]="isUploading"
+            (click)="!isUploading && docInput.click()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+            (drop)="onDrop($event)" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+            <input #docInput type="file" [accept]="allowedTypes" [multiple]="false" style="display:none"
+                (change)="onFileSelected($event)" />
+            @if (isUploading) {
+            <gho-icon class="dropzone-icon spinning">
+                sync
+            </gho-icon>
+
+            <span class="dropzone-text">
+                Uploading file&hellip;
+            </span>
+
+            } @else {
+
+            <gho-icon class="dropzone-icon">
+                cloud_upload
+            </gho-icon>
+
+            <span class="dropzone-text">
+                <strong>Click to upload</strong> or drag and drop
+            </span>
+
+            <span class="dropzone-hint">
+                {{ allowedTypesHint }}
+            </span>
+
+            }
+
+        </div>
+
+        }
+
+        }
+
+        @if (uploadedFiles.length > 0) {
+
+        @for (file of uploadedFiles; track file.name; let i = $index) {
+
+        <div class="uploaded-file-card">
+            <div class="file-thumb" (click)="previewFile(file)" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+
+                @if (file.previewUrl) {
+
+                <img [src]="file.previewUrl" alt="" />
+
+                } @else {
+
+                <gho-icon>
+                    {{ getFileIcon(file.name) }}
+                </gho-icon>
+
+                }
+
+            </div>
+
+            <!-- File information -->
+            <div class="file-meta" (click)="previewFile(file)">
+
+                <span class="file-name" [title]="file.name">
+
+                    {{ file.name }}
+
+                </span>
+
+                <span class="file-size">
+                    {{ formatFileSize(file.size) }}
+                </span>
+
+            </div>
+
+            <!-- Three dot menu -->
+            <gho-menu label="File actions" align="end">
+            <button trigger type="button" class="file-menu-btn" title="More options" aria-label="More options">
+
+                <gho-icon>
+                    more_vert
+                </gho-icon>
+
+            </button>
+
+                <!-- Preview -->
+                <button type="button" role="menuitem" class="gho-menu-item" (click)="previewFile(file)">
+
+                    <gho-icon>
+                        visibility
+                    </gho-icon>
+
+                    <span>Preview</span>
+
+                </button>
+
+                <button type="button" role="menuitem" class="gho-menu-item" (click)="replaceFile(replaceInput)">
+
+                    <gho-icon>
+                        sync
+                    </gho-icon>
+
+                    <span>Replace</span>
+
+                </button>
+
+                <!-- Remove -->
+                <button type="button" role="menuitem" class="gho-menu-item" (click)="removeFile(i, $event)">
+
+                    <gho-icon>
+                        delete
+                    </gho-icon>
+
+                    <span>Remove</span>
+
+                </button>
+
+            </gho-menu>
+
+            <!-- Hidden input used by Replace -->
+            <input #replaceInput type="file" [accept]="allowedTypes" [multiple]="false" style="display:none"
+                (change)="onReplaceSelected($event, i)" />
+
+        </div>
+
+        }
+
+        }
+
+    </div>
+
+    }
+</div>
+
+<!-- Live Camera Modal -->
+@if (showCameraModal) {
+<div class="camera-overlay" (click)="closeCameraModal()">
+    <div class="camera-content" (click)="$event.stopPropagation()">
+        <video #videoElement autoplay playsinline muted></video>
+
+        <div class="camera-controls">
+            <button type="button" class="camera-btn switch" title="Switch Camera" (click)="switchCamera()">
+                <gho-icon>flip_camera_ios</gho-icon>
+            </button>
+
+            <button type="button" class="camera-btn shutter" title="Capture" (click)="capturePhoto()">
+                <gho-icon>camera</gho-icon>
+            </button>
+
+            <button type="button" class="camera-btn cancel" title="Cancel" (click)="closeCameraModal()">
+                <gho-icon>close</gho-icon>
+            </button>
+        </div>
+    </div>
+</div>
+}
+
+@if (previewImageUrl) {
+<div class="lightbox-overlay" (click)="closePreview()">
+    <div class="lightbox-content" (click)="$event.stopPropagation()">
+        <button type="button" class="lightbox-close" title="Close" (click)="closePreview()">
+            <gho-icon>close</gho-icon>
+        </button>
+        <img [src]="previewImageUrl" alt="Preview" />
+    </div>
+</div>
+}

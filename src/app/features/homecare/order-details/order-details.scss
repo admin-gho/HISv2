@@ -1,0 +1,676 @@
+.details-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+}
+
+/* ========================================= */
+/* LEFT COLUMN */
+/* ========================================= */
+
+.details-left {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  gap: 16px;
+}
+
+/* ========================================= */
+/* ADD REMARKS */
+/* ========================================= */
+
+.booking-remarks {
+  width: 100%;
+  min-width: 0;
+}
+
+/* ========================================= */
+/* RIGHT COLUMN */
+/* ========================================= */
+
+.booking-side {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+.booking-tracker {
+  height: 100%;
+}
+
+/* ========================================= */
+/* BADGE */
+/* ========================================= */
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &-checked-in {
+    background-color: #dcfce7;
+    color: #15803d;
+  }
+
+  &-arrived {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  &-pending {
+    background-color: #fef3c7;
+    color: #b45309;
+  }
+
+  &-cancelled {
+    background-color: #fecec7;
+    color: #cf0c0c;
+  }
+
+  &-danger {
+    background-color: #fecec7;
+    color: #cf0c0c;
+  }
+}
+
+/* ========================================= */
+/* BOOKING CARD */
+/* ========================================= */
+
+.booking-card {
+  box-sizing: border-box;
+
+  width: 100%;
+  min-width: 0;
+
+  border-radius: 10px;
+  background: var(--prx-surface);
+
+  overflow: hidden;
+
+  font-size: 13px;
+
+  * {
+    box-sizing: border-box;
+  }
+
+  /* ======================================= */
+  /* HEADER */
+  /* ======================================= */
+
+  &__header {
+    display: flex;
+    flex-wrap: nowrap;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  /* ======================================= */
+  /* IDENTITY */
+  /* ======================================= */
+
+  &__identity {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  &__identity-text {
+    min-width: 0;
+  }
+
+  /* ======================================= */
+  /* AVATAR */
+  /* ======================================= */
+
+  &__avatar {
+    flex-shrink: 0;
+
+    width: 32px;
+    height: 32px;
+
+    border-radius: 50%;
+
+    background: var(--prx-blue-100);
+    color: var(--prx-blue-600);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    line-height: 1;
+
+    &-image {
+      width: 100%;
+      height: 100%;
+
+      display: block;
+
+      object-fit: cover;
+      border-radius: 50%;
+    }
+  }
+
+  /* ======================================= */
+  /* PATIENT NAME */
+  /* ======================================= */
+
+  &__name {
+    margin: 0;
+
+    font-size: 13.5px;
+    font-weight: 600;
+
+    line-height: 1.2;
+
+    /* MAIN TEXT - NOT MUTED */
+    color: var(--prx-text);
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ======================================= */
+  /* REQUEST ID */
+  /* ======================================= */
+
+  &__meta {
+    margin: 1px 0 0;
+
+    font-size: 11px;
+
+    /* MAIN TEXT */
+    color: var(--prx-text);
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ======================================= */
+  /* BODY */
+  /* ======================================= */
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    padding: 0 12px 10px;
+
+    min-width: 0;
+  }
+
+  /* ======================================= */
+  /* CHIPS */
+  /* ======================================= */
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* ======================================= */
+  /* AMOUNT */
+  /* ======================================= */
+
+  &__amount {
+    display: flex;
+    flex-wrap: nowrap;
+
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    padding-top: 6px;
+
+    border-top: 1px dashed var(--prx-border);
+  }
+
+  &__amount-label {
+    display: flex;
+    flex-direction: column;
+
+    gap: 1px;
+
+    min-width: 0;
+
+    .title {
+      font-size: 12.5px;
+      font-weight: 700;
+
+      color: var(--prx-text);
+    }
+
+    .sub {
+      font-size: 10px;
+      font-weight: 400;
+
+      color: var(--prx-text);
+
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  &__amount-value {
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    color: var(--prx-text);
+
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ======================================= */
+  /* FOOTER */
+  /* ======================================= */
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding-top: 6px;
+
+    border-top: 1px dashed var(--prx-border);
+  }
+
+  &__remarks {
+    display: flex;
+    flex-direction: column;
+
+    gap: 2px;
+
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 6px;
+
+    flex-shrink: 0;
+  }
+}
+
+/* ========================================= */
+/* REMARKS */
+/* ========================================= */
+
+.remarks-label {
+  font-size: 10.5px;
+
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+
+  /* LABEL CAN REMAIN MUTED */
+  color: var(--label-color);
+}
+
+.remarks-text {
+  font-size: 11.5px;
+  line-height: 1.4;
+
+  /* MAIN CONTENT - NOT MUTED */
+  color: var(--prx-text);
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ========================================= */
+/* CHIP */
+/* ========================================= */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 4px;
+
+  padding: 3px 8px;
+
+  border-radius: 6px;
+
+  background: var(--prx-blue-050);
+
+  font-size: 11px;
+  font-weight: 500;
+
+  /* MAIN CHIP TEXT */
+  color: var(--prx-text);
+
+  white-space: nowrap;
+
+  gho-icon {
+    font-size: 13px;
+
+    width: 13px;
+    height: 13px;
+
+    line-height: 13px;
+
+    color: var(--prx-blue-600);
+  }
+}
+
+/* ========================================= */
+/* REQUEST ID HIGHLIGHT */
+/* ========================================= */
+
+.highlight-text {
+  color: var(--prx-blue-900);
+  font-weight: 600;
+}
+
+/* ========================================= */
+/* SMALL BADGE */
+/* ========================================= */
+
+.badge-sm {
+  padding: 1px 6px;
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* ========================================= */
+/* ADDRESS */
+/* ========================================= */
+
+.booking-card__address {
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 8px;
+
+  padding: 7px 0;
+
+  border-top: 1px dashed var(--prx-border);
+  border-bottom: 1px dashed var(--prx-border);
+
+  > gho-icon {
+    flex-shrink: 0;
+
+    width: 16px;
+    height: 16px;
+
+    font-size: 16px;
+    line-height: 16px;
+
+    color: var(--prx-blue-600);
+
+    margin-top: 2px;
+  }
+}
+
+.booking-card__address-content {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 3px;
+
+  min-width: 0;
+
+  flex: 1;
+}
+
+/* ADDRESS LABEL */
+
+.address-label {
+  font-size: 10.5px;
+
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+
+  color: var(--label-color);
+}
+
+/* ADDRESS BUTTON */
+
+.address-link {
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 5px;
+
+  width: 100%;
+
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  /* IMPORTANT */
+  color: var(--prx-text);
+}
+
+/* ADDRESS VALUE */
+
+.address-text {
+  flex: 1;
+
+  font-size: 11.5px;
+  line-height: 1.4;
+
+  /* MAIN TEXT - NOT MUTED */
+  color: var(--prx-text);
+
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* OPEN MAP ICON */
+
+.address-link > gho-icon {
+  flex-shrink: 0;
+
+  width: 15px;
+  height: 15px;
+
+  font-size: 15px;
+  line-height: 15px;
+
+  color: var(--prx-blue-600);
+
+  margin-top: 1px;
+}
+
+/* ADDRESS HOVER */
+
+.address-link:hover .address-text {
+  text-decoration: underline;
+
+  color: var(--prx-blue-600);
+}
+
+/* DISABLED ADDRESS */
+
+.address-link:disabled {
+  cursor: default;
+}
+
+.address-link:disabled .address-text {
+  color: var(--prx-text);
+}
+
+.address-link:disabled > gho-icon {
+  display: none;
+}
+
+/* ========================================= */
+/* ACTION BUTTONS */
+/* ========================================= */
+
+.action-btn {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  height: 32px;
+
+  padding: 0 12px;
+
+  border: 1px solid var(--prx-border);
+
+  border-radius: 8px;
+
+  background-color: var(--prx-surface);
+
+  color: var(--prx-blue-700);
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease-in-out,
+    border-color 0.15s ease-in-out,
+    color 0.15s ease-in-out;
+
+  padding-left: 10px !important;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  line-height: 1;
+
+  gho-icon {
+    font-size: 16px !important;
+
+    width: 16px !important;
+    height: 16px !important;
+
+    line-height: 16px !important;
+
+    margin: 0 !important;
+
+    flex-shrink: 0;
+
+    display: inline-block;
+  }
+
+  &:hover {
+    border-color: var(--prx-blue-600);
+
+    background-color: var(--prx-blue-050);
+
+    color: var(--prx-blue-600);
+  }
+
+  &.action-btn-danger {
+    border-color: var(--prx-danger);
+
+    color: var(--prx-danger);
+
+    &:hover {
+      border-color: var(--prx-danger);
+
+      background-color: var(--prx-danger);
+
+      color: var(--prx-surface);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* ========================================= */
+/* PATIENT CARD */
+/* ========================================= */
+
+.patient-card {
+  display: flex;
+
+  align-items: center;
+
+  gap: 18px;
+
+  padding: 8px;
+
+  background: var(--prx-surface);
+
+  border-radius: 12px;
+}
+
+/* ========================================= */
+/* BUTTON LABEL */
+/* ========================================= */
+
+
+/* ========================================= */
+/* RESPONSIVE */
+/* ========================================= */
+
+@media (max-width: 768px) {
+  .details-section {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-side {
+    height: auto;
+  }
+
+  .booking-tracker {
+    height: auto;
+  }
+
+  .booking-card__footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .booking-card__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

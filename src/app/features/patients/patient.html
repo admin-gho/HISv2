@@ -1,0 +1,160 @@
+<gho-tabs class="azure-tabs pt-tabs" [selectedIndex]="idx()" (selectedIndexChange)="idx.set($event)">
+  <!-- ===== search ===== -->
+  <gho-tab>
+    <ng-template ghoTabLabel><gho-icon>search</gho-icon>Search</ng-template>
+
+    <div class="pt">
+      <div class="pt-head">
+        <div>
+          <h1>Find a patient</h1>
+          <p>Search by name, phone or date of birth before registering someone new.</p>
+        </div>
+        <button type="button" class="pt-new" (click)="newPatient()"><gho-icon>person_add</gho-icon><span>New patient</span></button>
+      </div>
+
+      <form class="pt-panel" (submit)="$event.preventDefault(); search()">
+        <label class="pt-f pt-grow">
+          <span>Name or phone</span>
+          <span class="pt-box">
+            <gho-icon>search</gho-icon>
+            <input type="search" autocomplete="off" placeholder="e.g. Jaison or 2483961573" [value]="query()"
+              (input)="query.set($any($event.target).value)">
+            @if (query()) {
+              <button type="button" class="pt-x" (click)="query.set('')" aria-label="Clear name or phone"><gho-icon>close</gho-icon></button>
+            }
+          </span>
+        </label>
+        <div class="pt-f pt-fd">
+          <span id="pt-dob-label">Date of birth</span>
+          <span class="pt-box pt-dob" [class.open]="dobOpen()">
+            <button #dobBtn type="button" class="pt-dob-btn" aria-haspopup="dialog" [attr.aria-expanded]="dobOpen()"
+              [attr.aria-label]="'Date of birth' + (dobDate() ? ': ' + (dobDate() | date: 'd MMM y') : ', not set')" (click)="dobOpen.set(!dobOpen())">
+              <gho-icon>cake</gho-icon>
+              <span [class.ph]="!dobDate()">{{ dobDate() ? (dobDate() | date: 'd MMM y') : 'Year, month, day' }}</span>
+            </button>
+            @if (dob()) {
+              <button type="button" class="pt-x" (click)="dob.set(''); dobBtn.focus()" aria-label="Clear date of birth"><gho-icon>close</gho-icon></button>
+            }
+          </span>
+          <gho-pop modal [anchor]="dobBtn" [(open)]="dobOpen">
+            @if (dobOpen()) {
+              <div class="gho-pop-panel" role="dialog" aria-modal="true" aria-label="Date of birth">
+                <gho-dob [value]="dobDate()" (picked)="setDob($event)" />
+              </div>
+            }
+          </gho-pop>
+        </div>
+        <button type="submit" class="pt-go" [disabled]="!canSearch() || loading()"><gho-icon>search</gho-icon><span>Search</span></button>
+        <div class="pt-side">
+          <div class="pt-f pt-gf">
+            <span id="pt-g-label">Gender</span>
+            <div class="pt-seg" role="radiogroup" aria-labelledby="pt-g-label">
+              <span class="pt-seg-icon" aria-hidden="true"><gho-icon>filter_list</gho-icon></span>
+              @for (g of genders; track g.value) {
+                <button type="button" role="radio" [class.on]="gender() === g.value" [attr.aria-checked]="gender() === g.value" (click)="gender.set(g.value)">
+                  <gho-icon aria-hidden="true">{{ g.icon }}</gho-icon>{{ g.value }}
+                </button>
+              }
+            </div>
+          </div>
+          <button type="button" class="gho-btn gho-btn-outline pt-light" (click)="clearSearch()">Clear</button>
+        </div>
+      </form>
+
+      @if (loading()) { <progress class="gho-bar pt-bar" aria-label="Loading"></progress> }
+      @if (error()) {
+        <div class="pt-error" role="alert"><gho-icon>error_outline</gho-icon><span>{{ error() }}</span>
+          <button class="gho-btn gho-btn-text" type="button" (click)="search()">Retry</button></div>
+      }
+
+      @if (searched()) {
+        <div class="pt-results">
+          <div class="pt-count">
+            <span><b>{{ results().length }} {{ results().length === 1 ? 'patient' : 'patients' }}</b> match “{{ lastQuery() }}”@if (gender() !== 'All') { · {{ gender() }} }</span>
+            <button type="button" class="gho-btn gho-btn-outline pt-light pt-sm" (click)="search()" [disabled]="loading()"><gho-icon>refresh</gho-icon>Refresh</button>
+          </div>
+
+          @if (results().length) {
+            <div class="pt-scroll">
+              <table class="pt-table">
+                <thead>
+                  <tr>
+                    <th scope="col" style="width: 27%">Patient</th>
+                    <th scope="col" style="width: 8%">Age</th>
+                    <th scope="col" style="width: 9%">Gender</th>
+                    <th scope="col" style="width: 15%">Date of birth</th>
+                    <th scope="col" style="width: 14%">Phone</th>
+                    <th scope="col" style="width: 13%">Country</th>
+                    <th scope="col" style="width: 14%" class="pt-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of results(); track r.id || $index; let first = $first) {
+                    @let p = parts(r.name);
+                    <tr [class.sel]="r.id === patientid()" (dblclick)="getp(r.id)">
+                      <th scope="row">
+                        <span class="pt-who">
+                          <span class="pt-av" [attr.data-g]="g(r.gender)" aria-hidden="true">{{ initials(title(r.name)) }}</span>
+                          <span class="pt-name">{{ p.pre }}@if (p.hit) {<mark>{{ p.hit }}</mark>}{{ p.post }}</span>
+                        </span>
+                      </th>
+                      <td data-label="Age">{{ r.age || '—' }}</td>
+                      <td data-label="Gender">{{ r.gender || '—' }}</td>
+                      <td data-label="Date of birth">{{ isDate(r.birthDate) ? (r.birthDate | date: 'MMM d, y') : (r.birthDate || '—') }}</td>
+                      <td class="pt-num" data-label="Phone">{{ phone(r) || '—' }}</td>
+                      <td data-label="Country">{{ r.country || '—' }}</td>
+                      <td class="pt-right pt-cell-acts">
+                        <span class="pt-row-acts">
+                          <button type="button" class="pt-open" [class.primary]="first" (click)="getp(r.id)" [attr.aria-label]="'Open ' + title(r.name)">Open</button>
+                          <button type="button" class="pt-book" (click)="bookAppointment.emit(r)" [attr.aria-label]="'Book an appointment for ' + title(r.name)">Book</button>
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else if (!loading() && !error()) {
+            <div class="pt-empty">
+              <span class="pt-empty-icon"><gho-icon>person_search</gho-icon></span>
+              <b>No patients match “{{ lastQuery() }}”</b>
+              <span>Check the spelling, try the phone number, or register them.</span>
+            </div>
+          }
+
+          <p class="pt-foot">Not the right person? <button type="button" class="pt-link" (click)="newPatient()">Register a new patient</button> with these details.</p>
+        </div>
+      } @else {
+        <div class="pt-start">
+          <gho-icon>badge</gho-icon>
+          <span>Enter a name, phone number or date of birth and press <b>Search</b>.</span>
+        </div>
+      }
+    </div>
+  </gho-tab>
+
+  <!-- ===== patient ===== -->
+  <gho-tab [disabled]="patientid() === '0'">
+    <ng-template ghoTabLabel><gho-icon>article_person</gho-icon>Patient</ng-template>
+    <!-- rebuilt for each patient: nothing of the previous one stays, and its late replies are dropped -->
+    @for (id of [patientid()]; track id) {
+    <div class="appt-layout">
+      <patient-info-vertical [patid]="id" />
+      <main class="patient-main">
+        <patient-overview [patID]="id" />
+      </main>
+    </div>
+    }
+  </gho-tab>
+</gho-tabs>
+
+<!-- ===== new patient editor ===== -->
+<div class="azure-blade" [class.open]="blade()">
+  <div class="azure-header edit-header">
+    <span class="pt-blade-title">New patient</span>
+    <button class="gho-btn gho-btn-icon" type="button" (click)="blade.set(false)" aria-label="Close"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #editoj (closeedit)="blade.set(false)" (saveSuccess)="onPatientSaved($event)" />
+  </div>
+</div>

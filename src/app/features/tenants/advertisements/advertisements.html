@@ -1,0 +1,114 @@
+<div class="ad">
+
+  <!-- ================= header ================= -->
+  <header class="ad-head">
+    <div class="ad-title">
+      <span class="ad-title-icon"><gho-icon>campaign</gho-icon></span>
+      <div><h2>Advertisements</h2><span>{{ counts().active }} active · {{ counts().scheduled }} scheduled</span></div>
+    </div>
+    <div class="ad-tools">
+      <label class="ad-search">
+        <gho-icon>search</gho-icon>
+        <input type="search" placeholder="Search advertisements" [value]="query()" (input)="query.set($any($event.target).value)" />
+      </label>
+      <button type="button" class="ad-icon-btn" (click)="load()" [disabled]="loading()" aria-label="Refresh" title="Refresh">
+        <gho-icon [class.spin]="loading()">refresh</gho-icon>
+      </button>
+      <button type="button" class="ad-add" (click)="openAdEdit('xx')" aria-label="New advertisement"><gho-icon>add</gho-icon><span>New advertisement</span></button>
+    </div>
+  </header>
+
+  <!-- ================= status tabs ================= -->
+  <nav class="ad-tabs" role="tablist" aria-label="Filter by status">
+    @for (t of tabs; track t.key) {
+      @if (t.key === 'all' || counts()[t.key]) {
+        <button type="button" role="tab" class="ad-tab" [attr.data-state]="t.key" [class.on]="state() === t.key"
+                [attr.aria-selected]="state() === t.key" (click)="setState(t.key)">
+          @if (t.key !== 'all') { <i class="ad-dot"></i> }{{ t.label }}<span>{{ counts()[t.key] }}</span>
+        </button>
+      }
+    }
+  </nav>
+
+  @if (error()) {
+    <div class="ad-error" role="alert">
+      <gho-icon>error_outline</gho-icon><span>{{ error() }}</span>
+      <button type="button" class="ad-text-btn" (click)="load()">Try again</button>
+    </div>
+  }
+
+  <!-- ================= cards ================= -->
+  @if (loading() && !rows().length) {
+    <div class="ad-grid">@for (n of [1,2,3,4]; track n) { <div class="ad-skel"></div> }</div>
+  } @else if (shown().length) {
+    <div class="ad-grid" [class.dim]="loading()">
+      @for (a of shown(); track a.id) {
+        <article class="ad-card" [attr.data-state]="a.state">
+          <button type="button" class="ad-card-btn" (click)="openAdEdit(a.id)" [attr.aria-label]="'Edit ' + a.title">
+            <div class="ad-media">
+              @if (a.img) {
+                <img [src]="a.img" alt="" loading="lazy" (error)="imgFailed(a)" />
+              } @else {
+                <span class="ad-ph"><gho-icon>campaign</gho-icon></span>
+              }
+              <span class="ad-state"><i class="ad-dot"></i>{{ stateLabel(a.state) }}</span>
+            </div>
+            <div class="ad-body">
+              <h3>{{ a.title }}</h3>
+              @if (a.text) { <p>{{ a.text }}</p> }
+              @if (a.startText || a.endText) {
+                <div class="ad-dates">
+                  <gho-icon>date_range</gho-icon>
+                  <span>{{ a.startText || '…' }} – {{ a.endText || 'no end date' }}</span>
+                </div>
+              }
+              @if (timing(a)) { <div class="ad-timing">{{ timing(a) }}</div> }
+              @if (a.meta.length) {
+                <dl class="ad-meta">
+                  @for (m of a.meta; track m.k) { <div><dt>{{ m.k }}</dt><dd>{{ m.v }}</dd></div> }
+                </dl>
+              }
+            </div>
+            <span class="ad-edit"><gho-icon>edit</gho-icon>Edit</span>
+          </button>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="ad-empty">
+      <gho-icon>campaign</gho-icon>
+      @if (rows().length) {
+        <strong>No advertisements match</strong>
+        <button type="button" class="ad-text-btn" (click)="clearFilters()">Clear filters</button>
+      } @else {
+        <strong>No advertisements yet</strong>
+        <span>Create one to show it to patients in the app.</span>
+        <button type="button" class="ad-add" (click)="openAdEdit('xx')"><gho-icon>add</gho-icon>New advertisement</button>
+      }
+    </div>
+  }
+</div>
+
+<!-- ================= edit blade (same form and attachments as before) ================= -->
+<div class="azure-blade" [class.open]="isLeave()">
+  <div class="azure-header edit-header">
+    <span class="gho-label">{{ edittitle() }}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeBlade()"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #leaveedit (closeedit)="closeBlade()" (saveSuccess)="onSaveSuccess($event)"></gho-dw>
+
+    @if (activeEditTag() === 'tenantad') {
+      <section class="ad-files">
+        <h4><gho-icon>attach_file</gho-icon>Images &amp; files</h4>
+        @if (currentAdKey()) {
+          <app-file-upload mode="document" [detailKey]="currentAdKey()!" documentTypeId="52" [isMulti]="true"
+                           (uploadCompleted)="onAdFileUploadCompleted($event)">
+          </app-file-upload>
+        } @else {
+          <p class="ad-note"><gho-icon>info</gho-icon>Save the advertisement first, then add images and files here.</p>
+        }
+      </section>
+    }
+  </div>
+</div>

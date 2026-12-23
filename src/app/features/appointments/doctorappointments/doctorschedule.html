@@ -1,0 +1,105 @@
+<div class="main-layout">
+  <aside class="left-panel">
+    <div class="side-card p10">
+      <table class="w100">
+        <tr>
+          <td class="title-icon "><gho-icon>calendar_month</gho-icon></td>
+          <td class="center"><span class="title"> Appointments</span><br>
+            <span class="subtitle">{{formatDate(selectedDate())}}</span>
+          </td>
+          <td class="hand"><gho-icon title="Add new Appointment" (click)="createAppointment.emit()">add</gho-icon>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="calendar-card">
+      <gho-cal [value]="selectedDate()" (picked)="calendarChanged($event)" />
+    </div>
+
+    @if(appointments().length > 0)
+    {
+    <div class="side-card">
+      <div class="side-title">
+        <gho-icon>event_note</gho-icon>
+        <span>Summary</span>
+      </div>
+
+      <button type="button" class="summary-item" (click)="setfilter('','')">
+        <span class="summary-icon all">
+          <gho-icon>arrow_right</gho-icon>
+        </span>
+        <span>Total Appointments</span>
+        <strong>{{totalCount()}}</strong>
+      </button>
+
+      @for (st of statusCounts(); track st.status) {
+      <button type="button" class="summary-item" (click)="setfilter('',st.status)">
+        <span class="summary-icon all">
+          <gho-icon>arrow_right</gho-icon>
+        </span>
+        <span>{{ st.status }}</span>
+        <strong>{{st.count}}</strong>
+      </button>
+      }
+    </div>
+
+    <div class="side-card">
+      <div class="side-title">
+        <gho-icon>stethoscope</gho-icon>
+        <span>Doctors </span>
+      </div>
+
+      @for (dc of doctorCounts(); track dc.doctor) {
+      <button type="button" class="quick-filter" (click)="setfilter('Doctor',dc.doctor)">
+        <span>{{ dc.doctor }}</span>
+        <strong>{{ dc.count }}</strong>
+      </button>
+      }
+    </div>
+    }
+  </aside>
+
+  <!-- RIGHT CONTENT -->
+  <main class="content-panel">
+    <!-- FILTER TOOLBAR -->
+    <div class="filter-bar pt10">
+      <div class="gho-field search-field">
+        <gho-icon class="gho-prefix">filter_alt</gho-icon>
+        <input class="gho-control" placeholder="Filter patient name, doctor or any status..." [ngModel]="filtertext()"
+          (keyup)="filtertext.set($any($event.target).value)" />
+      </div>
+      <button class="gho-btn gho-btn-icon refresh-button" title="Clear filters" (click)="
+            filtertext.set('')">
+        <gho-icon class="red">filter_alt_off</gho-icon>
+      </button>
+
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card">
+      @if (loading) {
+      <div class="loading-container">
+        <div><gho-spinner [diameter]="60"></gho-spinner></div>
+      </div>
+      }
+      @else {erterterter
+      <gho-table [ds]="appointments()" [allowadd]="true" [showtitle]="true" [dataoninit]="false" [perpagecount]="20"
+        [rowonclick]="true" (addnew)="createAppointment.emit()" (rowclicked)="handleRowClick($event) "[externaldata]="true" (refreshrequested)="get()"
+        [filtertext]="filtertext()">
+      </gho-table>
+      @if (appointments().length === 0) {
+      <div class="empty-state">
+        <gho-icon>event_busy</gho-icon>
+        <strong>No appointments found</strong>
+        <span>
+          Change the date or filters to view appointments.
+        </span>
+      </div>
+      }
+      }
+
+    </div>
+
+  </main>
+</div>

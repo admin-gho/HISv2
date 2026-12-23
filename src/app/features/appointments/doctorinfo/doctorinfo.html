@@ -1,0 +1,25 @@
+
+  <div class="doctor-card">
+    <div class="doctor-image">
+      <img [src]="ds['img'] || 'doctor-icon.png'" alt="doctor" />
+    </div>
+    <div class="doctor-detailsx">
+      <div class="info-row">
+        <div class="value-lg">
+          {{ ds['Doctor'] }}
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="value-sm">
+          <label class="label">Specialty</label>
+          <span class="value">{{ ds['Specialty'] || '-' }}</span>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="value-sm">
+          <label class="label">Phone</label>
+          <span class="value">{{ ds['Phone'] || '-' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>

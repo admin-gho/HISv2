@@ -1,0 +1,75 @@
+<div class="lr">
+  <div class="lr-bar">
+    <nav class="g-tabs" role="tablist" aria-label="Leave">
+      <button type="button" role="tab" class="g-tab" [class.on]="tab() === 'pending'" [attr.aria-selected]="tab() === 'pending'" (click)="tab.set('pending')">
+        <gho-icon>pending_actions</gho-icon>Pending
+        @if (pending().length) { <span class="g-badge alert">{{ pending().length }}</span> }
+      </button>
+      <button type="button" role="tab" class="g-tab" [class.on]="tab() === 'history'" [attr.aria-selected]="tab() === 'history'" (click)="tab.set('history')">
+        <gho-icon>history</gho-icon>History
+      </button>
+    </nav>
+    @if (tab() === 'pending') {
+      <div class="g-tools">
+        <label class="g-search">
+          <gho-icon>search</gho-icon>
+          <input type="search" placeholder="Search employee, role, reason" [value]="query()" (input)="query.set($any($event.target).value)" />
+        </label>
+        <button type="button" class="g-icon-btn" (click)="getPendingLeaveRequests()" [disabled]="loading()" aria-label="Refresh" title="Refresh">
+          <gho-icon [class.g-spin]="loading()">refresh</gho-icon>
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (tab() === 'pending') {
+    @if (loading() && !pending().length) {
+      <div class="g-skel">@for (n of [1,2,3]; track n) { <span class="lr-skel"></span> }</div>
+    } @else if (shown().length) {
+      <div class="lr-list" [class.g-dim]="loading()">
+        @for (r of shown(); track r.ID) {
+          <article class="lr-card">
+            <span class="g-ava">{{ initials(r.EmployeeName) }}</span>
+            <div class="lr-main">
+              <div class="lr-who"><strong>{{ r.EmployeeName }}</strong><span class="g-pill" data-tone="grey">{{ roleLabel(r.EmpRole) }}</span></div>
+              <div class="lr-when">
+                <gho-icon>date_range</gho-icon>{{ r.StartDate }}{{ r.EndDate && r.EndDate !== r.StartDate ? ' – ' + r.EndDate : '' }}
+                @if (days(r.StartDate, r.EndDate); as d) { <span class="lr-days">{{ d }} day{{ d > 1 ? 's' : '' }}</span> }
+              </div>
+              @if (r.Reason) { <p class="lr-reason">“{{ r.Reason }}”</p> }
+            </div>
+            <div class="lr-actions">
+              <button type="button" class="g-btn green sm" [disabled]="busyId() !== null" (click)="approve(r)">
+                <gho-icon>{{ busyId() === r.ID ? 'hourglass_top' : 'check' }}</gho-icon>Approve
+              </button>
+              <button type="button" class="g-btn red sm" [disabled]="busyId() !== null" (click)="itemchanged(r, 2)"><gho-icon>close</gho-icon>Reject</button>
+              <button type="button" class="g-btn sm" (click)="itemchanged(r)"><gho-icon>rate_review</gho-icon>Review</button>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="g-empty">
+        <gho-icon>task_alt</gho-icon>
+        <strong>{{ query() ? 'No requests match “' + query() + '”' : 'All caught up' }}</strong>
+        <span>{{ query() ? '' : 'There are no leave requests waiting for approval.' }}</span>
+      </div>
+    }
+  } @else {
+    <app-leave-history></app-leave-history>
+  }
+</div>
+
+@if (isUpdateLeaveReq()) {
+  <div class="azure-blade open">
+    <div class="azure-header edit-header">
+      <span class="gho-label">Review leave request</span>
+      <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isUpdateLeaveReq.set(false)"><gho-icon>close</gho-icon></button>
+    </div>
+    <div class="blade-content">
+      <app-update-leave-request [leaveRequest]="selectedLeaveRequest()" [presetStatus]="presetStatus()"
+                                (updateSuccess)="closeUpdateLeaveRequest()" (cancel)="isUpdateLeaveReq.set(false)">
+      </app-update-leave-request>
+    </div>
+  </div>
+}

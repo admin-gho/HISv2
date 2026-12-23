@@ -1,0 +1,463 @@
+<!-- 
+@if (apptid == '0') {
+  <div class="card finder">
+    <label>
+      Doctor
+      <select class="control" [(ngModel)]="drid"
+        (ngModelChange)="noApptMessage = ''">
+        @for (d of drs; track d['id']) {
+          <option [value]="d['id']">{{ d['dr'] }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Find patient
+      <input class="control" type="search"
+        placeholder="Patient name or phone number"
+        autocomplete="off"
+        [(ngModel)]="patientSearchText"
+        (input)="closePatientSearch()"
+        (keyup.enter)="searchPatients()" />
+    </label>
+
+    <button type="button" class="btn primary"
+      (click)="searchPatients()"
+      [disabled]="!patientSearchText.trim() || patientSearchLoading">
+      <gho-icon>search</gho-icon>
+      Search
+    </button>
+  </div>
+
+  @if (patientSearchOpen) {
+    <div class="card results">
+      @if (patientSearchLoading) {
+        <p class="empty">Searching patients…</p>
+      } @else if (patientSearchResults.length) {
+        <div class="head">
+          <h3>Select a patient</h3>
+          <span class="muted">{{ patientSearchResults.length }} found</span>
+        </div>
+
+        <div class="patient columns">
+          <span>Name</span>
+          <span>Phone</span>
+          <span>Date of birth</span>
+          <span></span>
+        </div>
+
+        <div class="results-scroll">
+          @for (p of patientSearchResults; track p.ID) {
+            <button type="button" class="patient"
+              (click)="selectPatient(p)">
+              <strong>{{ p.Name || 'Unknown patient' }}</strong>
+              <span>{{ p.Phone || '-' }}</span>
+              <span>{{ p['Date Of Birth'] || '-' }}</span>
+              <span class="link">Select</span>
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="empty">No patients found.</p>
+      }
+    </div>
+  }
+
+  @if (noApptMessage) {
+    <div class="notice" role="alert">
+      <gho-icon>info</gho-icon>
+      <span>{{ noApptMessage }}</span>
+    </div>
+  }
+} @else {
+  <div class="banner">
+    <div>
+      <span>Patient</span>
+      <strong>{{ drpt['pat'] }}</strong>
+    </div>
+    <div>
+      <span>Doctor</span>
+      <strong>{{ drpt['dr'] }}</strong>
+    </div>
+  </div>
+
+  <div class="head category-heading">
+    <div>
+      <h3>Radiology Categories</h3>
+      <span class="muted">Select a category to view available tests.</span>
+    </div>
+    <span class="muted">{{ categories.length }} categories</span>
+  </div>
+
+  @if (categoriesLoading) {
+    <p class="empty">Loading Radiology categories…</p>
+  } @else if (categories.length) {
+    <nav class="departments" aria-label="Radiology categories">
+      @for (c of categories; track c['i']) {
+        <button type="button" class="dept"
+          [class.selected]="selectedGroup == c['i']"
+          [attr.aria-pressed]="selectedGroup == c['i']"
+          (click)="testsByCategory(c['i'], c['t'])">
+          <gho-icon>{{ getCategoryIcon(c['t']) }}</gho-icon>
+          {{ c['t'] }}
+        </button>
+      }
+    </nav>
+  } @else {
+    <p class="empty">No Radiology categories available.</p>
+  }
+
+  @if (selectedGroup !== null) {
+    <div class="workspace">
+      <section class="card tests">
+        <div class="head">
+          <div>
+            <h3>{{ selectedCategory || 'Radiology tests' }}</h3>
+            @if (!testsLoading) {
+              <span class="muted">
+                {{ filteredTests.length }} of {{ tests.length }} tests
+              </span>
+            }
+          </div>
+
+          <input class="control" type="search"
+            placeholder="Search tests"
+            aria-label="Search Radiology tests"
+            [(ngModel)]="testSearch"
+            (ngModelChange)="page = 0" />
+        </div>
+
+        <div class="row columns">
+          <span>Test name</span>
+          <span class="amount">Rate (₹)</span>
+          <span></span>
+        </div>
+
+        <div class="tests-body">
+          @if (testsLoading) {
+            <p class="empty">Loading Radiology tests…</p>
+          } @else {
+            @for (t of pagedTests; track t.ID) {
+              <div class="row" [class.added]="isAdded(t)">
+                <span>{{ t.Test }}</span>
+                <span class="amount">
+                  {{ t.Rate | number:'1.2-2' }}
+                </span>
+                <button type="button" class="btn add"
+                  [disabled]="saving || isAdded(t)"
+                  (click)="testClicked(t)">
+                  {{ isAdded(t) ? 'Added' : 'Add' }}
+                </button>
+              </div>
+            } @empty {
+              <p class="empty">No Radiology tests found.</p>
+            }
+          }
+        </div>
+
+        <div class="pager">
+          <label>
+            Rows per page
+            <select class="control" [(ngModel)]="pageSize"
+              (ngModelChange)="page = 0">
+              @for (size of pageSizes; track size) {
+                <option [ngValue]="size">{{ size }}</option>
+              }
+            </select>
+          </label>
+
+          <span>Page {{ page + 1 }} of {{ pageCount }}</span>
+
+          <button type="button" class="btn"
+            [disabled]="page === 0"
+            (click)="page = page - 1">
+            Previous
+          </button>
+
+          <button type="button" class="btn"
+            [disabled]="page + 1 >= pageCount"
+            (click)="page = page + 1">
+            Next
+          </button>
+        </div>
+      </section>
+
+      <aside class="card order">
+        <div class="head">
+          <h3>Current order</h3>
+          <span class="muted">{{ orddtl.length }} selected</span>
+        </div>
+
+        @if (orddtl.length) {
+          <div class="scroll">
+            @for (dt of orddtl; track dt['i']) {
+              <div class="row line">
+                <span>{{ dt['d'] }}</span>
+                <span class="amount">
+                  {{ dt['a'] | number:'1.2-2' }}
+                </span>
+                <button type="button" class="remove"
+                  [disabled]="saving"
+                  (click)="del(dt['i'])"
+                  [attr.aria-label]="'Remove ' + dt['d']">
+                  <gho-icon>delete_outline</gho-icon>
+                </button>
+              </div>
+            }
+          </div>
+
+          <div class="total">
+            <span>Total</span>
+            <span>₹{{ total | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="actions">
+            @if (orderid != '0') {
+              <textarea rows="2"
+                placeholder="Provider notes"
+                aria-label="Provider notes"
+                [disabled]="ds?.['IsKey'] == '1'"
+                [(ngModel)]="ProviderNotes">
+              </textarea>
+
+              <button type="button" class="btn"
+                [disabled]="ds?.['IsKey'] == '1'"
+                (click)="savenote()">
+                Save notes
+              </button>
+            }
+
+            <button type="button" class="btn primary"
+              [disabled]="saving"
+              (click)="completeOrder()">
+              Complete Radiology Order
+            </button>
+          </div>
+        } @else {
+          <p class="empty">Add Radiology tests from the list to build the order.</p>
+        }
+      </aside>
+    </div>
+  } @else {
+    <div class="card">
+      <p class="empty">Select a Radiology category to view available tests.</p>
+    </div>
+  }
+} -->
+
+
+@if (apptid == '0') {
+<div class="card finder">
+    <label>
+        Doctor
+        <select class="control" [(ngModel)]="drid" (ngModelChange)="noApptMessage = ''">
+            @for (d of drs; track d['id']) {
+            <option [value]="d['id']">{{ d['dr'] }}</option>
+            }
+        </select>
+    </label>
+
+    <label>
+        Find patient
+        <input class="control" type="search" placeholder="Patient name or phone number" autocomplete="off"
+            [(ngModel)]="patientSearchText" (input)="closePatientSearch()" (keyup.enter)="searchPatients()" />
+    </label>
+
+    <button type="button" class="btn primary" (click)="searchPatients()"
+        [disabled]="!patientSearchText.trim() || patientSearchLoading">
+        <gho-icon>search</gho-icon>
+        Search
+    </button>
+</div>
+
+@if (patientSearchOpen) {
+<div class="card results">
+    @if (patientSearchLoading) {
+    <p class="empty">Searching patients…</p>
+    } @else if (patientSearchResults.length) {
+    <div class="head">
+        <h3>Select a patient</h3>
+        <span class="muted">{{ patientSearchResults.length }} found</span>
+    </div>
+
+    <div class="patient columns">
+        <span>Name</span>
+        <span>Phone</span>
+        <span>Date of birth</span>
+        <span></span>
+    </div>
+
+    <div class="results-scroll">
+        @for (p of patientSearchResults; track p.ID) {
+        <button type="button" class="patient" (click)="selectPatient(p)">
+            <strong>{{ p.Name || 'Unknown patient' }}</strong>
+            <span>{{ p.Phone || '-' }}</span>
+            <span>{{ p['Date Of Birth'] || '-' }}</span>
+            <span class="link">Select</span>
+        </button>
+        }
+    </div>
+    } @else {
+    <p class="empty">No patients found.</p>
+    }
+</div>
+}
+
+@if (noApptMessage) {
+<div class="notice" role="alert">
+    <gho-icon>info</gho-icon>
+    <span>{{ noApptMessage }}</span>
+</div>
+}
+} @else {
+<div class="banner">
+    <div>
+        <span>Patient</span>
+        <strong>{{ drpt['pat'] }}</strong>
+    </div>
+    <div>
+        <span>Doctor</span>
+        <strong>{{ drpt['dr'] }}</strong>
+    </div>
+</div>
+
+<div class="head category-heading">
+    <div>
+        <h3>Radiology Categories</h3>
+        <span class="muted">Select a category to view available tests.</span>
+    </div>
+    <span class="muted">{{ categories.length }} categories</span>
+</div>
+
+@if (categoriesLoading) {
+<p class="empty">Loading Radiology categories…</p>
+} @else if (categories.length) {
+<nav class="departments" aria-label="Radiology categories">
+    @for (c of categories; track c['i']) {
+    <button type="button" class="dept" [class.selected]="selectedGroup == c['i']"
+        [attr.aria-pressed]="selectedGroup == c['i']" (click)="testsByCategory(c['i'], c['t'])">
+        <gho-icon>{{ getCategoryIcon(c['t']) }}</gho-icon>
+        {{ c['t'] }}
+    </button>
+    }
+</nav>
+} @else {
+<p class="empty">No Radiology categories available.</p>
+}
+
+<div class="workspace">
+    <section class="card tests">
+        @if (selectedGroup !== null) {
+        <div class="head">
+            <div>
+                <h3>{{ selectedCategory || 'Radiology tests' }}</h3>
+                @if (!testsLoading) {
+                <span class="muted">
+                    {{ filteredTests.length }} of {{ tests.length }} tests
+                </span>
+                }
+            </div>
+
+            <input class="control" type="search" placeholder="Search tests" aria-label="Search Radiology tests"
+                [(ngModel)]="testSearch" (ngModelChange)="page = 0" />
+        </div>
+
+        <div class="row columns">
+            <span>Test name</span>
+            <span class="amount">Rate (₹)</span>
+            <span></span>
+        </div>
+
+        <div class="tests-body">
+            @if (testsLoading) {
+            <p class="empty">Loading Radiology tests…</p>
+            } @else {
+            @for (t of pagedTests; track t.ID) {
+            <div class="row" [class.added]="isAdded(t)">
+                <span>{{ t.Test }}</span>
+                <span class="amount">
+                    {{ t.Rate | number:'1.2-2' }}
+                </span>
+                <button type="button" class="btn add" [disabled]="saving || isAdded(t)" (click)="testClicked(t)">
+                    {{ isAdded(t) ? 'Added' : 'Add' }}
+                </button>
+            </div>
+            } @empty {
+            <p class="empty">No Radiology tests found.</p>
+            }
+            }
+        </div>
+
+        <div class="pager">
+            <label>
+                Rows per page
+                <select class="control" [(ngModel)]="pageSize" (ngModelChange)="page = 0">
+                    @for (size of pageSizes; track size) {
+                    <option [ngValue]="size">{{ size }}</option>
+                    }
+                </select>
+            </label>
+
+            <span>Page {{ page + 1 }} of {{ pageCount }}</span>
+
+            <button type="button" class="btn" [disabled]="page === 0" (click)="page = page - 1">
+                Previous
+            </button>
+
+            <button type="button" class="btn" [disabled]="page + 1 >= pageCount" (click)="page = page + 1">
+                Next
+            </button>
+        </div>
+        } @else {
+        <p class="empty">Select a Radiology category to view available tests.</p>
+        }
+    </section>
+
+    <aside class="card order">
+        <div class="head">
+            <h3>Current order</h3>
+            <span class="muted">{{ orddtl.length }} selected</span>
+        </div>
+
+        @if (orddtl.length) {
+        <div class="scroll">
+            @for (dt of orddtl; track dt['i']) {
+            <div class="row line">
+                <span>{{ dt['d'] }}</span>
+                <span class="amount">
+                    {{ dt['a'] | number:'1.2-2' }}
+                </span>
+                <button type="button" class="remove" [disabled]="saving" (click)="del(dt['i'])"
+                    [attr.aria-label]="'Remove ' + dt['d']">
+                    <gho-icon>delete_outline</gho-icon>
+                </button>
+            </div>
+            }
+        </div>
+
+        <div class="total">
+            <span>Total</span>
+            <span>₹{{ total | number:'1.2-2' }}</span>
+        </div>
+
+        <div class="actions">
+            @if (orderid != '0') {
+            <textarea rows="2" placeholder="Provider notes" aria-label="Provider notes"
+                [disabled]="ds?.['IsKey'] == '1'" [(ngModel)]="ProviderNotes">
+            </textarea>
+
+            <button type="button" class="btn" [disabled]="ds?.['IsKey'] == '1'" (click)="savenote()">
+                Save notes
+            </button>
+            }
+
+            <button type="button" class="btn primary" [disabled]="saving" (click)="completeOrder()">
+                Complete Radiology Order
+            </button>
+        </div>
+        } @else {
+        <p class="empty">Add Radiology tests from the list to build the order.</p>
+        }
+    </aside>
+</div>
+}

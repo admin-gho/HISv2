@@ -1,0 +1,41 @@
+<section class="pv">
+  <header class="pv-head">
+    <span class="pv-title">{{ title || 'Patient' }}</span>
+    <div class="pv-actions">
+      @if (refresh) {
+        <button type="button" class="pv-icon" title="Refresh" aria-label="Refresh" [disabled]="loading" (click)="get()"><gho-icon>refresh</gho-icon></button>
+      }
+      @if (add) {
+        <button type="button" class="pv-btn soft"><gho-icon>add</gho-icon><span>Add</span></button>
+      }
+      @if (edit && !isEdit) {
+        <button type="button" class="pv-btn light" (click)="isEdit = true"><gho-icon>edit</gho-icon><span>Edit</span></button>
+      }
+    </div>
+  </header>
+
+  @if (isEdit) {
+    <div class="pv-edit">
+      <gho-dw [key]="key" [tag]="tag" [title]="title" (closeedit)="closeedit()" (saveSuccess)="saved()" />
+    </div>
+  } @else if (loading && ds.length === 0) {
+    <div class="pv-grid">
+      @for (k of [1, 2, 3, 4, 5, 6]; track k) {
+        <div class="pv-tile"><span class="sk w40"></span><span class="sk w70"></span></div>
+      }
+    </div>
+  } @else if (ds.length === 0) {
+    <div class="pv-empty"><gho-icon>info</gho-icon> Nothing to show.</div>
+  } @else {
+    <dl class="pv-grid" [class.dim]="loading">
+      @for (r of ds; track $index) {
+        @for (c of cols; track c) {
+          <div class="pv-tile">
+            <dt>{{ c }}</dt>
+            <dd [class.none]="r[c] === null || r[c] === ''">{{ r[c] === null || r[c] === '' ? '—' : r[c] }}</dd>
+          </div>
+        }
+      }
+    </dl>
+  }
+</section>

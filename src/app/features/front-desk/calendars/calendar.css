@@ -1,0 +1,265 @@
+:host {
+  --sky-50: #f4f9fd;
+  --sky-100: #e3f0fb;
+  --border: #d7e6f3;
+  --text-primary: #16293b;
+  --text-secondary: #5c7384;
+  --text-muted: #93a5b3;
+  --booked-bg: #e7f1fd;
+  --accent: #1e6fd9;
+  --booked-bg: #e7f1fd;
+  --today-bg: #fff7e6;
+  --today-accent: #d9822b;
+  --error-bg: #fdecea;
+  --error-text: #b3261e display: block;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.schedule-scroll {
+  overflow-y: auto;
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 420px;
+
+}
+
+.time-col-title {
+  position: sticky;
+  left: 0;
+  background: var(--sky-100);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid white;
+  border-radius: 10px 10px 0 0;
+}
+
+.time-col {
+  position: sticky;
+  left: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-top: none;
+  font-weight: 600;
+  color: var(--accent);
+  width: 80px;
+}
+
+.sticky-corner {
+  left: 0;
+  z-index: 3;
+  color: var(--text-secondary);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.title-col {
+  position: sticky;
+  left: 0;
+  color: var(--text-primary);
+  background: white;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding: 10px 16px;
+  border-right: 1px solid white;
+  border-bottom: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+}
+
+.title-text {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 7px;
+  vertical-align: middle;
+  border: 1px solid var(--border);
+  border-top: none;
+  height: 100%;
+}
+
+.slot-cell {
+  padding: 4px 4px;
+  border-top: 1px solid var(--border);
+  vertical-align: top;
+  min-width: 150px;
+  background: white;
+  border-right: 1px solid var(--border);
+  height: 100%;
+  position: relative;
+}
+
+.slot-cell--multi {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pb2{padding-bottom: 2px;}
+
+.slot-cell:not(.slot-cell--multi) {
+  vertical-align: middle;
+}
+
+/* Stack multiple appointments booked into the same doctor/time-slot cell */
+
+.slot-cell--available {
+  background: rgb(202, 250, 202);
+}
+
+.slot-cell--today {
+  background-color: var(--today-bg) !important;
+}
+
+.appt-doctor {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Patient count badge */
+.appt-count {
+  flex-shrink: 0;
+  min-width: 18px;
+  text-align: center;
+  background: var(--border);
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  border-radius: 999px;
+  padding: 3px 6px;
+}
+
+.schedule-wrap {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--sky-100);
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.slot-free {
+  display: inline-block;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  padding: 7px 4px;
+}
+
+.appt {
+  display: flex;
+  align-items: center;
+  background: var(--booked-bg);
+  border-left: 3px solid var(--accent);
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+
+}
+
+.day-col--today .day-label,
+.day-col--today .day-num {
+  color: var(--today-accent);
+}
+
+.day-col {
+  min-width: 110px;
+}
+
+.day-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.day-num {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.day-col--today .day-label,
+.day-col--today .day-num {
+  color: var(--today-accent);
+}
+
+.empty-state {
+  padding: 32px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.month-wrap {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 5px 5px 0 0;
+  overflow: hidden;
+}
+
+.month-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.weekday-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.weekday-cell {
+  padding: 8px 10px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+@media (max-width: 480px) {
+
+  thead th,
+  .time-col {
+    padding: 9px 10px;
+    font-size: 12.5px;
+  }
+}

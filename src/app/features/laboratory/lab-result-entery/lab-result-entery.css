@@ -1,0 +1,445 @@
+
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 10px;
+}
+
+.medication-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    font-size: 13px;
+    table-layout: auto;
+}
+
+
+.medication-table th {
+    background: #f8fafc;
+    color: #475569;
+    text-align: left;
+    padding: 7px 8px;
+    font-weight: 600;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+}
+
+
+.medication-table td {
+    padding: 7px 8px;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+}
+
+.medication-table tr:last-child td {
+    border-bottom: none;
+}
+
+.medication-table tr.editing-row {
+    background: #f8fbff;
+}
+
+.medication-table tr.editing-row td {
+    border-bottom-color: #dbeafe;
+}
+
+.select-column {
+    width: 35px;
+    min-width: 35px;
+    max-width: 35px;
+    text-align: center !important;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+}
+
+.action-column {
+    width: 150px;
+    min-width: 150px;
+    text-align: center !important;
+    white-space: nowrap;
+}
+
+.row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.table-input {
+    width: 100%;
+    min-width: 70px;
+    height: 28px;
+    padding: 3px 7px;
+    box-sizing: border-box;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.table-input:focus {
+    border-color: #2563eb;
+    box-shadow:
+        0 0 0 2px rgba(37, 99, 235, 0.08);
+}
+
+.row-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 28px;
+    padding: 0 7px;
+    border: 1px solid #bfdbfe;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #2563eb;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.row-action-btn:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+
+.row-action-btn gho-icon {
+    width: 15px;
+    height: 15px;
+    font-size: 15px;
+    line-height: 15px;
+}
+
+.row-action-btn.save-btn {
+    color: #15803d;
+    border-color: #bbf7d0;
+}
+
+.row-action-btn.save-btn:hover {
+    background: #f0fdf4;
+    border-color: #86efac;
+}
+
+.row-action-btn.delete-btn {
+    color: #dc2626;
+    border-color: #fecaca;
+}
+
+.row-action-btn.delete-btn:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+}
+
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 25px;
+    padding: 5px 1px;
+    background: #ffffff;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+
+.patient-info-section {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    min-width: 0;
+}
+
+.patient-avatar {
+    width: 65px;
+    height: 65px;
+    flex: 0 0 65px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid var(--prx-border);
+    background: var(--prx-blue-050);
+}
+
+.patient-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.patient-details {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+}
+
+.patient-name-section {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.patient-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--prx-blue-900);
+    line-height: 18px;
+}
+
+
+
+.patient-meta {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(70px, 1fr));
+    gap: 8px 18px;
+    margin-top: 2px;
+}
+
+.patient-meta > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.patient-meta .address-item {
+    grid-column: span 2;
+}
+
+.report-info-section {
+    flex: 1;
+    min-width: 0;
+    border-left: 1px solid var(--prx-border);
+    padding-left: 25px;
+    display: flex;
+    align-items: center;
+}
+
+.report-info-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(130px, 1fr));
+    gap: 9px 25px;
+}
+
+.report-info-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 14px;
+    color: var(--prx-muted);
+}
+
+.value {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: var(--prx-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.report-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #ffffff;
+    border: 1px solid var(--prx-border);
+    border-radius: 8px;
+}
+
+.report-actions .action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--prx-border);
+    border-radius: 6px;
+    background: #ffffff;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.report-actions .action-btn gho-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+}
+
+
+
+.report-actions .print {
+    color: #2563eb;
+    border-color: #bfdbfe;
+}
+
+.report-actions .print:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+}
+
+
+
+.report-actions .cancel-report {
+    color: #dc2626;
+    border-color: #fecaca;
+}
+
+.report-actions .cancel-report:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+}
+
+@media (max-width: 1024px) {
+
+    .report-header {
+        gap: 15px;
+        padding: 12px;
+    }
+
+    .report-info-section {
+        padding-left: 15px;
+    }
+
+    .report-info-grid {
+        gap: 8px 15px;
+    }
+
+    .patient-meta {
+        gap: 8px 12px;
+    }
+}
+
+
+@media (max-width: 768px) {
+
+    .report-header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .patient-info-section {
+        width: 100%;
+    }
+
+    .report-info-section {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--prx-border);
+        padding-left: 0;
+        padding-top: 15px;
+    }
+
+    .report-info-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .report-actions {
+        flex-wrap: wrap;
+    }
+
+    .medication-table {
+        min-width: 800px;
+    }
+
+    .medication-table th,
+    .medication-table td {
+        padding: 7px 6px;
+    }
+
+    .action-column {
+        width: 140px;
+        min-width: 140px;
+    }
+
+    .row-action-btn {
+        padding: 0 6px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .patient-info-section {
+        align-items: flex-start;
+    }
+
+    .patient-avatar {
+        width: 55px;
+        height: 55px;
+        flex-basis: 55px;
+    }
+
+    .patient-meta {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .patient-meta .address-item {
+        grid-column: span 2;
+    }
+
+    .report-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .report-actions .action-btn {
+        flex: 1;
+    }
+
+    .medication-table {
+        min-width: 750px;
+        font-size: 12px;
+    }
+
+    .row-action-btn span {
+        display: none;
+    }
+
+    .row-action-btn {
+        width: 28px;
+        padding: 0;
+    }
+
+    .action-column {
+        width: 70px;
+        min-width: 70px;
+    }
+}
+

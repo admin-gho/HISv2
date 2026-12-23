@@ -1,0 +1,43 @@
+<div class="cal">
+  <div class="cal-head">
+    <button type="button" class="cal-title" (click)="zoomOut()" [disabled]="view() === 'years'">
+      {{ title() }} @if (view() !== 'years') { <gho-icon>expand_more</gho-icon> }
+    </button>
+    <button type="button" class="cal-nav" aria-label="Previous" (click)="step(-1)"><gho-icon>chevron_left</gho-icon></button>
+    <button type="button" class="cal-nav" aria-label="Next" (click)="step(1)"><gho-icon>chevron_right</gho-icon></button>
+  </div>
+
+  @switch (view()) {
+    @case ('days') {
+      <div class="cal-grid">
+        @for (w of weekDays; track w) { <span class="cal-wd">{{ w }}</span> }
+        @for (c of days(); track c.d.getTime()) {
+          <button type="button" class="cal-day" [attr.data-day]="c.d.toDateString()"
+                  [class.out]="c.out" [class.today]="isToday(c.d)" [class.sel]="isSel(c.d)"
+                  [disabled]="disabled(c.d)" [attr.aria-pressed]="isSel(c.d)"
+                  [tabindex]="c.d.getTime() === tabDay() ? 0 : -1"
+                  (click)="pick(c.d)" (keydown)="key($event, c.d)">{{ c.d.getDate() }}</button>
+        }
+      </div>
+    }
+    @case ('months') {
+      <div class="cal-big">
+        @for (m of months; track m; let k = $index) {
+          <button type="button" class="cal-cell" [class.sel]="value()?.getMonth() === k && value()?.getFullYear() === cursor().getFullYear()"
+                  (click)="pickMonth(k)">{{ m }}</button>
+        }
+      </div>
+    }
+    @case ('years') {
+      <div class="cal-big yrs">
+        @for (y of years(); track y) {
+          <button type="button" class="cal-cell" [class.sel]="value()?.getFullYear() === y" (click)="pickYear(y)">{{ y }}</button>
+        }
+      </div>
+    }
+  }
+
+  @if (showToday() && view() === 'days') {
+    <div class="cal-foot"><button type="button" class="cal-today" (click)="today()">Today</button></div>
+  }
+</div>

@@ -1,0 +1,48 @@
+.doctor-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.doctor-image {
+  flex-shrink: 0;
+}
+
+.doctor-image img {
+  width: 85px;
+  height: 80px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.doctor-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+}
+
+.value-lg {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.value-sm {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.label {
+  width: 75px; /* keeps alignment */
+  color: #64748b;
+  font-weight: 500;
+  font-size: 13px;
+}

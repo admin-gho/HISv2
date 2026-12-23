@@ -1,0 +1,534 @@
+<div class="external-lab-container">
+
+  <ol class="steps">
+    <li [class.current]="!selectedPatient">1. Patient</li>
+    <li [class.current]="selectedPatient && !showPharmacyBooking">
+      2. Referral details
+    </li>
+    <li [class.current]="showPharmacyBooking">3. Medicines</li>
+  </ol>
+
+  @if (!showPharmacyBooking) {
+
+    @if (!selectedPatient) {
+
+      <!-- Patient Search -->
+      <div class="card finder">
+
+        <label>
+          Find patient
+          <input
+            class="control"
+            type="search"
+            placeholder="Patient name or phone number"
+            autocomplete="off"
+            [(ngModel)]="patientSearchText"
+            (input)="onPatientSearchInput()"
+            (keyup.enter)="searchPatients()"
+          />
+        </label>
+
+        <button
+          type="button"
+          class="btn primary"
+          (click)="searchPatients()"
+          [disabled]="!patientSearchText.trim() || patientSearchLoading"
+        >
+          <gho-icon>search</gho-icon>
+          Search
+        </button>
+
+        <button
+          type="button"
+          class="btn"
+          (click)="openAddPatient()"
+        >
+          <gho-icon>person_add</gho-icon>
+          Register new patient
+        </button>
+
+      </div>
+
+      <!-- Patient Search Results -->
+      @if (patientSearchOpen) {
+
+        <div class="card gap">
+
+          @if (patientSearchLoading) {
+
+            <p class="empty">Searching patients…</p>
+
+          } @else if (patientSearchResults.length) {
+
+            <div class="head">
+              <h3>Select a patient</h3>
+              <span class="muted">
+                {{ patientSearchResults.length }} found
+              </span>
+            </div>
+
+            <div class="patient columns">
+              <span>Name</span>
+              <span>Phone</span>
+              <span>Date of birth</span>
+              <span></span>
+            </div>
+
+            <div class="scroll">
+              @for (p of patientSearchResults; track p.ID) {
+                <button
+                  type="button"
+                  class="patient"
+                  (click)="selectPatient(p)"
+                >
+                  <strong>{{ p.Name || 'Unknown patient' }}</strong>
+                  <span>{{ p.Phone || '-' }}</span>
+                  <span>{{ p['Date Of Birth'] || p.DOB || '-' }}</span>
+                  <span class="link">Select</span>
+                </button>
+              }
+            </div>
+
+          } @else {
+
+            <p class="empty">
+              No patients found. Check the name or phone number.
+            </p>
+
+          }
+
+        </div>
+
+      }
+
+    } @else {
+
+      <!-- Selected Patient -->
+      <div class="banner">
+
+        @if (isPatientLoading) {
+
+          <span>Loading patient details…</span>
+
+        } @else if (patientInfo?.ID) {
+
+          <div>
+            <span>Patient</span>
+            <strong>{{ patientInfo.Name }}</strong>
+          </div>
+
+          <div>
+            <span>Phone</span>
+            <strong>{{ patientInfo.Phone || '-' }}</strong>
+          </div>
+
+          <div>
+            <span>DOB</span>
+            <strong>
+              {{ patientInfo.DOB || patientInfo['Date of Birth'] || '-' }}
+            </strong>
+          </div>
+
+          <div>
+            <span>Age</span>
+            <strong>{{ patientInfo.Age ?? '-' }}</strong>
+          </div>
+
+        } @else {
+
+          <span>Unable to load patient details.</span>
+
+        }
+
+        <button
+          type="button"
+          class="btn change"
+          (click)="clearPatient()"
+        >
+          Change patient
+        </button>
+
+      </div>
+
+      <!-- Referral Details -->
+      <section class="card referral-card">
+
+        <div class="head">
+          <h3>Referral details</h3>
+          <span class="muted">All fields are required</span>
+        </div>
+
+        <div class="form">
+
+          <label>
+            Referring doctor
+            <input
+              class="control"
+              type="text"
+              placeholder="Doctor name"
+              [(ngModel)]="referralDetails.DoctorName"
+            />
+          </label>
+
+          <label>
+            Phone number
+            <input
+              class="control"
+              type="tel"
+              inputmode="numeric"
+              maxlength="10"
+              placeholder="10-digit number"
+              [(ngModel)]="referralDetails.PhoneNumber"
+              (input)="referralDetails.PhoneNumber = $any($event.target).value.replace(/[^0-9]/g, '').slice(0, 10)"
+            />
+          </label>
+
+          <label>
+            Clinic or hospital
+            <input
+              class="control"
+              type="text"
+              placeholder="Clinic or hospital name"
+              [(ngModel)]="referralDetails.ClinicName"
+            />
+          </label>
+
+        </div>
+
+        <div class="foot">
+          <button
+            type="button"
+            class="btn primary"
+            [disabled]="!canShowPharmacyBooking"
+            (click)="openPharmacyBooking()"
+          >
+            Continue to medicines
+          </button>
+        </div>
+
+      </section>
+
+    }
+
+  } @else {
+
+    <!-- Pharmacy Booking Summary -->
+    <div class="banner">
+
+      <div>
+        <span>Patient</span>
+        <strong>{{ patientInfo?.Name }}</strong>
+      </div>
+
+      <div>
+        <span>Referred by</span>
+        <strong>{{ referralDetails.DoctorName }}</strong>
+      </div>
+
+      <div>
+        <span>Clinic</span>
+        <strong>{{ referralDetails.ClinicName }}</strong>
+      </div>
+
+      <button
+        type="button"
+        class="btn change"
+        (click)="backToReferral()"
+      >
+        Edit details
+      </button>
+
+    </div>
+
+    <!-- Pharmacy Medicine Booking -->
+    <div class="department-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Select Medicines</h2>
+          <p>Search for medicines and add them to the prescription order.</p>
+        </div>
+      </div>
+
+      @if (medicineLoading) {
+
+        <div class="prescription-loading">
+          Loading medicines...
+        </div>
+
+      } @else if (ds.length > 0) {
+
+        <div class="prescription-container">
+
+          <!-- Medicine List and Medicine Details -->
+          <div class="prescription-top">
+
+            <!-- Medicine List -->
+            <div class="azure-card medicine-card">
+
+              <div class="medicine-header">
+                <h3>Medicines</h3>
+                <span class="muted">
+                  {{ filteredMedicines.length }} medicines available
+                </span>
+              </div>
+
+              <div class="medicine-search">
+                <input
+                  type="search"
+                  class="medicine-search-input"
+                  placeholder="Search medicines..."
+                  [(ngModel)]="medicineSearch"
+                  (ngModelChange)="medicinePage = 0"
+                />
+                <gho-icon>search</gho-icon>
+              </div>
+
+              <div class="medicine-table">
+
+                <div class="medicine-table-header">
+                  <span>Medicine Name</span>
+                  <span>Action</span>
+                </div>
+
+                <div class="medicine-table-body">
+
+                  @for (medicine of pagedMedicines; track medicine.ID) {
+
+                    <div
+                      class="medicine-row"
+                      [class.selected]="selectedMedicineId === medicine.ID"
+                      (click)="itemchanged(medicine)" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+
+                      <span class="medicine-name">
+                        {{ medicine.Medicine }}
+                      </span>
+
+                      <button
+                        type="button"
+                        class="select-medicine-btn"
+                        (click)="itemchanged(medicine); $event.stopPropagation()"
+                      >
+                        Select
+                      </button>
+
+                    </div>
+
+                  } @empty {
+
+                    <div class="medicine-empty">
+                      @if (medicineSearch) {
+                        No medicines found.
+                      } @else {
+                        No medicines available.
+                      }
+                    </div>
+
+                  }
+
+                </div>
+
+                <div class="medicine-pager">
+
+                  <label>
+                    Rows
+                    <select
+                      [(ngModel)]="medicinePageSize"
+                      (ngModelChange)="medicinePage = 0"
+                    >
+                      @for (size of pageSizes; track size) {
+                        <option [ngValue]="size">{{ size }}</option>
+                      }
+                    </select>
+                  </label>
+
+                  <span>
+                    Page {{ medicinePage + 1 }} of {{ medicinePageCount }}
+                  </span>
+
+                  <button
+                    type="button"
+                    [disabled]="medicinePage === 0"
+                    (click)="medicinePage = medicinePage - 1"
+                  >
+                    Previous
+                  </button>
+
+                  <button
+                    type="button"
+                    [disabled]="medicinePage + 1 >= medicinePageCount"
+                    (click)="medicinePage = medicinePage + 1"
+                  >
+                    Next
+                  </button>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- Medicine Details -->
+            <div class="azure-card medicine-details-card">
+
+              <div class="prescription-section-header">
+                <span>Add Medicine Details</span>
+              </div>
+
+              <div class="medicine-details-content">
+
+                @if (dwVisible) {
+                  <gho-dw
+                    [detailkey]="ordkey"
+                    (presave)="presave($event)"
+                    [handle]="entryhandle"
+                    [extvalues]="extvals"
+                    tag="prescriptionorderdetail"
+                    savetext="Add to Prescription Order"
+                    [showcancel]="false"
+                    [key]="medicinekey"
+                    (postsave)="postsave($event)"
+                  >
+                  </gho-dw>
+                }
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Full Width Orders -->
+          <div class="azure-card prescription-orders">
+
+            <div class="prescription-section-header">
+              <span>Orders</span>
+              <span class="order-count">
+                {{ dsitems.length }} orders
+              </span>
+            </div>
+
+            <div class="orders-content">
+
+              @if (dsitems?.length > 0) {
+
+                <table class="full-width prescription-order-table">
+
+                  @for (i of dsitems; track i['i']) {
+
+                    <tr class="order-heading">
+                      <td class="value">{{ i['ii'] }}</td>
+
+                      <td
+                        class="icon-sm hand"
+                        (click)="printPrescription(i)"
+                        title="Print order" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+                        <gho-icon>print</gho-icon>
+                      </td>
+                    </tr>
+
+                    @if (i?.d?.length > 0) {
+
+                      @for (dt of i['d']; track dt['i']) {
+
+                        <tr class="order-detail-row">
+                          <td>{{ dt['n'] }}</td>
+
+                          <td class="icon-sm red hand">
+                            <button type="button" class="gho-icon-btn" aria-label="Delete" (click)="del(dt['i'], i['i'])"><gho-icon class="red">delete_forever</gho-icon></button>
+                          </td>
+                        </tr>
+
+                      }
+
+                    }
+
+                  }
+
+                </table>
+
+              } @else {
+
+                <div class="orders-empty">
+                  <gho-icon>receipt_long</gho-icon>
+                  <p>No medicines added yet.</p>
+                </div>
+
+              }
+
+            </div>
+
+          </div>
+
+          @if (dsitems?.length > 0) {
+
+            <div class="complete-order-footer">
+              <button
+                type="button"
+                class="complete-order-btn"
+                (click)="completePrescriptionOrder()"
+              >
+                <gho-icon>check_circle</gho-icon>
+                Complete Prescription Order
+              </button>
+            </div>
+
+          }
+
+        </div>
+
+      } @else {
+
+        <div class="empty-order">
+          <gho-icon>medication</gho-icon>
+          <p>No medicines available</p>
+          <span>Unable to load the medicine list.</span>
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+  <!-- Add Patient Blade -->
+  @if (isEdit) {
+    <div class="azure-blade-xl" [class.open]="isEdit">
+
+      <div class="azure-header edit-header">
+        <span class="gho-label">Add New Patient</span>
+        <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeEdit()"><gho-icon>close</gho-icon></button>
+      </div>
+
+      <div class="blade-content">
+        <gho-dw
+          #editoj
+          (closeedit)="closeEdit()"
+          (saveSuccess)="onPatientSaveSuccess($event)"
+        >
+        </gho-dw>
+      </div>
+
+    </div>
+  }
+
+  <!-- Print Prescription Blade -->
+  @if (isPrintPrescription) {
+    <div class="azure-blade-xl" [class.open]="isPrintPrescription">
+
+      <div class="azure-header print-header">
+        <span class="gho-label">Print Prescription</span>
+        <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isPrintPrescription = false"><gho-icon>close</gho-icon></button>
+      </div>
+
+      <div class="blade-content">
+        <external-pharmacy-order-summary
+          [orderid]="prescriptionOrderID"
+        >
+        </external-pharmacy-order-summary>
+      </div>
+
+    </div>
+  }
+
+</div>

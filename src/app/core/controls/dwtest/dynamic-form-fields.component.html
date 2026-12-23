@@ -1,0 +1,12 @@
+
+<div class="grid">
+  @for (item of items; track item.id) {
+    <div
+      class="grid-item"
+      [style.flexBasis]="basisFor(item)"
+      [style.flexGrow]="item.weight"
+    >
+      {{ item.label }}
+    </div>
+  }
+</div>

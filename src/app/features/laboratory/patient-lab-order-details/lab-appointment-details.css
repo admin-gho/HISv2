@@ -1,0 +1,224 @@
+
+/* =================================
+   ACTION BUTTONS
+================================= */
+
+.print-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.print-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.print-btn:hover {
+    background: #1d4ed8;
+}
+
+.print-btn.secondary {
+    background: #475569;
+}
+
+.print-btn.secondary:hover {
+    background: #334155;
+}
+
+.print-btn gho-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+}
+
+.print-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.loading-icon {
+    animation: pdf-loading 1s linear infinite;
+}
+
+@keyframes pdf-loading {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =================================
+   REPORT CONTAINER
+================================= */
+
+.report-container {
+    width: 100%;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+.report-card {
+    width: 100%;
+    background: #fff;
+    border-radius: 10px;
+    padding: 1px;
+    box-sizing: border-box;
+}
+
+.report-header {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+}
+
+.label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.value {
+    font-size: 12px;
+    color: #475569;
+    overflow-wrap: anywhere;
+}
+
+
+/* =================================
+   REPORT TABLE
+================================= */
+
+.table-wrapper {
+    margin-top: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.report-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.report-table th {
+    padding: 8px;
+    border: 1px solid #e5e7eb;
+    background: #f8fafc;
+    font-weight: 600;
+}
+
+.report-table td {
+    padding: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+.left {
+    text-align: left;
+}
+
+.center {
+    text-align: center;
+}
+
+.category-row td {
+    background: #eff6ff;
+    color: #2a4e97;
+    font-weight: 700;
+}
+
+.result-value {
+    text-align: center;
+    font-weight: bold;
+    color: #2a4e97;
+}
+
+.normal-value {
+    white-space: pre-line;
+}
+
+.report-table tbody tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+
+/* =================================
+   EMPTY REPORT
+================================= */
+
+.empty-report {
+    padding: 20px;
+    text-align: center;
+    color: #64748b;
+}
+
+
+/* =================================
+   RESPONSIVE
+================================= */
+
+@media (max-width: 700px) {
+
+    .report-header {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .print-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .report-header {
+        grid-template-columns: 1fr;
+    }
+
+    .print-actions {
+        gap: 5px;
+    }
+
+    .print-btn {
+        padding: 5px 8px;
+        gap: 5px;
+        font-size: 10px;
+    }
+
+    .print-btn gho-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+
+}

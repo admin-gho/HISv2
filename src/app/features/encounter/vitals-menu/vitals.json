@@ -1,0 +1,17 @@
+{
+  "RecordedAt": null,
+  "RecordedBy": "",
+  "Bmi": null,
+  "Vitals": [
+    { "Key": "Systolic",         "Value": null },
+    { "Key": "Diastolic",        "Value": null },
+    { "Key": "HeartRate",        "Value": null },
+    { "Key": "RespiratoryRate",  "Value": null },
+    { "Key": "BodyTemperature",  "Value": null },
+    { "Key": "OxygenSaturation", "Value": null },
+    { "Key": "Height",           "Value": null },
+    { "Key": "Weight",           "Value": null },
+    { "Key": "BloodGlucose",     "Value": null },
+    { "Key": "PainScore",        "Value": null }
+  ]
+}

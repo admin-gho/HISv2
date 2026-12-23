@@ -1,0 +1,161 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.summary-header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #ddd;
+  box-sizing: border-box;
+}
+
+.header-icon {
+  flex-shrink: 0;
+  margin-right: 15px;
+}
+
+.header-icon img {
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+}
+
+.header-icon gho-icon {
+  width: 55px;
+  height: 55px;
+  font-size: 45px;
+  color: #174a7e;
+}
+
+.hospital-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.hospital-details h1 {
+  margin: 0;
+  color: #123f70;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.hospital-details p {
+  margin: 0;
+  color: #666;
+  font-size: 12px;
+}
+
+.hospital-contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  margin-left: 20px;
+  flex-shrink: 0;
+}
+
+.hospital-contact div {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.hospital-contact gho-icon {
+  width: 16px;
+  height: 16px;
+  color: #174a7e;
+  font-size: 16px;
+}
+
+@media (max-width: 700px) {
+  .summary-header {
+    gap: 10px;
+  }
+
+  .header-icon {
+    margin-right: 0;
+  }
+
+  .header-icon img {
+    width: 45px;
+    height: 45px;
+  }
+
+  .hospital-details h1 {
+    font-size: 18px;
+  }
+
+  .hospital-details p {
+    font-size: 10px;
+  }
+
+  .hospital-contact {
+    margin-left: 10px;
+    gap: 3px;
+  }
+
+  .hospital-contact div {
+    font-size: 10px;
+  }
+
+  .hospital-contact gho-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 400px) {
+  .summary-header {
+    gap: 8px;
+  }
+
+  .header-icon img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .hospital-details h1 {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+
+  .hospital-details p {
+    font-size: 9px;
+  }
+
+  .hospital-contact {
+    margin-left: 5px;
+  }
+
+  .hospital-contact div {
+    font-size: 9px;
+  }
+
+  .hospital-contact gho-icon {
+    width: 13px;
+    height: 13px;
+    font-size: 13px;
+  }
+}
+
+@media print {
+  .summary-header {
+    margin-bottom: 12px;
+  }
+}
+
+.hospital-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100px;
+    width: 100%;
+}

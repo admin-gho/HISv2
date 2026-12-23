@@ -1,0 +1,33 @@
+<div class="availability">
+  @for (block of [
+    { title: 'Doctors on Duty', badge: 'badge--green', rows: doctorsOnCall },
+    { title: 'Doctors Out of Office', badge: 'badge--amber', rows: doctorsOutOfOffice }
+  ]; track block.title) {
+  <div class="availability__block">
+    <header class="availability__head">
+      <h2>{{ block.title }}</h2>
+      <span [class]="'badge ' + block.badge">{{ block.rows.length }}</span>
+    </header>
+
+    <app-data-table [data]="block.rows" [hiddenKeys]="hiddenKeys" [columnOverrides]="columnOverrides"
+      [showPageSize]="false" [pageSizeValue]="15" [searchable]="false" [bordered]="false"
+      (rowClick)="openDoctor($event)">
+
+      <ng-template appTableCell="DoctorName" let-row>
+        <span class="doc">
+          @if (row.PhotoUrl && !failedImages.has(row.PhotoUrl)) {
+          <img class="doc__img" [src]="row.PhotoUrl" [alt]="row.DoctorName || 'Doctor'"
+            (error)="failedImages.add(row.PhotoUrl)" />
+          } @else {
+          <span class="doc__img doc__img--initials" role="img"
+            [attr.aria-label]="row.DoctorName || 'Name not available'">
+            {{ initials(row.DoctorName) }}
+          </span>
+          }
+          <span class="doc__name" aria-hidden="true">{{ row.DoctorName || 'Name not available' }}</span>
+        </span>
+      </ng-template>
+    </app-data-table>
+  </div>
+  }
+</div>

@@ -1,0 +1,209 @@
+<div class="overview-container">
+
+  @if (loading) {
+
+  <div class="state-card">
+    <span class="loader"></span>
+    <span>Loading admission overview...</span>
+  </div>
+
+  } @else if (details) {
+
+  <!-- SUMMARY CARDS -->
+  <section class="summary-grid">
+
+    <article class="summary-card">
+      <div class="summary-icon blue">⌂</div>
+      <div class="summary-content">
+        <span class="summary-label">Room Number</span>
+        <strong>{{ display(details.BedNo) }}</strong>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-icon indigo">✚</div>
+      <div class="summary-content">
+        <span class="summary-label">Primary Diagnosis</span>
+        <strong>{{ display(details.Diagnosis) }}</strong>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-icon purple">◷</div>
+      <div class="summary-content">
+        <span class="summary-label">Admission Date</span>
+        <strong>{{ formatDate(details.AdmissionDate) }}</strong>
+      </div>
+    </article>
+
+    <article class="summary-card status-card">
+
+      <div class="summary-icon" [class.status-discharged]="isDischarged" [class.status-admitted]="!isDischarged">
+
+        <gho-icon>
+          {{ isDischarged ? 'event_available' : 'medical_services' }}
+        </gho-icon>
+
+      </div>
+
+      <div class="summary-content">
+        <span class="summary-label">Admission Status</span>
+
+        <strong>
+          <span class="status-badge" [class.discharged]="isDischarged" [class.admitted]="!isDischarged">
+
+            {{ isDischarged ? 'Discharged' : 'Currently Admitted' }}
+
+          </span>
+        </strong>
+      </div>
+
+    </article>
+
+    <!-- <article class="summary-card scribe-card">
+      <prxscribe [patalt]="patientID.toString()"></prxscribe>
+    </article> -->
+
+  </section>
+
+
+  <!-- ADMISSION DETAILS + DISCHARGE SUMMARY -->
+  <section class="admission-discharge-layout">
+
+    <!-- LEFT COLUMN: ADMISSION DETAILS -->
+    <section class="info-card admission-card">
+
+      <div class="info-header">
+        <div class="info-icon">
+          <gho-icon>bed</gho-icon>
+        </div>
+        <h3>Admission Details</h3>
+      </div>
+
+      <!-- Admission Information -->
+      <div class="info-list">
+
+        <div class="info-row">
+          <span>Attending Doctor</span>
+          <strong>{{ display(details.Doctor) }}</strong>
+        </div>
+
+        <div class="info-row">
+          <span>Specialty</span>
+          <strong>{{ display(details.Specialty) }}</strong>
+        </div>
+
+        <div class="info-row">
+          <span>Admitted By</span>
+          <strong>{{ display(details.AdmittedBy) }}</strong>
+        </div>
+
+      </div>
+
+      <!-- Discharge Information -->
+      <div class="info-box">
+
+        <div class="info-box-title">DISCHARGE INFORMATION</div>
+
+        <div class="info-row">
+          <span>Discharge Date</span>
+          <strong class="muted">
+            {{ formatDateTime(details.DisChargeDate) }}
+          </strong>
+        </div>
+
+        <div class="info-row">
+          <span>Proposed By</span>
+          <strong class="muted">
+            {{ display(details.DisChargeProposedBy) }}
+          </strong>
+        </div>
+
+        <div class="info-row">
+          <span>Discharged By</span>
+          <strong class="muted">
+            {{ display(details.DisChargeBy) }}
+          </strong>
+        </div>
+
+        <div class="info-row">
+          <span>Outcome</span>
+          <strong class="muted">
+            {{ display(details.Outcome) }}
+          </strong>
+        </div>
+
+      </div>
+
+      <!-- Discharge Comment -->
+      @if (details.DisChargeComment) {
+
+      <div class="note-block">
+        <span>Discharge Comment</span>
+        <p>{{ details.DisChargeComment }}</p>
+      </div>
+
+      }
+
+      <!-- Bystander Information -->
+      <div class="bystander-row">
+
+        <div class="bystander-who">
+
+          <div class="bystander-avatar">
+            <gho-icon>person</gho-icon>
+          </div>
+
+          <div class="bystander-details">
+            <span>Bystander</span>
+            <strong>{{ display(details.BystanderName) }}</strong>
+          </div>
+
+        </div>
+
+        <div class="bystander-phone">
+          <span>Phone</span>
+          <strong class="muted">
+            {{ display(details.BystanderPhone) }}
+          </strong>
+        </div>
+
+      </div>
+
+    </section>
+    <section class="discharge-summary-panel">
+      <app-discharge-summary [admissionID]="admissionID" [admissionDetails]="details" [patientDetails]="patientDetails">
+      </app-discharge-summary>
+    </section>
+  </section>
+
+  } @else {
+
+  <!-- EMPTY / ERROR STATE -->
+  <div class="state-card empty-state">
+
+    <div class="empty-icon">ⓘ</div>
+
+    <h3>
+      {{ errorMessage ? 'Unable to Display Overview' : 'No Admission Selected' }}
+    </h3>
+
+    <p>
+      {{ errorMessage || 'Select an admitted patient to view their admission overview.' }}
+    </p>
+
+    @if (errorMessage && admissionID && admissionID !== '0') {
+
+    <button class="retry-button" type="button" (click)="getDetails()">
+
+      Try Again
+
+    </button>
+
+    }
+
+  </div>
+
+  }
+
+</div>

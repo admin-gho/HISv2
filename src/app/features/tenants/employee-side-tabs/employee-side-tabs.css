@@ -1,0 +1,38 @@
+.st {
+    display: block;
+    padding: 0;
+}
+
+.st-body {
+    padding: 16px 20px 20px;
+}
+
+.st-tabs {
+    display: flex;
+    gap: 26px;
+    overflow-x: auto;
+    padding: 0 20px;
+    border-bottom: 1px solid #dde5ed;
+}
+
+.st-tab {
+    flex: none;
+    height: 48px;
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    color: #44586d;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.st-tab:hover {
+    color: #0b4f96;
+}
+
+.st-tab.on {
+    color: #0b4f96;
+    font-weight: 600;
+    box-shadow: inset 0 -3px 0 #0b5cad;
+}

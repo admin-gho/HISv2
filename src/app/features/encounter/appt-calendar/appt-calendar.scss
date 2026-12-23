@@ -1,0 +1,51 @@
+:host {
+  display: block;
+  /* change these from the parent if needed, e.g. <app-appt-calendar style="--ac-primary: #1d4ed8" /> */
+  --ac-card: #fff;
+  --ac-line: #e4e7ec;
+  --ac-text: #1d2939;
+  --ac-muted: #667085;
+  --ac-primary: #2f5d8a;
+  --ac-today: #079455;     /* today's date */
+  --ac-count: #1570ef;     /* appointment count */
+  --ac-today-bg: #ecfdf3;  /* today's background */
+  --ac-sel-border: #1570ef; /* selected day border */
+  --ac-radius: 14px;
+  color: var(--ac-text);
+  font-size: 14px;
+}
+
+.ac { background: var(--ac-card); border: 1px solid var(--ac-line); border-radius: var(--ac-radius); padding: 14px; box-sizing: border-box; }
+
+/* ---------- header ---------- */
+.ac-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px;
+  h2 { margin: 0; font-size: 15px; font-weight: 650; white-space: nowrap; } }
+.ac-muted { color: var(--ac-muted); font-size: 12px; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ac-spacer { flex: 1; }
+.ac-today-btn { min-width: 0; padding: 0 10px; height: 32px; }
+
+/* ---------- grid ---------- */
+.ac-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; transition: opacity .15s;
+  &.loading { opacity: .55; } }
+.ac-wd { text-align: center; font-size: 11px; font-weight: 500; color: #98a2b3; padding: 2px 0 6px; }
+
+.ac-day {
+  all: unset; box-sizing: border-box; cursor: pointer; aspect-ratio: 1 / .9; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  transition: background .12s;
+  &:hover { background: #f5f7fa; }
+  &:focus-visible { outline: 2px solid var(--ac-primary); outline-offset: 1px; }
+  &.wkend .ac-dnum { color: #98a2b3; }
+  &.out { visibility: hidden; }                       /* other months' days hidden: less clutter */
+  /* today: light green background, number in green */
+  &.today { background: var(--ac-today-bg);
+    .ac-dnum { color: var(--ac-today); font-weight: 700; } }
+  /* selected: blue border */
+  &.sel { box-shadow: inset 0 0 0 2px var(--ac-sel-border);
+    .ac-dnum { font-weight: 700; } }
+}
+.ac-dnum { font-size: 17px; font-weight: 500; line-height: 1; }
+
+/* count: plain blue number, no badge */
+.ac-dcount { font-size: 12px; font-weight: 600; font-style: italic; line-height: 1; color: var(--ac-count); font-variant-numeric: tabular-nums;
+  &[data-lv='4'] { font-weight: 800; } }      /* busiest days slightly bolder */

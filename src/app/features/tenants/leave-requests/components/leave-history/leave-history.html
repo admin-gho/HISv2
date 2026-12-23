@@ -1,0 +1,88 @@
+<div class="lh">
+  <section class="g-card lh-filters">
+    <div class="g-chips" role="group" aria-label="Date range">
+      @for (r of ranges; track r.key) {
+        <button type="button" class="g-chip solo" [class.on]="range() === r.key" [attr.aria-pressed]="range() === r.key" (click)="setRange(r.key)">{{ r.label }}</button>
+      }
+    </div>
+
+    <div class="lh-row">
+      <label class="g-field">
+        <span class="g-label">From</span>
+        <input class="g-input" type="date" [value]="iso(fromDate())" [max]="iso(toDate())" (change)="onFromDateSelected($any($event.target).value)" />
+      </label>
+      <label class="g-field">
+        <span class="g-label">To</span>
+        <input class="g-input" type="date" [value]="iso(toDate())" [min]="iso(fromDate())" (change)="onToDateSelected($any($event.target).value)" />
+      </label>
+      <label class="g-field lh-grow">
+        <span class="g-label">Employee</span>
+        <input class="g-input" type="search" placeholder="Name" [value]="employeeName()" (input)="employeeName.set($any($event.target).value)"
+               (keydown.enter)="getLeaveHistory()" />
+      </label>
+      <label class="g-field">
+        <span class="g-label">Role</span>
+        <select class="g-select" (change)="selectedRole.set($any($event.target).value)">
+          <option value="" [selected]="!selectedRole()">All roles</option>
+          @for (r of roles; track r.v) { <option [value]="r.v" [selected]="selectedRole() === r.v">{{ r.label }}</option> }
+        </select>
+      </label>
+      <div class="lh-btns">
+        <button type="button" class="g-btn primary" (click)="getLeaveHistory()" [disabled]="loading()"><gho-icon>search</gho-icon>Search</button>
+        @if (anyFilter) { <button type="button" class="g-icon-btn" (click)="clearFilters()" title="Reset filters" aria-label="Reset filters"><gho-icon>filter_alt_off</gho-icon></button> }
+      </div>
+    </div>
+  </section>
+
+  <section class="g-card">
+    <header class="g-card-head">
+      <h3><gho-icon>history</gho-icon>Leave history<span class="g-count">{{ summary().total }}</span></h3>
+      <div class="g-chips" role="group" aria-label="Status">
+        @for (s of statuses; track s.v) {
+          <button type="button" class="g-chip solo" [class.on]="selectedLeaveStatus() === s.v" (click)="setStatus(s.v)">
+            @if (s.v) { <i class="g-dot" [attr.data-tone]="s.v === '1' ? 'green' : 'red'"></i> }{{ s.label }}
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (summary().total) {
+      <div class="lh-sum">
+        <span><strong>{{ summary().approved }}</strong> approved</span>
+        <span><strong>{{ summary().rejected }}</strong> rejected</span>
+        <span><strong>{{ summary().days }}</strong> leave days</span>
+      </div>
+    }
+
+    @if (loading() && !rows().length) {
+      <div class="g-skel">@for (n of [1,2,3,4]; track n) { <span></span> }</div>
+    } @else if (rows().length) {
+      <div class="g-table-wrap" [class.g-dim]="loading()">
+        <table class="g-table">
+          <thead><tr>@for (c of cols(); track c) { <th>{{ label(c) }}</th> }<th>Days</th></tr></thead>
+          <tbody>
+            @for (r of rows(); track $index) {
+              <tr>
+                @for (c of cols(); track c) {
+                  <td [class.wrap]="isText(c)">
+                    @if (isStatus(c)) { <span class="g-pill" [attr.data-tone]="tone($any(r)[c])">{{ $any(r)[c] }}</span> }
+                    @else if (isName(c)) { <span class="g-who"><span class="g-ava sm">{{ initials($any(r)[c]) }}</span>{{ $any(r)[c] }}</span> }
+                    @else if (isRole(c)) { {{ role($any(r)[c]) }} }
+                    @else { {{ $any(r)[c] }} }
+                  </td>
+                }
+                <td>{{ days(r.StartDate, r.EndDate) ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (loaded()) {
+      <div class="g-empty sm">
+        <gho-icon>event_available</gho-icon>
+        <strong>No leave in this period</strong>
+        <span>Try a longer date range or clear the filters.</span>
+      </div>
+    }
+  </section>
+</div>

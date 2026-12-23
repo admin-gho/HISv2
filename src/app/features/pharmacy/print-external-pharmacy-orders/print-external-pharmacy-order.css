@@ -1,0 +1,725 @@
+
+/* Print Actions */
+.print-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.print-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.print-btn:hover {
+    background: #1d4ed8;
+}
+
+.print-btn.secondary {
+    background: #475569;
+}
+
+.print-btn.secondary:hover {
+    background: #334155;
+}
+
+.print-btn gho-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+}
+
+.print-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.loading-icon {
+    animation: pdf-loading 1s linear infinite;
+}
+
+@keyframes pdf-loading {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Main Summary */
+.pharmacy-order-summary {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 10px;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+
+/* Hospital Header */
+.summary-header {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #ddd;
+    box-sizing: border-box;
+}
+
+.header-icon {
+    flex-shrink: 0;
+    margin-right: 12px;
+}
+
+.header-icon img {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+}
+
+.hospital-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.hospital-details h1 {
+    margin: 0;
+    color: #123f70;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.hospital-details p {
+    margin: 0;
+    color: #666;
+    font-size: 12px;
+}
+
+.hospital-contact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    margin-left: 20px;
+    flex-shrink: 0;
+}
+
+.hospital-contact div {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.hospital-contact gho-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+}
+
+/* Prescription Reference */
+.order-reference {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 16px;
+    margin: 14px 0;
+    background: #f1f5f9;
+    border: 1px solid #dbe3eb;
+    border-left: 4px solid #2d4680;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.reference-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.reference-item > gho-icon {
+    width: 23px;
+    height: 23px;
+    font-size: 23px;
+    color: #2d4680;
+    flex-shrink: 0;
+}
+
+.reference-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.reference-label {
+    color: #64748b;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+.reference-details strong {
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.reference-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 9px;
+    border: 1px solid #cbdceb;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #2d4680;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+}
+
+.reference-status gho-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+}
+
+/* Patient and Doctor Information */
+.patient-info,
+.doctor-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 30px;
+    row-gap: 8px;
+    padding: 15px 10px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 15px;
+}
+
+.doctor-info {
+    margin-bottom: 20px;
+}
+
+.info-item {
+    display: grid;
+    grid-template-columns: 24px 105px 14px minmax(0, 1fr);
+    align-items: start;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.info-item gho-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    line-height: 18px;
+    color: #174a7e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+}
+
+.info-item > div {
+    display: contents;
+}
+
+.info-label {
+    color: #334155;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.separator {
+    color: #64748b;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.info-value {
+    color: #475569;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Section Title */
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    background: #edf4fc;
+    border: 1px solid #dbe3eb;
+    border-radius: 6px;
+    color: #174a7e;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.section-title gho-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+}
+
+/* Pharmacy Orders Card */
+.pharmacy-orders-card {
+    width: 100%;
+    border: 1px solid #dbe3eb;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+
+.card-header {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: #edf4fc;
+    border-bottom: 1px solid #dbe3eb;
+    box-sizing: border-box;
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #174a7e;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.card-title gho-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+}
+
+.order-count {
+    padding: 4px 9px;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #174a7e;
+    border: 1px solid #cbdceb;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* Medicine Table */
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.pharmacy-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+}
+
+.pharmacy-table thead {
+    background: #f8fafc;
+}
+
+.pharmacy-table th {
+    padding: 10px 8px;
+    text-align: left;
+    color: #475569;
+    font-size: 9px;
+    font-weight: 700;
+    border-bottom: 1px solid #dbe3eb;
+    white-space: nowrap;
+}
+
+.pharmacy-table td {
+    padding: 10px 8px;
+    color: #475569;
+    border-bottom: 1px solid #edf1f5;
+    vertical-align: middle;
+}
+
+.pharmacy-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.pharmacy-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.pharmacy-table th:first-child,
+.pharmacy-table td:first-child {
+    width: 35px;
+    text-align: center;
+}
+
+.medicine-name {
+    color: #334155;
+    font-weight: 600;
+    min-width: 140px;
+}
+
+.quantity {
+    text-align: center;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.amount {
+    color: #334155;
+    font-weight: 600;
+    white-space: nowrap;
+    text-align: right;
+}
+
+/* Order Total */
+.order-total {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 25px;
+    padding: 12px 30px;
+    border-top: 1px solid #dbe3eb;
+    background: #fafcff;
+    color: #475569;
+    font-size: 12px;
+}
+
+.order-total strong {
+    color: #174a7e;
+    font-size: 15px;
+}
+
+/* Additional Notes */
+.additional-notes {
+    margin-top: 15px;
+    padding: 12px 14px;
+    border: 1px solid #d7e2ed;
+    border-radius: 6px;
+    background: #f5f9fd;
+    box-sizing: border-box;
+}
+
+.notes-header {
+    margin-bottom: 8px;
+    color: #174a7e;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.additional-notes p {
+    margin: 3px 0;
+    color: #475569;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Doctor Signature */
+.doctor-signature {
+    width: 220px;
+    margin-left: auto;
+    margin-top: 30px;
+    text-align: center;
+}
+
+.signature-image {
+    display: block;
+    width: 180px;
+    height: 60px;
+    object-fit: contain;
+    margin: 0 auto 5px;
+}
+
+.signature-line {
+    width: 180px;
+    border-top: 1px solid #222;
+    margin: 0 auto 8px;
+}
+
+.doctor-signature strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.doctor-signature span {
+    display: block;
+    font-size: 12px;
+    margin-top: 3px;
+    color: #555;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+    .pharmacy-order-summary {
+        padding: 8px;
+    }
+
+    .summary-header {
+        gap: 10px;
+        padding-bottom: 10px;
+    }
+
+    .header-icon {
+        margin-right: 0;
+    }
+
+    .header-icon img {
+        width: 45px;
+        height: 45px;
+    }
+
+    .hospital-details h1 {
+        font-size: 18px;
+    }
+
+    .hospital-details p {
+        font-size: 10px;
+    }
+
+    .hospital-contact {
+        margin-left: 10px;
+    }
+
+    .hospital-contact div {
+        font-size: 10px;
+    }
+
+    .order-reference {
+        padding: 10px;
+        margin: 10px 0;
+    }
+
+    .reference-status {
+        font-size: 8px;
+        padding: 5px 6px;
+    }
+
+    .patient-info,
+    .doctor-info {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 4px 4px 12px;
+    }
+
+    .info-item {
+        grid-template-columns: 22px 105px 14px minmax(0, 1fr);
+        font-size: 11px;
+        line-height: 17px;
+    }
+
+    .pharmacy-table {
+        min-width: 800px;
+    }
+
+    .card-header {
+        min-height: 36px;
+    }
+
+    .print-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 400px) {
+    .print-actions {
+        gap: 5px;
+    }
+
+    .print-btn {
+        padding: 5px 8px;
+        gap: 5px;
+        font-size: 10px;
+    }
+
+    .print-btn gho-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+
+    .summary-header {
+        flex-wrap: wrap;
+    }
+
+    .hospital-details h1 {
+        font-size: 15px;
+    }
+
+    .hospital-details p {
+        font-size: 9px;
+    }
+
+    .hospital-contact {
+        display: none;
+    }
+
+    .order-reference {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .reference-status {
+        align-self: flex-start;
+    }
+
+    .info-item {
+        grid-template-columns: 20px 95px 12px minmax(0, 1fr);
+        font-size: 10px;
+    }
+
+    .info-item gho-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+    }
+
+    .section-title {
+        font-size: 10px;
+    }
+
+    .card-title {
+        font-size: 10px;
+    }
+
+    .order-total {
+        font-size: 10px;
+    }
+
+    .order-total strong {
+        font-size: 13px;
+    }
+}
+
+/* Print */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 8mm;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .print-actions {
+        display: none !important;
+    }
+
+    .pharmacy-order-summary {
+        width: 100%;
+        max-width: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .summary-header {
+        margin-bottom: 12px;
+    }
+
+    .order-reference {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .patient-info,
+    .doctor-info {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .pharmacy-orders-card,
+    .additional-notes {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .doctor-signature {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .pharmacy-table {
+        page-break-inside: auto;
+    }
+
+    .pharmacy-table tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+
+    .pharmacy-table thead {
+        display: table-header-group;
+    }
+
+    .table-wrapper {
+        overflow: visible;
+    }
+}
+
+@media print {
+
+    body * {
+        visibility: hidden;
+    }
+
+    #print-root,
+    #print-root * {
+        visibility: visible;
+    }
+
+    #print-root {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff;
+    }
+
+    .external-pharmacy-order-summary {
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+    }
+
+    .print-actions {
+        display: none !important;
+    }
+
+    .table-wrapper {
+        overflow: visible !important;
+    }
+}

@@ -1,0 +1,99 @@
+/* Doctor availability – simple, compact, matches dashboard panels */
+
+.availability {
+  display: flex;
+  flex-direction: column;
+}
+
+/* second block gets a divider instead of a big gap */
+.availability__block+.availability__block {
+  border-top: 1px solid #e6ebf3;
+}
+
+/* header bar – same 44px height and 14px padding as other panels */
+.availability__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border-bottom: 1px solid #e6ebf3;
+}
+
+.availability__head h2 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f1f33;
+}
+
+/* keep long lists from stretching the sidebar */
+.availability__block app-data-table {
+  display: block;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+/* count pill */
+.badge {
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.badge--green {
+  background: #effaf3;
+  color: #177443;
+  border: 1px solid #cdeedb;
+}
+
+.badge--amber {
+  background: #fffaeb;
+  color: #a75d05;
+  border: 1px solid #fbe3b3;
+}
+
+.doc {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.doc__img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.doc__img--initials {
+  display: grid;
+  place-items: center;
+  background: #eaf1fd;
+  color: #0f52b0;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.doc__name {
+  display: none;
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #0f1f33;
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.doc__img:hover+.doc__name {
+  display: block;
+}

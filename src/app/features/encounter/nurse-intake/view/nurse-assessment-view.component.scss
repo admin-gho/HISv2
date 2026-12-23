@@ -1,0 +1,54 @@
+:host { display: block; }
+
+.ro { display: flex; flex-direction: column; gap: 12px; color: #16202a; }
+
+.ro-banner {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px;
+  background: #ecfdf3; color: #05603a; border: 1px solid #abefc6; font-size: 14px;
+  gho-icon { font-size: 20px; width: 20px; height: 20px; }
+}
+
+.ro-card {
+  background: #fff; border: 1px solid var(--prx-sys-outline-variant, #dde3ea); border-radius: 10px; padding: 14px 18px;
+  h3 {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; color: #0b3f63;
+    gho-icon { color: var(--prx-sys-primary, #0b6e99); }
+    small { font-weight: 400; font-size: 12px; color: #5b6875; }
+  }
+}
+
+/* label above, text below */
+.ro-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 0;
+  & + .ro-grid { margin-top: 14px; padding-top: 14px; border-top: 1px solid #f0f2f5; }
+  dt { font-size: 12px; font-weight: 600; color: #5b6875; margin-bottom: 3px; }
+  dd { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ro-wide { grid-column: 1 / -1; }
+  .ro-span-2 { grid-column: span 2; }
+  > div { min-width: 0; }
+}
+.ro-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* vitals: equal tiles, label above value, same columns on every row */
+.ro-vitals {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+  li {
+    display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    padding: 8px 10px; border: 1px solid #eef1f4; border-radius: 8px; background: #f8fafc;
+    span { font-size: 12px; font-weight: 600; color: #5b6875; }
+    b { font-size: 15px; white-space: nowrap; }
+  }
+  li.ro-flag { background: #fffaeb; border-color: #fedf89; b { color: #b54708; } }
+  em { font-style: normal; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #b54708; margin-left: 4px; }
+}
+.ro-empty { margin: 0; color: #5b6875; font-size: 14px; }
+
+@media (max-width: 800px) {
+  .ro-grid, .ro-grid-3 { grid-template-columns: minmax(0, 1fr); }
+  .ro-grid .ro-span-2 { grid-column: auto; }
+}
+
+@media print {
+  .ro-card { border-color: #ccc; break-inside: avoid; }
+}

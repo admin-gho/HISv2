@@ -1,0 +1,147 @@
+<section class="al" aria-label="Appointments">
+  <!-- ===== header ===== -->
+  <div class="al-head">
+    <div class="al-title">
+      <h2>{{ isToday() ? "Today's appointments" : (date() | date: 'EEEE, MMM d') }}</h2>
+      <div class="al-sub">
+        @if (isToday()) { <span>{{ date() | date: 'EEEE, MMM d' }}</span><span class="al-dot"></span> }
+        <span><b>{{ booked() }}</b> booked</span>
+        @if (waiting()) { <span class="al-dot"></span><span class="al-wait"><b>{{ waiting() }}</b> waiting</span> }
+        @if (done()) { <span class="al-dot"></span><span><b>{{ done() }}</b> seen</span> }
+        @if (!isToday()) {
+          <button type="button" class="al-link" (click)="goToday()"><gho-icon>today</gho-icon>Back to today</button>
+        }
+      </div>
+    </div>
+    <span class="al-spacer"></span>
+    <div class="al-tabs" role="tablist" aria-label="View">
+      <button type="button" role="tab" [class.on]="view() === 'list'" [attr.aria-selected]="view() === 'list'" (click)="setView('list')">
+        <gho-icon>view_agenda</gho-icon>List
+      </button>
+      <button type="button" role="tab" [class.on]="view() === 'calendar'" [attr.aria-selected]="view() === 'calendar'" (click)="setView('calendar')">
+        <gho-icon>calendar_view_day</gho-icon>Calendar
+      </button>
+    </div>
+    <label class="al-search">
+      <gho-icon>search</gho-icon>
+      <input type="search" placeholder="Search patient, MRN or reason" aria-label="Search appointments"
+        [value]="search()" (input)="search.set($any($event.target).value)">
+      @if (search()) {
+        <button type="button" class="al-clear" (click)="search.set('')" aria-label="Clear search"><gho-icon>close</gho-icon></button>
+      }
+    </label>
+    <button type="button" class="gho-btn gho-btn-outline al-new" (click)="newAppt()" aria-label="New appointment">
+      <gho-icon>add</gho-icon><span class="al-long">New appointment</span><span class="al-short">New</span>
+    </button>
+  </div>
+
+  <!-- ===== status chips ===== -->
+  <div class="al-filters" role="tablist" aria-label="Filter by status">
+    @for (f of filters; track f) {
+      <button type="button" role="tab" class="al-chip" [class]="f === 'All' ? '' : statusClass(f)" [class.on]="filter() === f"
+        [class.zero]="!(statusCounts()[f] ?? 0)" [attr.aria-selected]="filter() === f" (click)="setFilter(f)">
+        @if (f !== 'All') { <i class="al-chip-dot"></i> }
+        {{ f }}<span>{{ statusCounts()[f] ?? 0 }}</span>
+      </button>
+    }
+  </div>
+
+  @if (loading()) { <progress class="gho-bar al-bar" aria-label="Loading"></progress> }
+  @if (error()) {
+    <div class="al-error" role="alert"><gho-icon>error_outline</gho-icon><span>{{ error() }}</span>
+      <button class="gho-btn gho-btn-text" type="button" (click)="reload()">Retry</button></div>
+  }
+
+  @if (view() === 'list') {
+    <div class="al-table" role="table" aria-label="Appointment list">
+      <div class="al-row al-header" role="row">
+        <span role="columnheader">Time</span>
+        <span role="columnheader">Patient</span>
+        <span role="columnheader" class="al-col-age">Age / Sex</span>
+        <span role="columnheader" class="al-col-visit">Visit type</span>
+        <span role="columnheader" class="al-col-reason">Reason for visit</span>
+        <span role="columnheader">Status</span>
+        <span></span>
+      </div>
+
+      <ul class="al-list">
+        @if (loading() && !appts().length) {
+          @for (s of [1, 2, 3, 4, 5]; track s) {
+            <li class="al-skel"><i></i><i></i><i></i><i></i></li>
+          }
+        }
+        @for (a of pagedAppts(); track a.Id) {
+          @let tp = timeParts(a.timeLabel);
+          @let isNext = nextUp()?.Id === a.Id;
+          <li>
+            <button type="button" class="al-row al-appt" role="row" [class]="statusClass(a.status)" [class.next]="isNext"
+              (click)="openAppt(a)" [attr.aria-label]="a.timeLabel + ', ' + a.name + ', ' + a.status">
+              <span class="al-time">
+                <b>{{ tp.t || '—' }}</b>@if (tp.ap) { <small>{{ tp.ap }}</small> }
+              </span>
+              <span class="al-pt">
+                <span class="al-avatar" [attr.data-g]="gender(a.ageSex)" aria-hidden="true">{{ initials(a.name) }}</span>
+                <span class="al-pt-text">
+                  <span class="al-name">{{ a.name }}@if (isNext) { <em class="al-next">Next</em> }</span>
+                  @if (details(a)) { <span class="al-meta">{{ details(a) }}</span> }
+                </span>
+              </span>
+              <span class="al-col-age">{{ a.ageSex || '—' }}</span>
+              <span class="al-col-visit">@if (a.visitType) { <span class="al-visit">{{ a.visitType }}</span> } @else { — }</span>
+              <span class="al-col-reason" [title]="a.reason">{{ a.reason || '—' }}</span>
+              <span class="al-st"><span class="al-status"><i></i>{{ a.status }}</span></span>
+              <gho-icon class="al-go">chevron_right</gho-icon>
+            </button>
+          </li>
+        } @empty {
+          @if (!loading()) {
+            <li class="al-empty">
+              <span class="al-empty-icon"><gho-icon>{{ search() || filter() !== 'All' ? 'search_off' : 'event_available' }}</gho-icon></span>
+              <b>{{ search() || filter() !== 'All' ? 'No appointments match' : 'No appointments on this day' }}</b>
+              @if (search() || filter() !== 'All') {
+                <button class="gho-btn gho-btn-text" type="button" (click)="search.set(''); setFilter('All')">Clear filters</button>
+              } @else {
+                <button type="button" class="gho-btn gho-btn-outline al-new" (click)="newAppt()"><gho-icon>add</gho-icon>New appointment</button>
+              }
+            </li>
+          }
+        }
+      </ul>
+    </div>
+
+    @if (showPager()) {
+      <nav class="al-pager" aria-label="Pages">
+        <label class="al-rows">
+          Rows
+          <select [value]="rows()" (change)="setRows($any($event.target).value)" aria-label="Rows per page">
+            @for (n of sizeOptions; track n) {
+              <option [value]="n" [selected]="n === rows()">{{ n === 0 ? 'All' : n }}</option>
+            }
+          </select>
+        </label>
+        <span class="al-page-text">{{ pageText() }}</span>
+        <span class="al-spacer"></span>
+        @if (pageCount() > 1) {
+        <button class="gho-btn gho-btn-icon" type="button" [disabled]="page() <= 1" (click)="goToPage(page() - 1)" aria-label="Previous page">
+          <gho-icon>chevron_left</gho-icon>
+        </button>
+        @for (p of pageButtons(); track $index) {
+          @if (p === '…') {
+            <span class="al-page-gap">…</span>
+          } @else {
+            <button type="button" class="al-page" [class.on]="p === page()" [attr.aria-current]="p === page() ? 'page' : null"
+              (click)="goToPage(p)">{{ p }}</button>
+          }
+        }
+        <button class="gho-btn gho-btn-icon" type="button" [disabled]="page() >= pageCount()" (click)="goToPage(page() + 1)" aria-label="Next page">
+          <gho-icon>chevron_right</gho-icon>
+        </button>
+        }
+      </nav>
+    }
+  } @else {
+    <!-- Calendar tab: same rows (after status chip + search), no extra API call -->
+    <app-appt-day class="al-day" [embedded]="true" [date]="date()" [data]="visibleAppts()"
+      (apptClick)="openAppt($event)" (slotClick)="slotClick.emit($event)" />
+  }
+</section>

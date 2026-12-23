@@ -1,0 +1,14 @@
+@use '../ui/ui';
+:host { @include ui.host; width: 100%; }
+.ml { display: flex; flex-direction: column; border: 1px solid var(--g-border); border-radius: var(--g-radius); background: var(--g-surface);
+  transition: border-color .12s, box-shadow .12s;
+  &:hover { border-color: #98a2b3; }
+  &:focus-within { border-color: var(--g-primary); box-shadow: 0 0 0 3px var(--g-primary-ring); } }
+.ml-box { border: 0; outline: 0; resize: vertical; background: transparent; padding: 10px 12px 4px; min-height: 64px;
+  font: inherit; font-size: 14px; line-height: 1.5; color: var(--g-ink); border-radius: var(--g-radius) var(--g-radius) 0 0;
+  @include ui.scrollbar; &::placeholder { color: var(--g-faint); } }
+.ml-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 6px 6px 12px; min-height: 26px; }
+.ml-count { font-size: 11.5px; color: var(--g-faint); font-variant-numeric: tabular-nums; &.near { color: var(--g-warn-ink); font-weight: 600; } }
+.ml-clear { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--g-muted);
+  padding: 3px 6px; border-radius: 6px; gho-icon { font-size: 15px; }
+  &:hover { background: #f2f4f7; color: var(--g-ink); } &:focus-visible { @include ui.focus-ring; } }

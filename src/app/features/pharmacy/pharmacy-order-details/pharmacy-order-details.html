@@ -1,0 +1,442 @@
+<!-- <div class="main">
+    <div class="order">
+        <div>
+            <p class="orderId">
+                Order-ID
+                <span class="orderNumber">
+                    {{ orderDetails?.PrescriptionOrderID }}
+                </span>
+
+                <span class="order-type" [class.external]="orderDetails?.OrderType === 'External'">
+                    {{ orderDetails?.OrderType }}
+                </span>
+            </p>
+        </div>
+
+        <div>
+            <span class="status" [class.pending]="orderDetails?.OrderStatus === 0 || orderDetails?.OrderStatus === '0'"
+                [class.completed]="orderDetails?.OrderStatus === 1 || orderDetails?.OrderStatus === '1'">
+
+                {{ orderDetails?.OrderStatus == 0 ? 'Pending' :
+                orderDetails?.OrderStatus == 1 ? 'Completed' : 'Unknown' }}
+
+            </span>
+        </div>
+    </div>
+
+    <div class="info-section">
+
+        <div class="clinical-card">
+            <div class="clinical-header">
+                <div class="clinical-avatar">
+                    <img [src]="orderDetails?.Gender === 'Female' ? 'female.png' : 'male.png'" alt="patient" />
+                </div>
+
+                <div class="clinical-content">
+                    <label class="label">Patient Info</label>
+
+                    <h3 class="clinical-name">
+                        {{ orderDetails?.PatientName }}
+                    </h3>
+
+                    <div class="clinical-sub-info">
+                        <span>{{ orderDetails?.Gender }}</span>
+                        <span>{{ orderDetails?.Age }} Years</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="clinical-details">
+                <div class="clinical-item">
+                    <label class="label">Patient ID</label>
+                    <span class="value">
+                        {{ orderDetails?.PatientID }}
+                    </span>
+                </div>
+
+                <div class="clinical-item">
+                    <label class="label">MID</label>
+                    <span class="value">
+                        {{ orderDetails?.MIDNumber }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="clinical-card">
+            <div class="clinical-header">
+                <div class="clinical-avatar">
+                    <img [src]="orderDetails?.ImgUrl || 'doctor-icon.png'" alt="doctor" />
+                </div>
+
+                <div class="clinical-content">
+                    <label class="label">Prescriber</label>
+
+                    <h3 class="clinical-name">
+                        Dr. {{ orderDetails?.Doctor }}
+                    </h3>
+
+                    <div class="clinical-sub-info">
+                        <span>{{ orderDetails?.Specialty }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="clinical-details">
+                <div class="clinical-item">
+                    <label class="label">Mobile Number</label>
+                    <span class="value">
+                        {{ orderDetails?.DocPhone }}
+                    </span>
+                </div>
+
+                <div class="clinical-item">
+                    <label class="label">Order Date</label>
+                    <span class="value">
+                        {{ orderDetails?.OrderDate }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    @if (orderDetails?.ExtDoctorName ||
+    orderDetails?.ExtDoctorPhone ||
+    orderDetails?.ExtClinicName) {
+
+    <div class="external-doctor-card">
+        <div class="external-doctor-header">
+            <gho-icon>medical_information</gho-icon>
+            <h3>External Doctor Information</h3>
+        </div>
+
+        <div class="external-doctor-details">
+
+            @if (orderDetails?.ExtDoctorName) {
+            <div class="clinical-item">
+                <label class="label">Doctor Name</label>
+                <span class="value">
+                    Dr. {{ orderDetails.ExtDoctorName }}
+                </span>
+            </div>
+            }
+
+            @if (orderDetails?.ExtDoctorPhone) {
+            <div class="clinical-item">
+                <label class="label">Mobile Number</label>
+                <span class="value">
+                    {{ orderDetails.ExtDoctorPhone }}
+                </span>
+            </div>
+            }
+
+            @if (orderDetails?.ExtClinicName) {
+            <div class="clinical-item">
+                <label class="label">Clinic Name</label>
+                <span class="value">
+                    {{ orderDetails.ExtClinicName }}
+                </span>
+            </div>
+            }
+
+        </div>
+    </div>
+    }
+
+    @if (orderDetails?.OrderStatus == 0) {
+    <div class="action-card">
+        <h3 class="subtitle">Prescription Order Actions</h3>
+
+        <div class="action-buttons">
+            <button class="action-btn print">
+                <gho-icon>check_circle</gho-icon>
+                <span>Accept Order</span>
+            </button>
+
+            <button class="action-btn results">
+                <gho-icon>cancel</gho-icon>
+                <span>Cancel Order</span>
+            </button>
+
+            <button (click)="completeOrder()" class="action-btn complete">
+                <gho-icon>task_alt</gho-icon>
+                <span>Mark as Complete</span>
+            </button>
+        </div>
+    </div>
+    }
+
+    <gho-tabs class="azure-tabs" [(selectedIndex)]="idx">
+
+        <gho-tab>
+            <ng-template ghoTabLabel>
+                <gho-icon>receipt_long</gho-icon>
+                Medications
+            </ng-template>
+
+            <div class="table-container">
+                <table class="medication-table">
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Dose</th>
+                            <th>Route</th>
+                            <th>Duration</th>
+                            <th>Qty</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (orderDetails?.Details?.length > 0) {
+                        @for (medicine of orderDetails.Details; track $index) {
+                        <tr>
+                            <td>{{ medicine.MedicineName || '-' }}</td>
+                            <td>{{ medicine.Dosage || '-' }}</td>
+                            <td>{{ medicine.MedicineRoute || '-' }}</td>
+                            <td>
+                                {{ medicine.DurationDays != null
+                                ? medicine.DurationDays + ' Days'
+                                : '-' }}
+                            </td>
+                            <td>{{ medicine.Quantity ?? '-' }}</td>
+                            <td>
+                                {{ medicine.Amount != null
+                                ? ('₹' + (medicine.Amount | number:'1.2-2'))
+                                : '-' }}
+                            </td>
+                        </tr>
+                        }
+                        } @else {
+                        <tr>
+                            <td colspan="6" class="no-medications">
+                                No medications available
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="medication-total">
+                    <span>Total Amount</span>
+                    <strong>
+                        ₹{{ medicationTotal | number:'1.2-2' }}
+                    </strong>
+                </div>
+            </div>
+
+            @for (medicine of orderDetails?.Details; track medicine.PrescriptionOrderDetailID) {
+            @if (medicine.Notes) {
+            <div class="doctor-notes">
+                <p class="notes-title">
+                    Notes – {{ medicine.MedicineName }}
+                </p>
+
+                <p class="notes-content">
+                    {{ medicine.Notes }}
+                </p>
+            </div>
+            }
+            }
+
+        </gho-tab>
+
+        <gho-tab>
+            <ng-template ghoTabLabel>
+                <gho-icon>payments</gho-icon>
+                Payments
+            </ng-template>
+
+            <payment></payment>
+        </gho-tab>
+
+    </gho-tabs>
+</div> -->
+
+
+<div class="pod">
+
+    <!-- ===================== SUMMARY CARD ===================== -->
+    <section class="card summary">
+        <div class="summary-top">
+            <div class="summary-id">
+                <div class="summary-icon"><gho-icon>local_pharmacy</gho-icon></div>
+                <div>
+                    <div class="eyebrow">Pharmacy Order</div>
+                    <div class="summary-title">
+                        #{{ orderDetails?.PrescriptionOrderID || '—' }}
+                        @if (orderDetails?.OrderType) {
+                        <span class="type" [class.t-op]="orderDetails?.OrderType === 'OP'"
+                            [class.t-ip]="orderDetails?.OrderType === 'IP'"
+                            [class.t-ext]="orderDetails?.OrderType === 'External'">
+                            {{ orderDetails?.OrderType }}
+                        </span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <span class="status" [class.ok]="isCompleted" [class.warn]="isPending">
+                <span class="status-dot"></span>{{ statusLabel }}
+            </span>
+        </div>
+
+        <div class="facts">
+            <div class="fact">
+                <span class="fact-lbl">Order Date</span>
+                <span class="fact-val">{{ orderDetails?.OrderDate || '—' }}</span>
+            </div>
+            <div class="fact">
+                <span class="fact-lbl">Medicines</span>
+                <span class="fact-val">{{ itemCount }}</span>
+            </div>
+            <div class="fact">
+                <span class="fact-lbl">Total Qty</span>
+                <span class="fact-val">{{ totalQty }}</span>
+            </div>
+            <div class="fact">
+                <span class="fact-lbl">Amount</span>
+                <span class="fact-val strong">₹{{ medicationTotal | number:'1.2-2' }}</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== PATIENT | PRESCRIBER ===================== -->
+    <section class="card parties">
+
+        <div class="party">
+            <div class="party-head">
+                <span class="avatar">{{ initials(orderDetails?.PatientName) }}</span>
+                <div class="party-id">
+                    <div class="eyebrow">Patient</div>
+                    <div class="name" [title]="orderDetails?.PatientName">{{ orderDetails?.PatientName || '—' }}</div>
+                    <div class="meta">
+                        {{ orderDetails?.Age ? orderDetails?.Age + ' yrs' : '' }}
+                        @if (orderDetails?.Age && showGender) { <span class="sep">·</span> }
+                        @if (showGender) { {{ orderDetails?.Gender }} }
+                    </div>
+                </div>
+            </div>
+            <dl class="kv">
+                <div class="kv-row"><dt>Patient ID</dt><dd>{{ orderDetails?.PatientID || '—' }}</dd></div>
+                <div class="kv-row"><dt>MID</dt><dd>{{ orderDetails?.MIDNumber || '—' }}</dd></div>
+            </dl>
+        </div>
+
+        <div class="party">
+            <div class="party-head">
+                <span class="avatar avatar-doc">{{ prescriberInitials }}</span>
+                <div class="party-id">
+                    <div class="eyebrow">
+                        Prescriber
+                        @if (hasExternalDoctor) { <span class="ext-tag">External</span> }
+                    </div>
+                    <div class="name">{{ prescriberName }}</div>
+                    <div class="meta">{{ prescriberSub }}</div>
+                </div>
+            </div>
+            <dl class="kv">
+                <div class="kv-row"><dt>Mobile</dt><dd>{{ prescriberPhone }}</dd></div>
+                @if (hasExternalDoctor) {
+                <div class="kv-row"><dt>Clinic</dt><dd>{{ orderDetails?.ExtClinicName || '—' }}</dd></div>
+                } @else {
+                <div class="kv-row"><dt>Specialty</dt><dd>{{ isSelf ? '—' : (orderDetails?.Specialty || '—') }}</dd></div>
+                }
+            </dl>
+        </div>
+    </section>
+
+    <!-- ===================== TABS ===================== -->
+    <gho-tabs class="pod-tabs" [(selectedIndex)]="idx">
+
+        <gho-tab>
+            <ng-template ghoTabLabel>
+                Medications <span class="tab-count">{{ itemCount }}</span>
+            </ng-template>
+
+            <div class="card tbl-card">
+                <table class="med-table">
+                    <thead>
+                        <tr>
+                            <th class="c-no">#</th>
+                            <th>Medicine</th>
+                            <th>Dose</th>
+                            <th>Route</th>
+                            <th>Duration</th>
+                            <th class="num">Qty</th>
+                            <th class="num">Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for (medicine of orderDetails?.Details ?? []; track $index; let i = $index) {
+                        <tr>
+                            <td class="c-no">{{ i + 1 }}</td>
+                            <td>
+                                <div class="med-name">{{ medicine.MedicineName || '—' }}</div>
+                                @if (medicine.Notes) {
+                                <div class="med-note">{{ medicine.Notes }}</div>
+                                }
+                            </td>
+                            <td>{{ medicine.Dosage || '—' }}</td>
+                            <td><span class="route">{{ medicine.MedicineRoute || '—' }}</span></td>
+                            <td>
+                                {{ medicine.DurationDays != null
+                                ? medicine.DurationDays + (medicine.DurationDays == 1 ? ' day' : ' days')
+                                : '—' }}
+                            </td>
+                            <td class="num">{{ medicine.Quantity ?? '—' }}</td>
+                            <td class="num">
+                                {{ medicine.Amount != null ? ('₹' + (medicine.Amount | number:'1.2-2')) : '—' }}
+                            </td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="7" class="empty">No medications on this order</td>
+                        </tr>
+                        }
+                    </tbody>
+
+                    @if (itemCount) {
+                    <tfoot>
+                        <tr>
+                            <td colspan="5" class="foot-lbl">Total</td>
+                            <td class="num">{{ totalQty }}</td>
+                            <td class="num foot-amt">₹{{ medicationTotal | number:'1.2-2' }}</td>
+                        </tr>
+                    </tfoot>
+                    }
+                </table>
+            </div>
+        </gho-tab>
+
+        <gho-tab>
+            <ng-template ghoTabLabel>Payments</ng-template>
+            <div class="pay-pad">
+                <payment></payment>
+            </div>
+        </gho-tab>
+    </gho-tabs>
+
+    <!-- ===================== FOOTER ===================== -->
+    @if (orderDetails) {
+    <footer class="pod-foot">
+        <div class="foot-sum">
+            <span class="foot-sum-lbl">Order total</span>
+            <span class="foot-sum-val">₹{{ medicationTotal | number:'1.2-2' }}</span>
+            <span class="foot-sum-sub">{{ itemCount }} medicine{{ itemCount === 1 ? '' : 's' }} · {{ totalQty }} qty</span>
+        </div>
+
+        <span class="spacer"></span>
+
+        @if (isPending) {
+        <button type="button" class="btn-complete" (click)="completeOrder()">
+            <gho-icon>task_alt</gho-icon>Complete Order
+        </button>
+        } @else if (isCompleted) {
+        <span class="done-note"><gho-icon>verified</gho-icon>Order completed</span>
+        }
+    </footer>
+    }
+</div>

@@ -1,0 +1,31 @@
+<div class="dr" [class.dr--profile]="!!employeeId()">
+  @if (employeeId()) {
+    <button type="button" class="g-back" (click)="backToList()"><gho-icon>chevron_left</gho-icon>All doctors</button>
+
+    <div [class.g-dim]="loadingEmp()">
+      <app-employee-details [employeeId]="employeeId()" [showCameraIcon]="true" [showKeyButton]="false" [tenantId]="tenantId"
+                            [employeeData]="dsemp()" (addRequested)="openEmployeeEdit('xx')" (editRequested)="openEmployeeEdit($event)"
+                            (uploadCompleted)="onPhotoUploaded($event)">
+      </app-employee-details>
+    </div>
+
+    <app-employee-side-tabs class="dr-tabs" [employeeId]="employeeId()" [isDoctor]="true" [leavehandle]="leavehandle()" [shifthandle]="shifthandle()"
+                            [experiencehandle]="experiencehandle()" [educationhandle]="educationhandle()" [specialityhandle]="specialityhandle()"
+                            [(sideTabIndex)]="sideTabIndex" (edit)="openeditchild($event.tag, $event.title, $event.key)">
+    </app-employee-side-tabs>
+  } @else {
+    <gho-staff-list tag="doctors" [tenantId]="tenantId" title="Doctors" icon="medical_services" addLabel="Add doctor"
+                    groupColumn="Specialty" [handle]="employeehandle()" (add)="openEmployeeEdit('xx')" (open)="onEmployeeSelected($event)">
+    </gho-staff-list>
+  }
+</div>
+
+<div class="azure-blade" [class.open]="isLeave()">
+  <div class="azure-header edit-header">
+    <span class="gho-label">{{ edittitle() }}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeBlade()"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #leaveedit (closeedit)="closeBlade()" (saveSuccess)="onSaveSuccess($event)"></gho-dw>
+  </div>
+</div>

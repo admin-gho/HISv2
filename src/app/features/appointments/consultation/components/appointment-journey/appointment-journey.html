@@ -1,0 +1,51 @@
+<div class="journey-card">
+  @if (loading) {
+    <div class="loading">
+      <gho-spinner [diameter]="34"></gho-spinner>
+      <p>Loading appointment journey...</p>
+    </div>
+  } @else {
+    <div class="timeline">
+      @for (step of steps; track step.id; let last = $last) {
+        <div class="timeline-item">
+          <div class="timeline-track">
+            <div class="circle" [class.completed]="step.completed" [class.pending]="!step.completed">
+              <gho-icon>{{ step.completed ? 'check' : 'schedule' }}</gho-icon>
+            </div>
+            @if (!last) {
+              <div class="line" [class.completed-line]="step.completed"></div>
+            }
+          </div>
+          <div class="timeline-content">
+            <div class="content-header">
+              <div class="title">{{ step.title }}</div>
+            </div>
+            <div class="details">
+              <span>
+                <gho-icon>schedule</gho-icon>
+                {{ step.time }}
+              </span>
+              @if (step.user) {
+                <span>
+                  <gho-icon>info</gho-icon>
+                  {{ step.user }}
+                </span>
+              }
+              <span class="status" [class.completed-status]="step.completed" [class.pending-status]="!step.completed">
+                <span class="status-dot"></span>
+                {{ step.completed ? 'Completed' : 'Pending' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+      @if (!steps.length) {
+        <div class="empty">
+          <gho-icon>event_busy</gho-icon>
+          <p>No appointment journey available</p>
+          <span>Appointment activity will appear here.</span>
+        </div>
+      }
+    </div>
+  }
+</div>

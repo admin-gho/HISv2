@@ -1,0 +1,38 @@
+<section class="ll" aria-label="Labs">
+  <div class="ll-head">
+    <h2><gho-icon>science</gho-icon>{{ title() }}</h2>
+    <span class="ll-spacer"></span>
+    <div class="ll-seg" role="tablist">
+      <button type="button" role="tab" [class.on]="tab() === 'ready'" [attr.aria-selected]="tab() === 'ready'"
+        (click)="setTab('ready')">To review <b>{{ counts().ready }}</b></button>
+      <button type="button" role="tab" [class.on]="tab() === 'pending'" [attr.aria-selected]="tab() === 'pending'"
+        (click)="setTab('pending')">Pending <b>{{ counts().pending }}</b></button>
+    </div>
+  </div>
+
+  @if (loading()) { <progress class="gho-bar ll-bar" aria-label="Loading"></progress> }
+  @if (error()) {
+    <div class="ll-error" role="alert"><gho-icon>error_outline</gho-icon>{{ error() }}
+      <button class="gho-btn gho-btn-text" type="button" (click)="reload()">Retry</button></div>
+  }
+
+  <ul class="ll-list">
+    @for (l of visibleLabs(); track l.Id) {
+      <li>
+        <button type="button" class="ll-lab" [class.crit]="l.critical" (click)="openLab(l)">
+          <span class="ll-dot" [class.ready]="l.ready" aria-hidden="true"></span>
+          <span class="ll-txt">
+            <b>{{ l.testName }}</b>
+            <small>{{ l.name }}@if (l.patientId) { · {{ l.patientId }} }</small>
+          </span>
+          @if (l.critical) { <span class="ll-crit">Critical</span> }
+          <span class="ll-time">{{ l.orderedAt }}</span>
+        </button>
+      </li>
+    } @empty {
+      @if (!loading()) {
+        <li class="ll-empty"><gho-icon>check_circle</gho-icon>{{ error() ? 'Labs not loaded' : tab() === 'ready' ? 'No results waiting for review' : 'No pending labs' }}</li>
+      }
+    }
+  </ul>
+</section>

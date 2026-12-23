@@ -1,0 +1,26 @@
+<nav class="pg" aria-label="Pages">
+  @if (!hidePageSize()) {
+    <label class="pg-size">
+      <span class="pg-lbl">Rows</span>
+      <select [value]="pageSize()" (change)="setSize($any($event.target).value)" aria-label="Rows per page">
+        @for (n of pageSizeOptions(); track n) { <option [value]="n" [selected]="n === pageSize()">{{ n }}</option> }
+      </select>
+    </label>
+  }
+  <span class="pg-range">{{ from() }}–{{ to() }} of {{ length() }}</span>
+  <span class="pg-gap"></span>
+  @if (showFirstLastButtons()) {
+    <button type="button" class="pg-btn pg-fl" [disabled]="index() === 0" (click)="go(0)" aria-label="First page"><gho-icon>first_page</gho-icon></button>
+  }
+  <button type="button" class="pg-btn" [disabled]="index() === 0" (click)="go(index() - 1)" aria-label="Previous page"><gho-icon>chevron_left</gho-icon></button>
+  @for (b of buttons(); track $index) {
+    @if (b === '…') { <span class="pg-dots">…</span> }
+    @else {
+      <button type="button" class="pg-num" [class.on]="b === index() + 1" [attr.aria-current]="b === index() + 1 ? 'page' : null" (click)="go(b - 1)">{{ b }}</button>
+    }
+  }
+  <button type="button" class="pg-btn" [disabled]="index() >= pageCount() - 1" (click)="go(index() + 1)" aria-label="Next page"><gho-icon>chevron_right</gho-icon></button>
+  @if (showFirstLastButtons()) {
+    <button type="button" class="pg-btn pg-fl" [disabled]="index() >= pageCount() - 1" (click)="go(pageCount() - 1)" aria-label="Last page"><gho-icon>last_page</gho-icon></button>
+  }
+</nav>

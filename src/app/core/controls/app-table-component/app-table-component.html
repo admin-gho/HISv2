@@ -1,0 +1,192 @@
+<section class="table-card" [class.flat]="!bordered()">
+
+    <!-- Header -->
+    @if (title() || searchable()) {
+    <header class="table-toolbar">
+        @if (title()) {
+        <div class="table-heading">
+            <h2>{{ title() }}</h2>
+            @if (countLabel()) {
+            <span class="result-count">
+                {{ total() }} {{ countLabel() }}
+            </span>
+            }
+        </div>
+        }
+
+        <div class="table-actions">
+            @if (searchable()) {
+            <label class="search-box">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-4-4" />
+                </svg>
+
+                <input #q type="search" [placeholder]="searchPlaceholder()" [value]="query()"
+                    (input)="onSearch(q.value)" />
+            </label>
+            }
+
+            <ng-content select="[tableActions]" />
+        </div>
+    </header>
+    }
+
+    <!-- Filters -->
+    @if (chips().length) {
+    <div class="table-filters" role="group" aria-label="Filter">
+
+        <button type="button" class="filter-chip" [class.active]="activeFilter() === ALL" (click)="setFilter(ALL)">
+            {{ allLabel() }}
+            <span>{{ total() }}</span>
+        </button>
+
+        @for (chip of chips(); track chip.label) {
+        <button type="button" class="filter-chip" [class.active]="activeFilter() === chip.label"
+            (click)="setFilter(chip.label)">
+            {{ chip.label }}
+            <span>{{ chip.count }}</span>
+        </button>
+        }
+    </div>
+    }
+
+    <!-- Table -->
+    <div class="table-scroll">
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    @for (col of cols(); track col.key) {
+                    <th [style.width]="col.width" [class.right]="col.align === 'right'"
+                        [class.center]="col.align === 'center'" [attr.aria-sort]="ariaSort(col)">
+                        @if (col.sortable) {
+                        <button type="button" class="sort-button" (click)="toggleSort(col)">
+                            {{ col.header }}
+
+                            <gho-icon class="sort-icon" [class.active]="sort()?.key === col.key">{{ sort()?.key === col.key ? (sort()?.dir === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}</gho-icon>
+                        </button>
+                        } @else {
+                        {{ col.header }}
+                        }
+                    </th>
+                    }
+
+                    @if (showRowArrow()) {
+                    <th class="action-column"></th>
+                    }
+                </tr>
+            </thead>
+
+            <tbody>
+                @for (row of rows(); track rowId(row, $index)) {
+                <tr [class.clickable]="rowClickable()" [attr.tabindex]="rowClickable() ? 0 : null"
+                    (click)="onRowClick(row)" (keydown.enter)="onRowClick(row)">
+                    @for (col of cols(); track col.key) {
+                    <td [class.right]="col.align === 'right'" [class.center]="col.align === 'center'">
+                        @if (cellTemplate(col.key); as tpl) {
+                        <ng-container *ngTemplateOutlet="tpl; context: {
+                      $implicit: row,
+                      value: read(row, col.key),
+                      column: col
+                    }" />
+                        } @else {
+                        @switch (col.type) {
+
+                        @case ('badge') {
+                        <span class="status-badge" [class]="'status-badge badge--' + variant(row, col)">
+                            {{ display(row, col) }}
+                        </span>
+                        }
+
+                        @case ('avatar') {
+                        <div class="avatar-cell">
+                            <span class="avatar">
+                                {{ initials(display(row, col)) }}
+                            </span>
+
+                            <span class="cell-text" [class.struck]="col.strikeWhen?.(row)">
+                                {{ display(row, col) }}
+                            </span>
+                        </div>
+                        }
+
+                        @default {
+                        <span class="cell-text" [class.strong]="col.bold" [class.struck]="col.strikeWhen?.(row)">
+                            {{ display(row, col) }}
+                        </span>
+                        }
+                        }
+                        }
+                    </td>
+                    }
+
+                    @if (showRowArrow()) {
+                    <td class="action-column">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m9 18 6-6-6-6" />
+                        </svg>
+                    </td>
+                    }
+                </tr>
+                } @empty {
+                <tr class="empty-row">
+                    <td [attr.colspan]="colspan()">
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="3" y="4" width="18" height="16" rx="3" />
+                                    <path d="M3 9h18M8 4v5" />
+                                </svg>
+                            </div>
+
+                            <span>{{ emptyMessage() }}</span>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (showFooter()) {
+    <footer class="table-footer">
+
+        <div class="pagination-info">
+            @if (showPageSize()) {
+            <label for="dt-rows">Rows per page</label>
+
+            <select #sel id="dt-rows" (change)="setPageSize(+sel.value)">
+                @for (n of pageSizeOptions(); track n) {
+                <option [value]="n" [selected]="n === pageSize()">
+                    {{ n }}
+                </option>
+                }
+            </select>
+            }
+
+            <span>
+                {{ range().from }}–{{ range().to }} of {{ range().of }}
+            </span>
+        </div>
+
+        <nav class="pagination" aria-label="Pagination">
+
+            <button type="button" class="page-button" [disabled]="page() === 1" (click)="goTo(page() - 1)"
+                aria-label="Previous page"><gho-icon>chevron_left</gho-icon></button>
+
+            @for (p of pageButtons(); track $index) {
+            <button type="button" class="page-button" [class.current]="p === page()" [disabled]="p === '…'"
+                [attr.aria-current]="p === page() ? 'page' : null" (click)="goTo(p)">
+                {{ p }}
+            </button>
+            }
+
+            <button type="button" class="page-button" [disabled]="page() === pageCount()" (click)="goTo(page() + 1)"
+                aria-label="Next page"><gho-icon>chevron_right</gho-icon></button>
+
+        </nav>
+    </footer>
+    }
+</section>

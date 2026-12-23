@@ -1,0 +1,205 @@
+<!-- @if(patient)
+{
+<table class="w100">
+  <tr>
+    <td>{{patient["pinfo"]}}</td>
+    <td> MRN # : {{patient["mrn"]}} </td>
+  </tr>
+</table>
+} -->
+
+<div class="two-col v100">
+  <div class="bl pr20 ">
+    <article class="tile-card card ">
+      <div class="card-header">
+        <div>
+          <h3>Latest Vitals</h3>
+          <p>Most recent recorded patient measurements</p>
+        </div>
+
+        <!--  @if (vitals["CreatedAT"]) {
+        <span class="recorded-at">
+          {{ vitals["CreatedAT"] | date:'MMM d, y · h:mm a' }}
+        </span>
+      } -->
+      </div>
+
+      @if (vitals) {
+      <div class="vitals-grid">
+        <app-vitals [data]="vitals" [patientid]="patid"> </app-vitals>
+      </div>
+      } @else {
+      <div class="empty-state">No vitals have been recorded.</div>
+      }
+
+    </article>
+    <article class="card tile-card">
+      <div class="card-header compact bb">
+        <div class="">
+          <h3>Allergies</h3>
+          <p>Known patient allergies</p>
+        </div>
+        <span class="count danger">{{ allergies.length }}</span>
+      </div>
+
+      @if (allergies.length) {
+      <div class="tag-list">
+        @for (item of allergies; track item) {
+        <div class="tag allergy-tag">
+          <span class="tag-dot"></span>
+          {{ item["AllergyDesc"] }}
+        </div>
+        }
+      </div>
+      } @else {
+      <div class="empty-state small">No known allergies</div>
+      }
+    </article>
+    <article class="card tile-card">
+      <div class="card-header compact bb">
+        <div>
+          <h3>Current Medications</h3>
+          <p>Active medications in the chart</p>
+        </div>
+        <span class="count">{{ medications.length }}</span>
+      </div>
+
+      @if (medications.length) {
+      <div class="list">
+        @for (item of medications; track item) {
+        <div class="list-row">
+          <div class="row-icon medication-icon">Rx</div>
+          <div class="row-main">
+            <strong>{{ item["MedicationName"] }}</strong>
+          </div>
+        </div>
+        }
+      </div>
+      } @else {
+      <div class="empty-state small">No current medications</div>
+      }
+    </article>
+    <article class="card tile-card ">
+      <div class="card-header compact">
+        <div>
+          <h3>Medical Records</h3>
+          <p>Uploaded documents and clinical records</p>
+        </div>
+        <span class="count">{{ medicalRecords.length }}</span>
+      </div>
+      @if (medicalRecords.length) {
+      <div class="document-grid">
+        @for (item of medicalRecords; track item) {
+        <button type="button" class="document-card" [class.disabled]="!item['_url']"
+          (click)="openDocument(item['_url'])">
+          <div class="document-icon"><span>DOC</span></div>
+
+          <div class="document-info">
+            <strong>{{ item["Category"] || 'Medical Document' }}</strong>
+            <span>{{ item["_url"] ? 'View document' : 'No document attached' }}</span>
+          </div>
+
+          @if (item["_url"]) {
+          <span class="document-arrow">↗</span>
+          }
+        </button>
+        }
+      </div>
+      } @else {
+      <div class="empty-state small">No medical records available</div>
+      }
+    </article>
+  </div>
+  <div>
+
+    <article class="card tile-card">
+      <div class="card-header compact ">
+        <div>
+          <h3>Previous Appointments</h3>
+          <p>Recent consultations and visits</p>
+        </div>
+        <span class="count">{{ appointments.length }}</span>
+      </div>
+
+      @if (appointments.length) {
+      <gho-table [dataoninit]="false" [ds]="appointments" (rowclicked)="listclicked('A', $event)" [hideactions]="true">
+      </gho-table>
+
+      } @else {
+      <div class="empty-state small">No previous appointments</div>
+      }
+    </article>
+
+        <article class="card tile-card">
+      <div class="card-header compact ">
+        <div>
+          <h3> Admission History</h3>
+          <p>History of the patient's inpatient admissions.</p>
+        </div>
+        <span class="count">{{ admissionHistory.length }}</span>
+      </div>
+
+      @if (admissionHistory.length) {
+      <gho-table [dataoninit]="false" [ds]="admissionHistory" (rowclicked)="listclicked('IP', $event)"
+        [hideactions]="true">
+      </gho-table>
+
+      } @else {
+      <div class="empty-state small">No previous admissions</div>
+      }
+    </article>
+
+    <article class="card tile-card">
+      <div class="card-header compact ">
+        <div>
+          <h3>Recent Lab Orders</h3>
+          <p>Latest ordered tests</p>
+        </div>
+        <span class="count">{{ labOrders.length }}</span>
+      </div>
+
+      @if (labOrders.length) {
+      <gho-table [dataoninit]="false" [ds]="labOrders" (rowclicked)="listclicked('L', $event)" [hideactions]="true">
+      </gho-table>
+
+      } @else {
+      <div class="empty-state small">No lab orders found</div>
+      }
+    </article>
+  </div>
+</div>
+
+@if(isAdmissionSummary){
+<div class="azure-blade-xl" [class.open]="isAdmissionSummary">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Inpatient Admission Details</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isAdmissionSummary = false; "><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <app-inpatient-discharge-summary [admissionID]="aptid"></app-inpatient-discharge-summary>
+  </div>
+</div>
+}
+
+@if(isSummary){
+<div class="azure-blade-xl" [class.open]="isSummary">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Appointment Summary </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isSummary = false; "><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <appointment-summary [appointmentID]="aptid"></appointment-summary>
+  </div>
+</div>
+}
+
+
+<div class="azure-blade-xl" [class.open]="showlabresult">
+  <div class="azure-header edit-header">
+    <span class="gho-label"> Lab Result</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="showlabresult = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content grid">
+    <gho-lab-appointment-details tag="labreport" [key]="labid"> </gho-lab-appointment-details>
+  </div>
+</div>

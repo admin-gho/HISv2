@@ -1,0 +1,40 @@
+<div class="lab-report">
+  <div class="report-actions">
+    <button
+      type="button"
+      class="print-btn"
+      (click)="printResult()"
+      [disabled]="loading || !reportOriginalUrl"
+    >
+      <gho-icon>print</gho-icon>
+      <span>Print Result</span>
+    </button>
+
+    <button
+      type="button"
+      class="download-btn"
+      (click)="downloadReport()"
+      [disabled]="loading || !reportOriginalUrl"
+    >
+      <gho-icon>download</gho-icon>
+      <span>Download PDF</span>
+    </button>
+  </div>
+
+  <div class="lab-order-summary" id="individual-lab-report">
+    @if (loading) {
+      <div class="loading">Loading laboratory report...</div>
+    } @else if (reportUrl) {
+      <iframe
+        #pdfFrame
+        [src]="reportUrl"
+        title="Laboratory Report"
+        class="pdf-frame"
+      ></iframe>
+    } @else {
+      <div class="error-message">
+        {{ errorMessage || 'Laboratory report is unavailable.' }}
+      </div>
+    }
+  </div>
+</div>

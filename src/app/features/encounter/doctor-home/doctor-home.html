@@ -1,0 +1,55 @@
+<div class="dh">
+  <!-- ===== header ===== -->
+  <header class="dh-head">
+    <div class="dh-hello">
+      <h1>{{ greeting() }}@if (doctorName()) {, Dr. {{ doctorName() }}}</h1>
+      <p>{{ now() | date: 'EEEE, MMMM d' }} · {{ progress() }}% of today's patients seen</p>
+    </div>
+    @if (nextUp(); as n) {
+      <button type="button" class="dh-next" (click)="openAppt(n)" [attr.aria-label]="'Open next patient ' + n.name">
+        <span class="dh-next-tag">{{ n.status === 'In Consultation' ? 'With you now' : n.status === 'Checked In' ? 'Checked in' : 'Next patient' }}</span>
+        <span class="dh-avatar sm">{{ initials(n.name) }}</span>
+        <span class="dh-next-txt"><b>{{ n.name }}</b><small>{{ n.timeLabel }} · {{ n.reason || n.visitType }}</small></span>
+        <gho-icon>arrow_forward</gho-icon>
+      </button>
+    }
+    <button class="gho-btn gho-btn-icon" type="button" (click)="loadToday(); cal.loadMonth(); list.reload(); labList.reload()" title="Refresh" aria-label="Refresh">
+      <gho-icon>refresh</gho-icon>
+    </button>
+  </header>
+
+  @if (loading()) { <progress class="gho-bar dh-bar" aria-label="Loading"></progress> }
+  @if (error()) {
+    <div class="dh-error" role="alert"><gho-icon>error_outline</gho-icon>{{ error() }}
+      <button class="gho-btn gho-btn-text" type="button" (click)="loadToday()">Retry</button></div>
+  }
+
+  <!-- ===== today tiles ===== -->
+  <section class="dh-tiles" aria-label="Today at a glance">
+    @for (t of tiles(); track t.key) {
+      <button type="button" class="dh-tile" [class]="'tone-' + t.tone" (click)="tileClick(t)">
+        <span class="dh-tile-icon"><gho-icon>{{ t.icon }}</gho-icon></span>
+        <span class="dh-tile-body">
+          <span class="dh-tile-label">{{ t.label }}</span>
+          <span class="dh-tile-value">{{ t.value ?? '—' }}</span>
+          <span class="dh-tile-sub">{{ t.sub }}</span>
+        </span>
+      </button>
+    }
+  </section>
+
+  <div class="dh-main">
+    <!-- ===== left: calendar + labs ===== -->
+    <aside class="dh-left">
+      <app-appt-calendar #cal [(selected)]="selected" (dateSelected)="onDateSelected($event)" />
+
+      <app-lab-list #labList class="dh-labs" [date]="today()"
+        (labClick)="openLab($event)" (loaded)="labs.set($event)" />
+    </aside>
+
+    <!-- ===== right: appointment list ===== -->
+    <app-appt-list #list class="dh-appts" [(date)]="selected" [(filter)]="filter"
+      (apptClick)="openAppt($event)" (create)="newAppt($event)"
+      (slotClick)="newAppt($event.date, $event.time)" />
+  </div>
+</div>

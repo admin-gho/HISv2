@@ -1,0 +1,94 @@
+<gho-tabs [(selectedIndex)]="idx">
+    <gho-tab label="Orders">
+        <lab-schedule (rowclicked)="vieworderDetails($event)" [hideActions]="true">
+        </lab-schedule>
+    </gho-tab>
+    <gho-tab label="Detail" [disabled]="labOrderID=='0'">
+        <div class="appt-layout">
+            <patient-info-vertical [patid]="patientid" [drname]="drname" [drphone]="drphone">
+            </patient-info-vertical>
+            <main class="patient-main">
+
+                <div class="lab-header">
+                    <div class="lab-field">
+                        <span class="lab-label">Order No</span>
+                        <span class="lab-value">{{labOrderID}}</span>
+                    </div>
+
+                    <div class="lab-field">
+                        <span class="lab-label">Priority</span>
+                        <span class="lab-value badge" [attr.data-priority]="dhdr['Priority']">{{ dhdr['Priority'] }}</span>
+                    </div>
+
+                    <div class="lab-field">
+                        <span class="lab-label">Status</span>
+                        <span class="lab-value badge status" [attr.data-status]=" labStatus"> {{labStatus}}</span>
+                    </div>
+
+                    <div class="lab-field hand">
+                        <span class="lab-label">Print</span>
+                        <span (click)="openPrintLabOrder()"  class="lab-value badge " [attr.data-status]=" labStatus" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()"> Print / Share</span>
+                    </div>
+
+                </div>
+
+                <div class="azure-card">
+
+                  
+                    <table class="lab-table">
+                        <thead>
+                            <tr>
+                                <th>Test</th>
+                                <th>Status</th>
+                                <th>Sample #</th>
+                                <th >Lab</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (t of ddtl; track $index) {
+                            <tr>
+                                <td>{{ t.TestName }}</td>
+                                <td><span class="status" [attr.data-status]="t.Status">{{ t.LabStatus }}</span></td>
+                                <td>{{ t.SampleNo || '—' }}</td>
+                                <td >
+                                    {{t.Lab}}
+                                </td>
+                            </tr>
+                            } @empty {
+                            <tr>
+                                <td colspan="4" class="no-data">No tests ordered</td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <div class="action-buttons pl10">
+                        @if (dhdr && dhdr['sno'] == 0) {
+                        <button type="button" class="action-btn print" style="width: 150px !important;">
+                            <gho-icon>print</gho-icon>
+                            <span>Print Labels</span>
+                        </button>
+                        }
+                    </div>
+                </div>
+            </main>
+
+
+        </div>
+    </gho-tab></gho-tabs>
+
+    
+    @if (isPrintLabOrder) {
+    <div class="azure-blade-xl print-lab-result-blade" [class.open]="isPrintLabOrder">
+
+        <div class="azure-header edit-header">
+            <span class="gho-label">Lab Result</span>
+            <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isPrintLabOrder = false"><gho-icon>close</gho-icon></button>
+        </div>
+
+        <div class="blade-content">
+            <print-lab-result [orderid]="labOrderID" [labReportInfo]="dhdr"   >
+            </print-lab-result>
+        </div>
+    </div>
+    }

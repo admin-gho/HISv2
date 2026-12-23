@@ -1,0 +1,104 @@
+<div class="calander-view">
+  <div class="cv-header">
+    <div class="cv-group">
+      <div class="cv-segment" role="tablist" aria-label="Appointments view">
+        <button type="button" role="tab" class="cv-segment__btn"
+                [class.is-active]="displayMode() === 'table'"
+                [attr.aria-selected]="displayMode() === 'table'"
+                (click)="setDisplayMode('table')">
+          <gho-icon>table_rows</gho-icon>
+          <span>Table</span>
+        </button>
+        <button type="button" role="tab" class="cv-segment__btn"
+                [class.is-active]="displayMode() === 'calendar'"
+                [attr.aria-selected]="displayMode() === 'calendar'"
+                (click)="setDisplayMode('calendar')">
+          <gho-icon>calendar_month</gho-icon>
+          <span>Calendar</span>
+        </button>
+      </div>
+
+      <span class="cv-divider" aria-hidden="true"></span>
+      <div class="cv-datenav">
+        <button type="button" class="cv-btn cv-btn--icon" (click)="stepDate(-1)" [attr.aria-label]="'Previous ' + stepUnit">
+          <gho-icon>chevron_left</gho-icon>
+        </button>
+
+        <div class="cv-date">
+          <button type="button" class="cv-btn cv-btn--date" #dateBtn aria-haspopup="dialog" [attr.aria-expanded]="calOpen()" (click)="calOpen.set(!calOpen())" aria-label="Choose date">
+            <gho-icon class="cv-muted">calendar_today</gho-icon>
+            <span>{{ dateLabel }}</span>
+            <gho-icon class="cv-muted cv-caret">expand_more</gho-icon>
+          </button>
+          <gho-date-pop [anchor]="dateBtn" [(open)]="calOpen" [value]="visitDate" (picked)="pickDate($event)" />
+        </div>
+
+        <button type="button" class="cv-btn cv-btn--icon" (click)="stepDate(1)" [attr.aria-label]="'Next ' + stepUnit">
+          <gho-icon>chevron_right</gho-icon>
+        </button>
+
+        <button type="button" class="cv-btn cv-btn--link" (click)="goToday()">Today</button>
+      </div>
+    </div>
+
+    @if (displayMode() === 'calendar') {
+      <div class="cv-group cv-group--end">
+        @if (viewmode() === 'daily') {
+          <div class="cv-interval">
+            <span class="cv-label">Interval</span>
+            <div class="cv-segment cv-segment--sm" role="radiogroup" aria-label="Slot interval">
+              @for (m of intervalOptions; track m) {
+                <button type="button" role="radio" class="cv-segment__btn"
+                        [class.is-active]="stepMinutes === m"
+                        [attr.aria-checked]="stepMinutes === m"
+                        (click)="changeInterval(m)">
+                  {{ m }}m
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="cv-segment" role="tablist" aria-label="Calendar range">
+          @for (v of calendarViews; track v.key) {
+            <button type="button" role="tab" class="cv-segment__btn"
+                    [class.is-active]="viewmode() === v.key"
+                    [attr.aria-selected]="viewmode() === v.key"
+                    (click)="setCalendarView(v.key)">
+              {{ v.label }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="calander-body" [class.is-table]="displayMode() === 'table'">
+    @if (displayMode() === 'table') {
+      <frontdesk-schedule [date]="visitDate" (rowclicked)="aptselected($event)"></frontdesk-schedule>
+    }
+    @else if (viewmode() === 'daily') {
+      <schedule-calendar [selecteddate]="visitDate | date:'MM/dd/yyyy'" [stepMinutes]="stepMinutes">
+      </schedule-calendar>
+    }
+    @else if (viewmode() === 'week') {
+      <app-week-view-calendar [selectedDate]="visitDate"></app-week-view-calendar>
+    }
+    @else if (viewmode() === 'month') {
+      <app-month-view-calendar [selectedDate]="visitDate"></app-month-view-calendar>
+    }
+  </div>
+</div>
+
+<!-- Appointment details blade — unchanged -->
+@if (isbooking) {
+<div class="azure-blade-xl" [class.open]="isbooking">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Appointment Details</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isbooking = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <appointment-booking [apptid]="appointmentId"></appointment-booking>
+  </div>
+</div>
+}

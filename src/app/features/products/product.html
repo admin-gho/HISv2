@@ -1,0 +1,25 @@
+<div class="page">
+  <div class="azure-card">
+    <header class="gho-card-header page-header">
+      <span>Inventory / Products</span>
+    </header>
+    <div class="p10">
+      <gho-table id="prods" tag="product" title="Products" [isdetail]="false" [key]="productid"
+        (addnew)="openedit(tag, 'Product', 'xx')" (rowclicked)="productclicked($event)">
+      </gho-table>
+    </div>
+  </div>
+</div>
+
+
+
+<div class="azure-blade" [class.open]="isEdit">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Product / Item</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isEdit = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #editoj [tag]="tag" [key]="productid" (closeedit)="isEdit = false" (saveSuccess)="productsave($event)">
+    </gho-dw>
+  </div>
+</div>

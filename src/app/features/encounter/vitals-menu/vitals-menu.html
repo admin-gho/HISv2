@@ -1,0 +1,187 @@
+<div class="vm-bar">
+  <button type="button" class="gho-btn gho-btn-outline vm-trigger"
+          [attr.aria-expanded]="open()" aria-haspopup="dialog" (click)="show()">
+    <gho-icon>monitor_heart</gho-icon>
+    <span>Vitals</span>
+    @if (alertCount()) { <span class="vm-badge" [attr.aria-label]="alertCount() + ' abnormal'">{{ alertCount() }}</span> }
+  </button>
+
+  <!-- latest vitals as badges -->
+  @if (hasData()) {
+    <ul class="vm-row" aria-label="Latest vitals">
+      @for (c of chips(); track c.key) {
+        <ng-container *ngTemplateOutlet="chip; context: { $implicit: c }" />
+      }
+      @if (data().RecordedAt) {
+        <li class="vm-time">{{ data().RecordedAt | date: 'MMM d, h:mm a' }}</li>
+      }
+    </ul>
+  }
+</div>
+
+<!-- one badge (used for latest vitals and history) -->
+<ng-template #chip let-c>
+  <li [class]="'vm-chip vm-c-' + c.state" [attr.title]="c.label + ': ' + c.text">
+    <gho-icon aria-hidden="true">{{ c.icon }}</gho-icon>
+    <span class="vm-chip-label">{{ c.label }}</span>
+    <strong>{{ c.text }}</strong>
+    @if (c.state === 'high') { <span class="vm-flag">High</span> }
+    @if (c.state === 'low') { <span class="vm-flag">Low</span> }
+  </li>
+</ng-template>
+
+<!-- popup: New vitals / History -->
+<ng-template #panel>
+  <div class="vm-panel" [class.vm-wide]="tab() === 2" role="dialog" aria-modal="true" aria-labelledby="vm-title">
+    <div class="vm-head">
+      <gho-icon>monitor_heart</gho-icon>
+      <h2 id="vm-title">Vitals</h2>
+      <button type="button" class="gho-btn gho-btn-icon vm-close" (click)="cancel()" aria-label="Close">
+        <gho-icon>close</gho-icon>
+      </button>
+    </div>
+
+    <gho-tabs [selectedIndex]="tab()" (selectedIndexChange)="onTab($event)">
+
+      <!-- tab 1: enter new vitals -->
+      <gho-tab label="New vitals">
+        <div class="vm-grid">
+          @for (v of draft.Vitals; track v.Key) {
+            <div class="vm-field">
+              <label class="gho-field" [class]="'vm-' + state(v)">
+                <span class="gho-field-label">{{ v.Label }} <small class="vm-range">({{ v.Min }}–{{ v.Max }})</small></span>
+                <gho-icon class="gho-prefix" aria-hidden="true">{{ v.Icon }}</gho-icon>
+                <input class="gho-control" type="number" inputmode="decimal"
+                       [step]="v.Step" [min]="v.Min" [max]="v.Max"
+                       [(ngModel)]="v.Value" (keydown.enter)="onEnter($event)" />
+                <span class="gho-suffix">{{ v.Unit }}</span>
+                @switch (state(v)) {
+                  @case ('high') { <span class="gho-hint vm-warn">High · {{ hint(v) }}</span> }
+                  @case ('low') { <span class="gho-hint vm-warn">Low · {{ hint(v) }}</span> }
+                  @case ('invalid') { <span class="gho-hint vm-err">Allowed {{ v.Min }}–{{ v.Max }}</span> }
+                  @default { <span class="gho-hint">{{ hint(v) }}</span> }
+                }
+              </label>
+            </div>
+          }
+          <div class="vm-field">
+            <div class="vm-bmi" aria-live="polite">
+              <gho-icon aria-hidden="true">accessibility_new</gho-icon>
+              <span>BMI</span>
+              <strong>{{ bmi(draft) ?? '—' }}</strong>
+              <small>kg/m²</small>
+            </div>
+          </div>
+        </div>
+
+        @if (error()) { <div class="vm-error" role="alert">{{ error() }}</div> }
+
+        <div class="vm-actions">
+          <button class="gho-btn gho-btn-text" type="button" (click)="cancel()">Cancel</button>
+          <button class="gho-btn gho-btn-filled" type="button" (click)="save()"><gho-icon>check</gho-icon> Save</button>
+        </div>
+      </gho-tab>
+
+      <!-- tab 2: all vitals of the patient -->
+      <gho-tab label="History">
+        @if (historyLoading()) { <progress class="gho-bar" aria-label="Loading"></progress> }
+        @if (error()) { <div class="vm-error" role="alert">{{ error() }}</div> }
+
+        <ul class="vm-hist">
+          @for (h of history(); track h.VitalID || $index; let i = $index) {
+            @let id = h.VitalID || '' + i;
+            <li class="vm-hrow" [class.vm-open]="expanded() === id">
+              <button type="button" class="vm-hhead" (click)="toggleRow(id)" [attr.aria-expanded]="expanded() === id">
+                <gho-icon class="vm-caret">{{ expanded() === id ? 'expand_less' : 'expand_more' }}</gho-icon>
+                <span class="vm-hdate">{{ h.RecordedAt | date: 'MMM d, y · h:mm a' }}</span>
+                <span class="vm-huser"><gho-icon>person</gho-icon>{{ h.RecordedBy || '—' }}</span>
+                @if (alertCount(h)) { <span class="vm-badge">{{ alertCount(h) }}</span> }
+              </button>
+              @if (expanded() === id) {
+                <ul class="vm-row vm-hchips">
+                  @for (c of chipsOf(h); track c.key) {
+                    <ng-container *ngTemplateOutlet="chip; context: { $implicit: c }" />
+                  } @empty {
+                    <li class="vm-time">No values recorded</li>
+                  }
+                </ul>
+              }
+            </li>
+          } @empty {
+            @if (!historyLoading()) { <li class="vm-empty">No vitals recorded for this patient.</li> }
+          }
+        </ul>
+
+        <div class="vm-actions">
+          <button class="gho-btn gho-btn-text" type="button" (click)="getHistory()"><gho-icon>refresh</gho-icon> Refresh</button>
+          <button class="gho-btn gho-btn-text" type="button" (click)="cancel()">Close</button>
+        </div>
+      </gho-tab>
+
+      <!-- tab 3: analysis of the last 5 readings -->
+      <gho-tab label="Analysis">
+        @if (historyLoading()) { <progress class="gho-bar" aria-label="Loading"></progress> }
+        @let a = analysis();
+
+        @if (!historyLoading() && a.count < 2) {
+          <div class="vm-empty">At least 2 vitals readings are needed for analysis.</div>
+        } @else if (a.count >= 2) {
+          <div class="vm-an-head">
+            Last {{ a.count }} readings · {{ a.from | date: 'MMM d' }} – {{ a.to | date: 'MMM d, y' }}
+          </div>
+
+          <div class="vm-an-layout">
+          <!-- left: major progress -->
+          <div class="vm-an-left">
+          <h3 class="vm-an-title">Major progress</h3>
+          @for (t of a.major; track t.key) {
+            <div class="vm-major" [class]="'vm-major vm-s-' + t.status">
+              <gho-icon aria-hidden="true">{{ t.icon }}</gho-icon>
+              <div class="vm-major-text">
+                <strong>{{ t.label }}</strong>
+                <span>{{ t.first }} → {{ t.last }} {{ t.unit }} ({{ signed(t.delta) }})</span>
+                @if (!t.inRangeFirst && t.inRangeLast) { <small>Back in normal range</small> }
+                @else if (t.inRangeFirst && !t.inRangeLast) { <small>Moved out of normal range</small> }
+              </div>
+              <span class="vm-status">{{ t.status }}</span>
+            </div>
+          } @empty {
+            <div class="vm-stable"><gho-icon>check_circle</gho-icon> No major changes across these readings.</div>
+          }
+
+          </div>
+
+          <!-- right: all vital trends -->
+          <div class="vm-an-right">
+          <h3 class="vm-an-title">All vitals</h3>
+          <table class="vm-an">
+            <thead><tr><th>Vital</th><th>Trend</th><th>First</th><th>Latest</th><th>Change</th><th></th></tr></thead>
+            <tbody>
+              @for (t of a.trends; track t.key) {
+                <tr [class.vm-an-major]="t.major">
+                  <td><gho-icon aria-hidden="true">{{ t.icon }}</gho-icon>{{ t.label }}</td>
+                  <td>
+                    <svg class="vm-spark" viewBox="0 0 80 24" width="120" height="28" preserveAspectRatio="none" aria-hidden="true">
+                      <polyline [attr.points]="t.points" />
+                    </svg>
+                  </td>
+                  <td>{{ t.first }}</td>
+                  <td><strong>{{ t.last }}</strong> <small>{{ t.unit }}</small></td>
+                  <td class="vm-delta"><gho-icon>{{ trendIcon(t) }}</gho-icon>{{ signed(t.delta) }}</td>
+                  <td><span [class]="'vm-status vm-s-' + t.status">{{ t.status }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          </div>
+          </div>
+        }
+
+        <div class="vm-actions">
+          <button class="gho-btn gho-btn-text" type="button" (click)="getHistory()"><gho-icon>refresh</gho-icon> Refresh</button>
+          <button class="gho-btn gho-btn-text" type="button" (click)="cancel()">Close</button>
+        </div>
+      </gho-tab>
+    </gho-tabs>
+  </div>
+</ng-template>

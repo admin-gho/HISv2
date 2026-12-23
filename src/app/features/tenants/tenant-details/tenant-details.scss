@@ -1,0 +1,71 @@
+.td { display: flex; flex-direction: column; gap: 12px; }
+
+/* ---------- branding ---------- */
+.td-brand { padding: 0 0 14px; overflow: hidden; gap: 0; }
+.td-cover {
+  position: relative; display: block; height: 190px; background: linear-gradient(135deg, #eef5fb, #e0ecf8 60%, #f5f3ff);
+  cursor: pointer; overflow: hidden;
+}
+.td-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.td-cover-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #5b7a99; font-weight: 600; }
+.td-cover-ph gho-icon { font-size: 34px; width: 34px; height: 34px; }
+.td-cover-ph small { color: var(--g-faint); font-weight: 500; }
+.td-change {
+  position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+  border-radius: 9px; background: rgb(255 255 255 / 92%); color: #344054; font-weight: 600; font-size: 12.5px;
+  box-shadow: 0 2px 8px rgb(16 24 40 / 15%); opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s;
+}
+.td-change gho-icon { font-size: 17px; width: 17px; height: 17px; }
+.td-cover:hover .td-change, .td-cover:focus-within .td-change, .td-cover:not(:has(img)) .td-change { opacity: 1; transform: none; }
+
+.td-id { display: flex; align-items: flex-end; gap: 14px; padding: 0 18px; margin-top: -42px; position: relative; }
+.td-logo {
+  position: relative; flex: none; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 20px;
+  background: #fff; border: 4px solid #fff; box-shadow: 0 4px 14px rgb(16 24 40 / 14%); overflow: hidden; cursor: pointer; color: #98a2b3;
+}
+.td-logo img { width: 100%; height: 100%; object-fit: contain; }
+.td-logo > gho-icon { font-size: 40px; width: 40px; height: 40px; }
+.td-logo-cam { position: absolute; inset: auto 0 0 0; height: 28px; display: grid; place-items: center; background: rgb(16 24 40 / 55%); color: #fff; opacity: 0; transition: opacity .15s; }
+.td-logo-cam gho-icon { font-size: 16px; width: 16px; height: 16px; }
+.td-logo:hover .td-logo-cam { opacity: 1; }
+.td-name { min-width: 0; padding-bottom: 6px; }
+.td-name h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.td-name span { color: var(--g-muted); }
+
+.td-busy { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgb(255 255 255 / 75%); color: #344054; font-weight: 600; }
+.td-spinner { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid #c5dbee; border-top-color: var(--g-primary); animation: g-spin .8s linear infinite; }
+.td-spinner.sm { width: 14px; height: 14px; border-width: 2px; }
+
+/* ---------- banners ---------- */
+.td-banners-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 18px 18px 8px; }
+.td-banners-head > span:first-child { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; }
+.td-banners-head gho-icon { font-size: 20px; width: 20px; height: 20px; color: var(--g-primary); }
+.td-banners-head em { font-style: normal; font-weight: 600; color: var(--g-muted); font-size: 12px; }
+.td-banners { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 10px; padding: 0 18px; }
+.td-banner { position: relative; aspect-ratio: 16 / 7; border-radius: 12px; overflow: hidden; border: 1px solid var(--g-line); background: #f8fafc; }
+.td-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.td-banner.add {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
+  border: 2px dashed #c5d3e2; background: #fafcfe; color: #5b7a99; font-weight: 600; transition: background-color .15s, border-color .15s;
+}
+.td-banner.add:hover { background: #eef5fb; border-color: var(--g-primary-line); }
+.td-banner.add gho-icon { font-size: 28px; width: 28px; height: 28px; }
+.td-del {
+  position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 30px; min-width: 30px; padding: 0 6px;
+  border: 0; border-radius: 8px; background: rgb(255 255 255 / 92%); color: #b42318; cursor: pointer; box-shadow: 0 1px 4px rgb(16 24 40 / 18%);
+  font-size: 12px; font-weight: 700;
+}
+.td-del gho-icon { font-size: 18px; width: 18px; height: 18px; }
+.td-del.confirm { background: #d92d20; color: #fff; padding: 0 10px 0 6px; }
+.td-del:disabled { opacity: .6; cursor: default; }
+
+@media (max-width: 640px) {
+  .td-cover { height: 130px; }
+  .td-change { opacity: 1; transform: none; }
+  .td-id { flex-direction: column; align-items: flex-start; margin-top: -36px; padding: 0 12px; gap: 6px; }
+  .td-logo { width: 76px; height: 76px; border-radius: 16px; }
+  .td-name h2 { font-size: 17px; }
+  .td-banners-head { margin: 14px 12px 8px; }
+  .td-banners { padding: 0 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .td-banner.add span { font-size: 12px; }
+}

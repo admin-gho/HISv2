@@ -1,0 +1,131 @@
+<div class="clinical-card">
+  <div class="azure-header">
+    <span class="subtitle">Present Complaints</span>
+  </div>
+
+  <div class="clinical-card-body">
+    @if (editingNote === 'PresentComplaints') {
+      <textarea #noteTextarea class="note-editor" [(ngModel)]="editdata"
+        (input)="autoResize($event)" placeholder="Enter present complaints"></textarea>
+
+      <div class="note-actions">
+        <button class="gho-btn gho-btn-text" (click)="cancelEdit()">Cancel</button>
+        <button class="gho-btn gho-btn-filled" (click)="saveNote()">Save</button>
+      </div>
+    } @else {
+      <div class="note-description" (click)="edit('PresentComplaints')" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+        {{ ds?.['PresentComplaints'] || 'No present complaints added.' }}
+      </div>
+    }
+  </div>
+</div>
+
+<div class="clinical-card">
+  <div class="azure-header">
+    <span class="subtitle">Physical Examinations</span>
+  </div>
+
+  <div class="clinical-card-body">
+    @if (editingNote === 'PhysicalExaminations') {
+      <textarea #noteTextarea class="note-editor" [(ngModel)]="editdata"
+        (input)="autoResize($event)" placeholder="Enter physical examinations"></textarea>
+
+      <div class="note-actions">
+        <button class="gho-btn gho-btn-text" (click)="cancelEdit()">Cancel</button>
+        <button class="gho-btn gho-btn-filled" (click)="saveNote()">Save</button>
+      </div>
+    } @else {
+      <div class="note-description" (click)="edit('PhysicalExaminations')" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+        {{ ds?.['PhysicalExaminations'] || 'No physical examinations added.' }}
+      </div>
+    }
+  </div>
+</div>
+
+<div class="clinical-card">
+  <div class="azure-header">
+    <span class="subtitle">Clinical Notes</span>
+  </div>
+
+  <div class="clinical-card-body">
+    @if (editingNote === 'Summary') {
+      <textarea #noteTextarea class="note-editor" [(ngModel)]="editdata"
+        (input)="autoResize($event)" placeholder="Enter clinical notes"></textarea>
+
+      <div class="note-actions">
+        <button class="gho-btn gho-btn-text" (click)="cancelEdit()">Cancel</button>
+        <button class="gho-btn gho-btn-filled" (click)="saveNote()">Save</button>
+      </div>
+    } @else {
+      <div class="note-description" (click)="edit('Summary')" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+        {{ ds?.['Summary'] || 'No clinical notes added.' }}
+      </div>
+    }
+  </div>
+</div>
+
+<div class="clinical-card">
+  <div class="azure-header">
+    <span class="subtitle">Current Diagnosis</span>
+  </div>
+
+  <div class="clinical-card-body">
+    @if (editingNote === 'Diagnosis') {
+      <textarea #noteTextarea class="note-editor" [(ngModel)]="editdata"
+        (input)="autoResize($event)" placeholder="Enter current diagnosis"></textarea>
+
+      <div class="note-actions">
+        <button class="gho-btn gho-btn-text" (click)="cancelEdit()">Cancel</button>
+        <button class="gho-btn gho-btn-filled" (click)="saveNote()">Save</button>
+      </div>
+    } @else {
+      <div class="note-description" (click)="edit('Diagnosis')" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+        {{ ds?.['Diagnosis'] || 'No diagnosis added.' }}
+      </div>
+    }
+  </div>
+</div>
+
+<div class="clinical-card">
+  <div class="azure-header">
+    <span class="subtitle">Follow Up Notes</span>
+  </div>
+
+  <div class="clinical-card-body">
+    @if (editingNote === 'FollowUpInfo') {
+      <textarea #noteTextarea class="note-editor" [(ngModel)]="editdata"
+        (input)="autoResize($event)" placeholder="Enter follow-up notes"></textarea>
+
+      <div class="note-actions">
+        <button class="gho-btn gho-btn-text" (click)="cancelEdit()">Cancel</button>
+        <button class="gho-btn gho-btn-filled" (click)="saveNote()">Save</button>
+      </div>
+    } @else {
+      <div class="note-description" (click)="edit('FollowUpInfo')" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+        {{ ds?.['FollowUpInfo'] || 'No follow-up notes added.' }}
+      </div>
+    }
+  </div>
+</div>
+
+<div class="clinical-card">
+  <div class="azure-header">
+    <span class="subtitle">Treatment Plan and Summary</span>
+  </div>
+
+  <div class="clinical-card-body">
+    @if (editingNote === 'TreatmentPlan') {
+      <textarea #noteTextarea class="note-editor" [(ngModel)]="editdata"
+        (input)="autoResize($event)" placeholder="Enter treatment plan and summary"></textarea>
+
+      <div class="note-actions">
+        <button class="gho-btn gho-btn-text" (click)="cancelEdit()">Cancel</button>
+        <button class="gho-btn gho-btn-filled" (click)="saveNote()">Save</button>
+      </div>
+    } @else {
+      <div class="note-description" (click)="edit('TreatmentPlan')" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+        {{ ds?.['TreatmentPlan'] || 'No treatment plan added.' }}
+      </div>
+    }
+  </div>
+</div>

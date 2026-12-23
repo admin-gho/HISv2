@@ -1,0 +1,68 @@
+<section class="ad" [class.embedded]="embedded()" aria-label="Day schedule">
+  <!-- header (date + arrows are hidden when embedded in another card) -->
+  <div class="ad-head">
+    @if (!embedded()) {
+      <button class="gho-btn gho-btn-icon" type="button" (click)="shiftDay(-1)" aria-label="Previous day"><gho-icon>chevron_left</gho-icon></button>
+      <div class="ad-title">
+        <h2>{{ date() | date: 'EEEE, MMM d' }}</h2>
+        <span class="ad-sub">{{ booked() }} booked</span>
+      </div>
+      <button class="gho-btn gho-btn-icon" type="button" (click)="shiftDay(1)" aria-label="Next day"><gho-icon>chevron_right</gho-icon></button>
+      @if (!isToday()) {
+        <button type="button" class="gho-btn gho-btn-text ad-today" (click)="goToday()">Today</button>
+      }
+    }
+    <span class="ad-spacer"></span>
+    <label class="ad-switch">
+      <input type="checkbox" [checked]="onlyBooked()" (change)="onlyBooked.set($any($event.target).checked)">
+      <span class="ad-switch-track" aria-hidden="true"></span>
+      Booked slots only
+    </label>
+  </div>
+
+  @if (loading()) { <progress class="gho-bar ad-bar" aria-label="Loading"></progress> }
+  @if (error()) {
+    <div class="ad-error" role="alert"><gho-icon>error_outline</gho-icon>{{ error() }}
+      <button class="gho-btn gho-btn-text" type="button" (click)="reload()">Retry</button></div>
+  }
+
+  <!-- time slots -->
+  <div class="ad-body">
+    @for (slot of slots(); track slot.time) {
+      <div class="ad-slot" [class.now]="slot.isNow" [class.empty]="slot.appts.length === 0">
+
+        <div class="ad-time">
+          <span class="ad-time-label">{{ slot.label }}</span>
+          @if (slot.appts.length > 0) {
+            <span class="ad-count" [class.many]="slot.appts.length > 1"
+              [attr.aria-label]="slot.appts.length + ' appointments'">{{ slot.appts.length }}</span>
+          }
+        </div>
+
+        <div class="ad-tiles">
+          @for (a of slot.appts; track a.Id) {
+            <button type="button" class="ad-tile" [class]="statusClass(a.status)" (click)="openAppt(a)"
+              [attr.aria-label]="a.name + ', ' + a.ageSex + ', ' + a.status">
+              <span class="ad-avatar" aria-hidden="true">{{ initials(a.name) }}</span>
+              <span class="ad-tile-text">
+                <b>{{ a.name }}</b>
+                <small>{{ a.ageSex }}</small>
+              </span>
+              <span class="ad-status">{{ a.status }}</span>
+            </button>
+          }
+          @if (slot.time) {
+            <button type="button" class="ad-add" (click)="bookSlot(slot)"
+              [attr.aria-label]="'New appointment at ' + slot.label">
+              <gho-icon>add</gho-icon>
+            </button>
+          }
+        </div>
+      </div>
+    } @empty {
+      @if (!loading()) {
+        <div class="ad-empty"><gho-icon>event_busy</gho-icon>No appointments on this day</div>
+      }
+    }
+  </div>
+</section>

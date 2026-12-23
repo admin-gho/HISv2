@@ -1,0 +1,148 @@
+<div class="sftp-browser">
+
+  @if (!connected) {
+    <form class="connection-form" (ngSubmit)="connect()">
+      <h3>Connect to SFTP server</h3>
+
+      <label class="gho-field field">
+        <span class="gho-field-label">Server name / host</span>
+        <input class="gho-control" [(ngModel)]="connection.host" name="host" placeholder="sftp.example.com" required>
+      </label>
+
+      <label class="gho-field field field-port">
+        <span class="gho-field-label">Port</span>
+        <input class="gho-control" type="number" [(ngModel)]="connection.port" name="port" placeholder="22">
+      </label>
+
+      <label class="gho-field field">
+        <span class="gho-field-label">Username</span>
+        <input class="gho-control" [(ngModel)]="connection.username" name="username" required>
+      </label>
+
+      <div class="gho-field field">
+        <span class="gho-field-label">Password</span>
+        <input class="gho-control" [type]="showPassword ? 'text' : 'password'"
+               [(ngModel)]="connection.password" name="password" required>
+        <button class="gho-suffix gho-btn gho-btn-icon" type="button"
+                (click)="showPassword = !showPassword"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+          <gho-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</gho-icon>
+        </button>
+      </div>
+
+      <label class="gho-field field">
+        <span class="gho-field-label">Remote folder</span>
+        <input class="gho-control" [(ngModel)]="connection.remoteFolder" name="remoteFolder" placeholder="/">
+      </label>
+
+      @if (error) {
+        <div class="state-row error">
+          <gho-icon>error_outline</gho-icon>
+          <span>{{ error }}</span>
+        </div>
+      }
+
+      <button class="gho-btn gho-btn-filled" type="submit">
+        <gho-icon>login</gho-icon>
+        Connect
+      </button>
+    </form>
+  }
+
+  @if (connected) {
+
+    <div class="sftp-toolbar" role="toolbar" aria-label="Files">
+      <button class="gho-btn gho-btn-icon" (click)="goUp()" [disabled]="currentPath === '/'" title="Up one level">
+        <gho-icon>arrow_upward</gho-icon>
+      </button>
+
+      <nav class="breadcrumbs">
+        @for (crumb of breadcrumbs; track crumb) {
+          <span class="crumb" (click)="load(crumb)">{{ crumbLabel(crumb) }}</span>
+          @if (!$last) {
+            <span class="crumb-sep">/</span>
+          }
+        }
+      </nav>
+
+      <span class="spacer"></span>
+
+      <span class="server-label" title="{{ connection.username }}@{{ connection.host }}">
+        <gho-icon>dns</gho-icon> {{ connection.host }}
+      </span>
+
+      <button class="gho-btn gho-btn-outline"
+              (click)="downloadSelected()"
+              [disabled]="!hasSelection || loading"
+              title="Download checked items">
+        <gho-icon>download</gho-icon>
+        Download selected ({{ selected.size }})
+      </button>
+
+      <button class="gho-btn gho-btn-outline"
+              (click)="downloadCurrentFolder()"
+              [disabled]="loading"
+              title="Download this whole folder as a zip">
+        <gho-icon>folder_zip</gho-icon>
+        Download this folder
+      </button>
+
+      <button class="gho-btn gho-btn-icon" (click)="disconnect()" title="Disconnect">
+        <gho-icon>logout</gho-icon>
+      </button>
+    </div>
+
+    @if (loading) {
+      <div class="state-row">
+        <gho-spinner [diameter]="28"></gho-spinner>
+        <span>Working...</span>
+      </div>
+    }
+
+    @if (error) {
+      <div class="state-row error">
+        <gho-icon>error_outline</gho-icon>
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    @if (!loading && !error && entries.length === 0) {
+      <div class="state-row empty">
+        <gho-icon>folder_open</gho-icon>
+        <span>This folder is empty.</span>
+      </div>
+    }
+
+    @if (!loading && entries.length > 0) {
+      <table class="entry-table">
+        <thead>
+          <tr>
+            <th class="col-check"></th>
+            <th class="col-name">Name</th>
+            <th class="col-size">Size</th>
+            <th class="col-modified">Modified</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of entries; track entry.path) {
+            <tr (click)="open(entry)" [class.is-dir]="entry.type === 'dir'">
+              <td class="col-check">
+                <label class="gho-check"><input type="checkbox"
+                  [checked]="isSelected(entry)"
+                  (click)="toggleSelect(entry, $event)"></label>
+              </td>
+              <td class="col-name">
+                <gho-icon class="entry-icon">{{ entry.type === 'dir' ? 'folder' : 'description' }}</gho-icon>
+                {{ entry.name }}
+              </td>
+              <td class="col-size">{{ entry.type === 'file' ? formatSize(entry.size) : '' }}</td>
+              <td class="col-modified">{{ entry.modified ? (entry.modified | date:'short') : '' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+  }
+
+</div>

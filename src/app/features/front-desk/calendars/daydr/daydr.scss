@@ -1,0 +1,148 @@
+// PRx.Care Doctor Day Calendar
+// Quick edits: change these colors to restyle the entire component.
+$blue: #2774d2;
+$blue-dark: #174b84;
+$teal: #159d94;
+$line: #e5edf6;
+$text: #21364e;
+$muted: #8091a5;
+$surface: #fff;
+
+:host { display: block; color: $text; font: 13px Inter, 'Segoe UI', Arial, sans-serif; }
+* { box-sizing: border-box; }
+button { font: inherit; cursor: pointer; }
+gho-icon { flex-shrink: 0; }
+
+.day-calendar {
+  background: $surface; border: 1px solid $line; border-radius: 16px;
+  overflow: clip; box-shadow: 0 8px 32px rgba(39, 74, 122, .055);
+}
+
+// Sticky toolbar
+.toolbar {
+  position: sticky; top: 0; z-index: 20; display: flex;
+  align-items: center; justify-content: space-between; gap: 14px;
+  flex-wrap: wrap; padding: 16px 22px; background: rgba(255,255,255,.97);
+  border-bottom: 1px solid $line; backdrop-filter: blur(12px);
+}
+.heading { display: flex; align-items: center; gap: 12px; }
+.heading-icon {
+  width: 43px; height: 43px; display: grid; place-items: center;
+  color: $blue; border-radius: 12px; background: #eaf3ff;
+}
+.heading h2 { margin: 0; font-size: 18px; font-weight: 750; letter-spacing: -.4px; }
+.heading p { margin: 4px 0 0; color: $muted; font-size: 12px; }
+.separator { color: #bdc9d5; margin: 0 5px; }
+.actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.actions button {
+  min-height: 38px; border: 1px solid #dae6f2; border-radius: 9px;
+  background: white; color: $blue-dark; display: inline-flex;
+  align-items: center; justify-content: center; gap: 7px; padding: 0 12px;
+  transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+  &:hover { background: #eef6ff; transform: translateY(-1px); }
+  &:focus-visible { outline: 2px solid $blue; outline-offset: 2px; }
+}
+.actions .icon-btn { width: 38px; padding: 0; }
+.actions .date-btn { font-weight: 650; min-width: 165px; background: #f9fcff; }
+.date-btn .chevron { font-size: 18px; width: 18px; height: 18px; color: #8aa3c0; }
+.date-control { position: relative; }
+.picker-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.actions .today-btn { color: #637b98; }
+.actions .primary {
+  margin-left: 5px; padding: 0 15px; background: linear-gradient(120deg, #2788e7, #2364c0);
+  border-color: transparent; color: white; font-weight: 650;
+  box-shadow: 0 4px 12px rgba(39, 116, 210, .18);
+  &:hover { background: linear-gradient(120deg, #1875d1, #1853a3); }
+}
+
+// Daily summary and quick stats
+.summary {
+  padding: 19px 22px; display: flex; align-items: center;
+  justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  background: linear-gradient(110deg, #f5faff, #fbfdff 70%);
+  border-bottom: 1px solid $line;
+}
+.eyebrow { color: #6d95bf; font-size: 10px; letter-spacing: 1.15px; font-weight: 750; }
+.date-summary h3 { font-size: 17px; letter-spacing: -.2px; margin: 5px 0; }
+.date-summary p { display: flex; align-items: center; gap: 4px; margin: 0; color: $muted; font-size: 12px; }
+.date-summary p gho-icon { font-size: 15px; width: 15px; height: 15px; }
+.stats { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.stat {
+  display: flex; align-items: center; gap: 10px; min-width: 128px;
+  border: 1px solid #e5edf7; border-radius: 11px; padding: 9px 11px;
+  background: white; box-shadow: 0 2px 8px rgba(36,68,104,.025);
+  b { font-size: 19px; display: block; line-height: 1.15; }
+  small { display: block; margin-top: 3px; font-size: 11px; color: $muted; }
+}
+.stat-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; }
+.stat-icon.blue { color: #337ad8; background: #e9f2ff; }
+.stat-icon.teal { color: #0c9b9d; background: #e2f7f6; }
+.stat-icon.green { color: #259a6b; background: #e5f8ee; }
+
+// The calendar timeline
+.loading { padding: 10px 22px; color: $blue; background: #eef7ff; font-size: 12px; }
+.loading-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: $blue; margin-right: 6px; animation: breathe 1s infinite alternate; }
+.calendar-scroll { overflow-x: auto; }
+.grid-head, .grid-body { display: grid; grid-template-columns: 90px minmax(440px, 1fr); min-width: 530px; }
+.grid-head {
+  background: #fafcff; border-bottom: 1px solid $line;
+  color: #8595a9; font-size: 10px; font-weight: 800; letter-spacing: .9px;
+  span { padding: 12px 18px; }
+  span:first-child { border-right: 1px solid $line; text-align: center; }
+  small { margin-left: 9px; font-size: 10px; font-weight: 450; letter-spacing: 0; color: #a3b2c2; }
+}
+.grid-body { position: relative; }
+.times { position: relative; background: #fbfdff; border-right: 1px solid $line; }
+.times span {
+  position: absolute; right: 15px; transform: translateY(-50%);
+  color: #7c8fa3; font-size: 11px; font-weight: 650; white-space: nowrap;
+}
+.schedule { position: relative; background: white; }
+.slot {
+  position: absolute; left: 0; right: 0; width: 100%; border: 0;
+  border-top: 1px solid $line; background: transparent;
+  padding-left: 16px; text-align: left; color: $blue;
+  &:nth-child(even) { background: rgba(247,250,254,.65); }
+  &:hover { background: #edf6ff; }
+  span { opacity: 0; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; transition: opacity .15s; }
+  &:hover span, &:focus-visible span { opacity: 1; }
+  gho-icon { width: 16px; height: 16px; font-size: 16px; }
+}
+.visit {
+  position: absolute; z-index: 2; left: 13px; width: calc(100% - 26px);
+  border: 1px solid #cde0fb; border-left: 4px solid #4487e4;
+  border-radius: 9px; text-align: left; padding: 7px 12px;
+  overflow: hidden; background: #eaf3ff; color: #1e559a;
+  box-shadow: 0 2px 6px rgba(32, 78, 135, .06);
+  transition: transform .16s ease, box-shadow .16s ease;
+  &:hover { z-index: 5; transform: translateX(3px); box-shadow: 0 5px 14px rgba(34, 87, 144, .13); }
+  &:focus-visible { outline: 2px solid $blue; outline-offset: 2px; }
+}
+.visit-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.visit-heading strong { font-size: 12px; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visit-status { font-size: 10px; font-weight: 700; padding: 3px 7px; background: rgba(255,255,255,.7); border-radius: 6px; white-space: nowrap; }
+.visit-meta { display: flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.visit-meta gho-icon { font-size: 13px; width: 13px; height: 13px; }
+.visit.follow-up { background: #e7f8f0; border-color: #bdebd3; border-left-color: #27aa74; color: #176f4d; }
+.visit.new-patient { background: #fff3e8; border-color: #f7dac0; border-left-color: #eb9b4b; color: #95551f; }
+.visit.procedure { background: #f3edff; border-color: #e0d1fc; border-left-color: #9569df; color: #7042ae; }
+.now-line { position: absolute; z-index: 6; left: 0; right: 0; height: 2px; background: #ed5a64; pointer-events: none; box-shadow: 0 0 6px #ed5a6440; }
+.now-dot { position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border: 2px solid white; border-radius: 50%; background: #ed5a64; }
+.legend { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; padding: 14px 22px; border-top: 1px solid $line; background: #fcfdff; font-size: 11px; color: #75869a; }
+.legend span { display: inline-flex; gap: 7px; align-items: center; }
+.dot { width: 9px; height: 9px; display: inline-block; border-radius: 3px; }
+.dot.consultation { background: #4487e4; }
+.dot.follow { background: #27aa74; }
+.dot.new { background: #eb9b4b; }
+.dot.procedure { background: #9569df; }
+@keyframes breathe { to { opacity: .25; } }
+@media (max-width: 760px) {
+  .toolbar, .summary { padding: 14px; }
+  .heading h2 { font-size: 16px; }
+  .actions .primary { margin-left: 0; }
+  .grid-head, .grid-body { grid-template-columns: 78px minmax(400px, 1fr); }
+  .stats { width: 100%; }
+  .stat { flex: 1; min-width: 105px; }
+  .legend { gap: 12px; padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

@@ -1,0 +1,65 @@
+<section class="schedule-shell">
+    <div class="main-layout">
+        <aside class="left-panel">
+            <div class="side-card">
+                <div class="title-block pb10">
+                    <div class="">
+                        <gho-icon>groups_3</gho-icon>
+                    </div>
+                    <div>
+                        <h3>Ledger Groups</h3>
+                    </div>
+                </div>
+                <div class="side-title">
+                    <gho-icon>event_note</gho-icon>
+                    <span>Summary</span>
+                </div>
+                @if(summary())
+                {
+                @for (st of summary(); track st.t) {
+                <button type="button" class="summary-item" (click)="setfilter('',st['t'])">
+                    <span class="summary-icon  all">
+                        <gho-icon>arrow_right</gho-icon>
+                    </span>
+                    <span>{{ st['t'] }}</span>
+                    <strong>{{st['v']}}</strong>
+                </button>
+                }
+                }
+            </div>
+            @for (group of filter(); track group.column) {
+            <div class="side-card">
+                <div class="side-title">
+                    <span>{{group.column }}</span>
+                </div>
+                @for (item of group.items; track item.value) {
+                <button type="button" class="quick-filter">
+                    <span>{{ item.value }}</span>
+                    <strong>{{item.count}}</strong>
+                </button>
+                }
+            </div>
+            }
+        </aside>
+
+        <main class="content-panel">
+            <div class="azure-card p10">
+                <gho-table id="pats" tag="ledgergroups" title="Ledger Groups" [isdetail]="false" #dtlist [allowadd]="true"  [filtertext]="filtertext()"
+                    (rowclicked)="rowclicked($event)" (onsummary)="summary.set($event)" summarycolumn="Parent"
+                    (onfilter)="filter.set($event)" [filtersummarycolumns]="filtersummarycolumns">
+                </gho-table>
+            </div>
+        </main>
+    </div>
+</section>
+
+<div class="azure-blade" [class.open]="isEdit">
+    <div class="azure-header edit-header">
+        <span class="gho-label">Ledger</span>
+        <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isEdit = false"><gho-icon>close</gho-icon></button>
+    </div>
+    <div class="blade-content">
+        <gho-dw #editoj (closeedit)="isEdit = false" tag="ledgergroups" [key]="id" (saveSuccess)="onSaveSuccess($event)">
+        </gho-dw>
+    </div>
+</div>

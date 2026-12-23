@@ -1,0 +1,251 @@
+
+.journey-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.timeline {
+  padding: 14px 18px;
+}
+
+.timeline-item {
+  display: flex;
+  gap: 13px;
+  position: relative;
+}
+
+.timeline-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 30px;
+  flex-shrink: 0;
+}
+
+.circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.circle.completed {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.circle.pending {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #dbe2ea;
+}
+
+.circle gho-icon {
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+  font-weight: 700;
+}
+
+.line {
+  width: 2px;
+  flex: 1;
+  min-height: 28px;
+  background: #e2e8f0;
+  margin: 4px 0;
+}
+
+.completed-line {
+  background: #22c55e;
+}
+
+.timeline-content {
+  flex: 1;
+  min-width: 0;
+  background: #f8fafc;
+  border: 1px solid #edf1f5;
+  border-radius: 8px;
+  padding: 11px 14px;
+  margin-bottom: 12px;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.timeline-content:hover {
+  background: #f1f5f9;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.content-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.5;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.completed-status {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.completed-status .status-dot {
+  background: #16a34a;
+}
+
+.pending-status {
+  color: #64748b;
+  background: #e9eef5;
+}
+
+.pending-status .status-dot {
+  background: #94a3b8;
+}
+
+.details {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e9eef3;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.details span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.details gho-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+/* Status aligned to extreme right */
+.details .status {
+  margin-left: auto;
+  flex-shrink: 0;
+  gap: 6px;
+  font-size: 11px;
+  padding: 4px 9px;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  gap: 10px;
+}
+
+.loading p {
+  color: #64748b;
+  font-size: 12px;
+  margin: 0;
+}
+
+.empty {
+  padding: 35px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.empty gho-icon {
+  font-size: 34px;
+  width: 34px;
+  height: 34px;
+}
+
+.empty p {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.empty span {
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  .timeline {
+    padding: 12px 8px;
+  }
+
+  .timeline-item {
+    gap: 9px;
+  }
+
+  .timeline-track {
+    width: 26px;
+  }
+
+  .circle {
+    width: 26px;
+    height: 26px;
+  }
+
+  .timeline-content {
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .content-header {
+    align-items: flex-start;
+  }
+
+  .details {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .details .status {
+    margin-left: auto;
+  }
+}

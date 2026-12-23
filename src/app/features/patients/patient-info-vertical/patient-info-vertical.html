@@ -1,0 +1,296 @@
+@if (loading) {
+<aside class="patient-card patient-skeleton" aria-label="Loading patient details">
+
+  <!-- Patient Header -->
+  <div class="patient-heading">
+    <div class="skeleton-avatar"></div>
+
+    <div class="patient-heading-text">
+      <div class="skeleton skeleton-name"></div>
+      <div class="skeleton skeleton-id"></div>
+      <div class="skeleton skeleton-meta"></div>
+    </div>
+
+    <div class="skeleton skeleton-edit"></div>
+  </div>
+
+  <div class="patient-details">
+
+    <!-- Phone -->
+    <div class="skeleton-row">
+      <div class="skeleton skeleton-icon"></div>
+      <div class="skeleton skeleton-text"></div>
+    </div>
+
+    <!-- Address -->
+    <div class="skeleton-row">
+      <div class="skeleton skeleton-icon"></div>
+      <div class="skeleton skeleton-text address-width"></div>
+    </div>
+
+    <!-- Doctor -->
+    <div class="skeleton-row">
+      <div class="skeleton skeleton-icon"></div>
+      <div class="skeleton skeleton-text doctor-width"></div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="skeleton-actions">
+      <div class="skeleton skeleton-button"></div>
+      <div class="skeleton skeleton-button"></div>
+      <div class="skeleton skeleton-button"></div>
+    </div>
+
+    <!-- Insurance -->
+    <div class="skeleton-section">
+      <div class="skeleton skeleton-section-icon"></div>
+      <div class="skeleton skeleton-heading"></div>
+      <div class="skeleton skeleton-add"></div>
+    </div>
+
+    <div class="skeleton-table-row">
+      <div class="skeleton skeleton-table-text"></div>
+      <div class="skeleton skeleton-table-small"></div>
+    </div>
+
+    <div class="skeleton-table-row">
+      <div class="skeleton skeleton-table-text"></div>
+      <div class="skeleton skeleton-table-small"></div>
+    </div>
+
+    <div class="skeleton-section">
+      <div class="skeleton skeleton-section-icon"></div>
+      <div class="skeleton skeleton-heading emergency-width"></div>
+      <div class="skeleton skeleton-add"></div>
+    </div>
+
+    <div class="skeleton-table-row">
+      <div class="skeleton skeleton-table-text"></div>
+      <div class="skeleton skeleton-table-small"></div>
+    </div>
+
+  </div>
+</aside>
+} @else {
+<aside class="patient-card" aria-label="Patient details">
+  <div class="patient-heading">
+    @if (pat?.['MRN']) {
+    <app-file-upload mode="action-buttons" [imageUrl]="image ?? pat['Img'] ?? null" [detailKey]="pat['ID']"
+      documentTypeId="1" (previewChanged)="onPatientPreviewChanged($event)"
+      (uploadCompleted)="onPatientImageUploaded($event)">
+    </app-file-upload>
+    }
+    <div class="patient-heading-text">
+      <div class="patient-name">{{ pat['Patient'] }}</div>
+      <div class="patient-id">
+        MRN: {{ pat['MRN'] }}
+        @if (pat['inpatient']) {
+        <span class="inpatient">IP</span>
+        }
+      </div>
+      <div class="patient-meta">
+        <span class="meta-line">
+          <gho-icon class="bold" [class.pink]="pat['Gender'] == 'Female'" [class.blue]="pat['Gender'] != 'Female'">
+            {{ pat['Gender'] == 'Female' ? 'woman' : 'man' }}
+          </gho-icon>
+          {{ pat['Age'] }} yrs
+          <span>·</span>
+          {{ pat['Dob'] }}
+        </span>
+      </div>
+    </div>
+    <button class="icon-action edit-patient hand" type="button" title="Edit patient" aria-label="Edit patient"
+      (click)="editProfile()">
+      <gho-icon>edit</gho-icon>
+    </button>
+  </div>
+  <div class="patient-details">
+    <div class="detail-row">
+      <span class="detail-icon" aria-hidden="true">☎</span>
+      <span>{{ pat['Phone'] }}</span>
+      @if (user().role === 'A' || user().role === 'D') {
+      <button type="button" class="mini-link hand" title="Message patient" (click)="OpenMessage()">
+        <gho-icon>mail</gho-icon>
+      </button>
+      }
+    </div>
+    <div class="detail-row">
+      <gho-icon class="detail-icon" aria-hidden="true">
+        location_on
+      </gho-icon>
+      <span class="address">
+        {{ pat['Address1'] }} {{ pat['Address2'] }}
+      </span>
+    </div>
+    @if (aptid != '0') {
+    <table>
+      <tr>
+        <td>
+          <gho-icon class="detail-icon">person_pin</gho-icon>
+        </td>
+        <td class="w100">
+          <h5>{{ aptinfo['dr'] }}</h5>
+        </td>
+        <td>
+          <button type="button" class="gho-icon-btn" aria-label="Appointment journey" (click)="openAppointmentJourney()"><gho-icon>history_toggle_off</gho-icon></button>
+        </td>
+      </tr>
+    </table>
+    }
+    @if (drname.length > 5) {
+    <table>
+      <tr>
+        <td>
+          <gho-icon class="detail-icon">person_pin</gho-icon>
+        </td>
+        <td class="w100">
+          <h5>{{ drname }}</h5>
+        </td>
+        <td>
+          <h5>{{ drphone }}</h5>
+        </td>
+      </tr>
+    </table>
+    }
+    @if (showActions) {
+    <!--  <div class="pt10">
+      <prxscribe [patalt]="pataltString"></prxscribe>
+    </div> -->
+    <div class="w100">
+      <consultation-actions [patid]="patid" [aptid]="aptid" [patname]="pat['Patient']" [admissionid]="admissionid"
+        [drid]="doctorID" [isInpatient]="isInpatient">
+      </consultation-actions>
+    </div>
+    }
+    @if (!showActions) {
+    <div class="quick-actions">
+      <button class="outline-button" type="button" aria-label="Schedule Appointment" title="Schedule Appointment"
+        (click)="addAppointment()">
+        <gho-icon>calendar_add_on</gho-icon>
+      </button>
+      <button class="outline-button" type="button" aria-label="Collect Payment" title="Collect Payment" (click)="pay()">
+        <gho-icon>payments</gho-icon>
+      </button>
+      <button class="outline-button" type="button" aria-label="Add Note" title="Add Patient Note" (click)="notes()">
+        <gho-icon>edit_note</gho-icon>
+      </button>
+    </div>
+    }
+    <div class="detail-row">
+      <span class="detail-icon">
+        <gho-icon style="color:#0f0bf5; background:none;">
+          health_and_safety
+        </gho-icon>
+      </span>
+      <h4>Insurance</h4>
+      <button type="button" class="mini-link hand" title="Add Insurance" aria-label="Add Insurance"
+        (click)="addInsurance()">
+        <gho-icon>add</gho-icon>
+      </button>
+    </div>
+    <table class="w100">
+      @for (tab of ins; track tab['ID']) {
+      <tr>
+        <td class="text-sm">
+          {{ tab['nm'] }}
+        </td>
+        <td class="text-sm">
+          {{ tab['typ'] }}
+        </td>
+        <td class="label right hand">
+          <button type="button" class="gho-icon-btn" aria-label="Edit Insurance" title="Edit Insurance" (click)="editInsurance(tab)"><gho-icon>chevron_right</gho-icon></button>
+        </td>
+      </tr>
+      }
+    </table>
+    <div class="detail-row">
+      <span class="detail-icon">
+        <gho-icon class="red">phone</gho-icon>
+      </span>
+      <h4>Emergency Contacts</h4>
+      <button type="button" class="mini-link hand" title="Add Emergency Contact" aria-label="Add Emergency Contact"
+        (click)="addContact()">
+        <gho-icon>add</gho-icon>
+      </button>
+    </div>
+    <table class="w100">
+      @for (c of con; track c['ID']) {
+      <tr>
+        <td class="text-sm w50">
+          <span>
+            {{ c['Name'] }}
+            <span class="value blue bold">
+              {{ c['Relationship'] }}
+            </span>
+          </span>
+        </td>
+        <td class="text-sm">
+          {{ c['Phone'] }}
+        </td>
+        <td class="label right hand">
+          <button type="button" class="gho-icon-btn" aria-label="Edit Contact" title="Edit Contact" (click)="editContact(c)"><gho-icon>chevron_right</gho-icon></button>
+        </td>
+      </tr>
+      }
+    </table>
+  </div>
+</aside>
+}
+@if (isEdit) {
+<div class="azure-blade open">
+  <div class="azure-header edit-header">
+    <span class="gho-label">{{ edittitle }}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeEditSheet()"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #editoj (closeedit)="closeEditSheet()" (saveSuccess)="onSheetSaveSuccess($event)">
+    </gho-dw>
+  </div>
+</div>
+}
+@if (isbooking) {
+<div class="azure-blade-xl open">
+  <div class="azure-header edit-header">
+    <span class="gho-label">{{ edittitle }}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeAppointment()"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <appointment-booking [patientid]="patid" [apptid]="'0'" [paxds]="pat">
+    </appointment-booking>
+  </div>
+</div>
+}
+
+@if (isMessage) {
+<div class="azure-blade" [class.open]="isMessage">
+  <div class="azure-header edit-header">
+    <span class="gho-label">
+      Message -
+      <span class="patient">{{ messagePatientName }}</span>
+    </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeMessage()"><gho-icon class="hand">close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <app-message [patientid]="messagePatientID" [patientname]="messagePatientName">
+    </app-message>
+  </div>
+</div>
+}
+
+@if (isAppointmentJourney) {
+<div class="azure-blade open">
+  <div class="azure-header edit-header">
+    <span class="gho-label">
+      Appointment Journey
+      <span class="patient">{{ pat['Patient'] }}</span>
+    </span>
+
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isAppointmentJourney = false"><gho-icon>close</gho-icon></button>
+  </div>
+
+  <div class="blade-content">
+    <gho-appointment-journey [appointmentId]="aptid" [patientID]="patid">
+    </gho-appointment-journey>
+  </div>
+</div>
+}

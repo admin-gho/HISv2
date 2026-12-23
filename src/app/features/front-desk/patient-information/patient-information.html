@@ -1,0 +1,98 @@
+<div>
+  <div class="card-header">
+    <h2 class="card-title">Patient Information</h2>
+    <button class="gho-btn gho-btn-filled action-btn" (click)="onEdit()">
+      <gho-icon>edit</gho-icon> Edit
+    </button>
+  </div>
+
+  <div class="card-body">
+    <div class="photo-column">
+      <div class="avatar-wrapper">
+        <img [src]="patient?.avatarUrl || '/no-image.jpg'" [alt]="patient?.name || 'Patient Avatar'"
+          class="patient-avatar" />
+      </div>
+      <app-file-upload mode="action-buttons" [detailKey]="patient?.mrn">
+      </app-file-upload>
+    </div>
+
+    <div class="details-column">
+      <div class="patient-header-row">
+        <h3 class="patient-name">
+          {{ patient?.name || 'N/A' }}
+          @if(patient?.age){
+          <span>({{ patient.age }} Y)</span>
+          }
+          @if(patient?.status){
+          <span class="status-badge">{{ patient?.status }}</span>
+          }
+        </h3>
+      </div>
+
+      <div>
+        <div>
+          <div class="info-item">
+            <span class="label">DOB</span>
+            <span class="value">
+              {{ patient?.dob || 'N/A' }}
+
+            </span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">Gender</span>
+            <span class="value">{{ patient?.gender || 'N/A' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">Phone</span>
+            <span class="value">{{ patient?.phone || 'N/A' }}</span>
+          </div>
+        </div>
+
+        <div class="info-group">
+          <div class="info-item">
+            <span class="label">Address</span>
+            <span class="value">{{ patient?.address || 'No Address Available' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">Insurance</span>
+            <span class="value">{{ patient?.insurance || 'No Insurance Available' }}</span>
+          </div>
+
+          <div class="info-item">
+            <span class="label">Emergency Contact</span>
+            <span class="value">
+              <ng-container *ngIf="patient?.emergencyContact?.name; else noEmergencyContact">
+                {{ patient.emergencyContact.name }}
+                <ng-container *ngIf="patient.emergencyContact.relation">
+                  ({{ patient.emergencyContact.relation }})
+                </ng-container>
+                <ng-container *ngIf="patient.emergencyContact.phone">
+                  - {{ patient.emergencyContact.phone }}
+                </ng-container>
+              </ng-container>
+              <ng-template #noEmergencyContact>
+                No Emergency Contact Available
+              </ng-template>
+            </span>
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+  </div>
+</div>
+
+<div class="azure-blade" [class.open]="isEdit">
+  <div class="azure-header edit-header">
+    <span class="gho-label">{{ edittitle }}</span>
+    <gho-icon (click)="isEdit = false">close</gho-icon>
+  </div>
+  <div class="blade-content">
+    <gho-dw #editoj (closeedit)="isEdit = false" (saveSuccess)="onSaveSuccess($event)">
+    </gho-dw>
+  </div>
+</div>

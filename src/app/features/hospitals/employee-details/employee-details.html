@@ -1,0 +1,115 @@
+<div class="employee-card-wrapper">
+    <div class="profile-header">
+        <div class="user-identity">
+            <app-file-upload [detailKey]="employeeId" [imageUrl]="profileImageUrl" [showCameraIcon]="showCameraIcon"
+                [documentTypeId]="documentTypeId" [isMulti]="isMulti" (uploadCompleted)="onUploadCompleted($event)">
+            </app-file-upload>
+
+            <div class="name-section">
+                <div class="name-row">
+                    <h2 class="employee-name">{{ employee['Name'] || employee.name || employee['Full Name']||'N/A' }}
+                    </h2>
+                    <span class="status-pill" [class.active]="(employee['Status'] || employee.status) === 'Active'">
+                        {{ employee['Status'] || employee.status || 'Active' }}
+                    </span>
+                </div>
+                <span class="employee-id-subtitle">ID: {{ employeeId || 'N/A' ||employee['ID'] }}</span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            @if(showAddButton){
+            <button type="button" class="action-add-btn" (click)="onAdd()" title="Add New Employee">
+                <gho-icon>add</gho-icon>
+            </button>
+            }
+            @if(showKeyButton){
+            <button type="button" class="action-add-btn" (click)="showChangePassword = true" title="Change Password">
+                <gho-icon>key</gho-icon>
+            </button>
+            }
+
+            <button type="button" class="action-edit-btn" (click)="onEdit()" title="Edit Employee">
+                <gho-icon>edit</gho-icon>
+            </button>
+        </div>
+    </div>
+
+    <div class="compact-info-row">
+        <div class="info-item">
+            <span class="label">Title:</span>
+            <span class="value">{{ employee['desig'] || employee['Designation ID'] || employee.title || 'N/A' }}</span>
+        </div>
+        <div class="info-item">
+            <span class="label">Dept:</span>
+            <span class="value">{{ employee['dept'] || employee.department || employee.Department|| 'N/A' }}</span>
+        </div>
+        <div class="info-item">
+            <span class="label">Email:</span>
+            <span class="value">{{ employee['Email'] || employee.email || '-' }}</span>
+        </div>
+        <div class="info-item">
+            <span class="label">Phone:</span>
+            <span class="value">{{ employee['Phone'] || employee.phone || '-' }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="azure-blade-xl" [class.open]="showChangePassword">
+    <div class="azure-header edit-header">
+        <span class="gho-label">Change Password</span>
+        <gho-icon (click)="showChangePassword=false">close</gho-icon>
+    </div>
+
+    <div class="blade-content password-form">
+        <label class="gho-field full-width">
+            <span class="gho-field-label">New Password</span>
+            <input class="gho-control" type="password" [(ngModel)]="password.new">
+        </label>
+
+        <label class="gho-field full-width">
+            <span class="gho-field-label">Confirm Password</span>
+            <input class="gho-control" type="password" [(ngModel)]="password.confirm">
+        </label>
+
+        <div class="blade-footer">
+            <button class="gho-btn gho-btn-filled gho-btn-danger" (click)="showChangePassword=false">Cancel</button>
+            <button class="gho-btn gho-btn-filled" (click)="changePassword()">Save</button>
+        </div>
+    </div>
+</div>
+@if (employeeId && (employee['Designation ID'] || '').toLowerCase() === 'doctor') {
+
+<div class="doctor-signature-section">
+<div class="doctor-signature-header">
+
+    <div>
+        <h3>Doctor Signature</h3>
+
+        <p>
+            Upload the doctor's digital signature
+        </p>
+    </div>
+
+</div>
+
+<div class="doctor-signature-upload">
+
+    <app-file-upload
+        mode="document"
+        [detailKey]="employeeId"
+        [documentTypeId]="signatureDocumentTypeId"
+        [isMulti]="false"
+        [showCameraIcon]="false"
+        allowedTypes=".jpg,.jpeg,.png"
+        [existingFileUrl]="signatureUrl"
+        [existingFileName]="signatureFileName"
+        (uploadCompleted)="onSignatureUploaded($event)">
+    </app-file-upload>
+
+</div>
+
+
+</div>
+
+}

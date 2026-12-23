@@ -1,0 +1,68 @@
+<div class="appointments-panel">
+  <header class="card-header">
+  <h2 class="card-title">Appointments</h2>
+  <button class="gho-btn gho-btn-filled action-btn">
+    <gho-icon>add</gho-icon> New Appointment
+  </button>
+</header>
+  <div class="date-picker-wrapper">
+    <gho-date-picker class="date-picker" [selectedDate]="date" (dateChange)="onDateSelected($event)">
+    </gho-date-picker>
+  </div>
+  <gho-tabs class="appointments-tabs" (selectedIndexChange)="onTabChange($event)">
+
+    <gho-tab>
+      <ng-template ghoTabLabel>
+        <gho-icon>list_alt</gho-icon> All ({{ appointmentData.length }})
+      </ng-template>
+    </gho-tab>
+
+    <gho-tab>
+      <ng-template ghoTabLabel>
+        <gho-icon>check_circle_outline</gho-icon> Checked-In
+      </ng-template>
+    </gho-tab>
+
+    <gho-tab>
+      <ng-template ghoTabLabel>
+        <gho-icon>hourglass_empty</gho-icon> Pending
+      </ng-template>
+    </gho-tab>
+
+  </gho-tabs>
+
+  <div class="appointments-list">
+    @for (apt of filteredAppointments; track apt.ID) {
+    <div class="appointment-card" [class.selected]="apt.ID === selectedAppointmentId"
+      (click)="selectAppointment(apt.ID)">
+<!-- 
+      <img [src]="apt.PatientAvatar || '/no-image.jpg'" [alt]="apt.Patient" class="avatar" /> -->
+
+      <div class="info-body">
+          <h3 class="patient-name">{{ apt.Patient }}</h3>
+        <div class="top-row">
+          
+          <span class="doctor-name">Dr. {{ apt.Doctor }}</span>
+          <span class="badge" [ngClass]="{
+                'badge-checked-in': apt.Status === 'Confirmed' || apt.Status === 'Checked In',
+                'badge-pending': apt.Status === 'Pending' || apt.Status === 'No Show' || apt.Status === 'In-Progress',
+                'badge-cancelled': apt.Status === 'Cancelled'
+              }">
+            {{ apt.Status }}
+          </span>
+        </div>
+
+      
+        <p class="mrn">MRN: MRN-{{ apt.ID }}</p>
+
+        <p class="time-pill">
+          <gho-icon class="time-icon">schedule</gho-icon>
+          <span>{{ formatTime(apt.Date) }}</span>
+        </p>
+      </div>
+    </div>
+    } @empty {
+    <p class="no-data">No appointments found.</p>
+    }
+  </div>
+</div>

@@ -1,0 +1,69 @@
+<div class="azure-card checkin-container">
+
+  <div class="card-header">
+    <h2 class="card-title">Check-In</h2>
+    <button class="gho-btn gho-btn-filled action-btn" (click)="onCompleteCheckIn()">
+      Complete Check-In
+    </button>
+  </div>
+
+  <div class="panel-content">
+    <div class="form-grid-2col">
+      <div class="form-group">
+        <label class="label">Check-In By</label>
+        <div class="select-wrapper">
+          <select class="form-control" [(ngModel)]="checkIn.checkInBy">
+            <option value="Mary Smith">Mary Smith</option>
+            <option value="John Doe">John Doe</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="label">Doctor</label>
+        <div class="select-wrapper">
+          <select class="form-control" [(ngModel)]="appointment.provider">
+            <option value="" disabled selected>Select Doctor</option>
+            <option value="dr-smith">Dr. Smith</option>
+            <option value="dr-johnson">Dr. Johnson</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="label">Visit Type</label>
+        <div class="select-wrapper">
+          <select class="form-control" [(ngModel)]="checkIn.visitType">
+            <option value="Follow Up">Follow Up</option>
+            <option value="New Patient">New Patient</option>
+            <option value="Routine Checkup">Routine Checkup</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="label">Department</label>
+        <div class="select-wrapper">
+          <select class="form-control" [(ngModel)]="appointment.department">
+            <option value="" disabled selected>Select Department</option>
+            <option value="cardiology">Cardiology</option>
+            <option value="general">General Practice</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Full-width Textareas -->
+    <div class="form-group full-width">
+      <label class="label">Reason for Visit</label>
+      <textarea class="form-control textarea" [(ngModel)]="appointment.reason" placeholder="Enter reason for visit..."
+        rows="3"></textarea>
+    </div>
+
+    <div class="form-group full-width">
+      <label class="label">Notes (Optional)</label>
+      <textarea class="form-control textarea" [(ngModel)]="checkIn.notes" placeholder="Add any notes..."
+        rows="3"></textarea>
+    </div>
+  </div>
+</div>

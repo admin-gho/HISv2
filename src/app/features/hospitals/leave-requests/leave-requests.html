@@ -1,0 +1,39 @@
+<div class="leave-requests">
+  <div class="section-header">
+    <div class="section-title">
+      <div>
+        <!-- <h3>Leave Requests</h3> -->
+        <p>Review, approve, and manage employee leave requests</p>
+      </div>
+    </div>
+  </div>
+  <gho-tabs class="azure-tabs" [(selectedIndex)]="idx">
+    <gho-tab>
+      <ng-template ghoTabLabel> <gho-icon>pending_actions</gho-icon>Pending Leave Requests </ng-template>
+      <div class="leave-table">
+        <gho-table [ds]="pendingLeaveRequests" [dataoninit]="false" [perpagecount]="10" [rowonclick]="true"
+          (rowclicked)="itemchanged($event)">
+        </gho-table>
+      </div>
+    </gho-tab>
+     <gho-tab>
+      <ng-template ghoTabLabel> <gho-icon>history</gho-icon>Leave History </ng-template>
+      <div class="leave-table">
+       <app-leave-history></app-leave-history>
+      </div>
+    </gho-tab>
+  </gho-tabs>
+</div>
+
+@if(isUpdateLeaveReq){
+<div class="azure-blade-xl" [class.open]="isUpdateLeaveReq">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Update Leave Request </span>
+    <gho-icon (click)="isUpdateLeaveReq = false">close</gho-icon>
+  </div>
+  <div class="blade-content">
+    <app-update-leave-request [leaveRequest]="selectedLeaveRequest" (updateSuccess)="closeUpdateLeaveRequest()">
+    </app-update-leave-request>
+  </div>
+</div>
+}

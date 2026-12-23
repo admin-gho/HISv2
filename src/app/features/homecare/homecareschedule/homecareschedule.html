@@ -1,0 +1,126 @@
+<div class="hc">
+
+  <!-- ================= header ================= -->
+  <header class="hc-head">
+    <div class="hc-title">
+      <span class="hc-title-icon"><gho-icon>home_health</gho-icon></span>
+      <div><h2>Home care requests</h2><span>{{ selectedDate() | date:'EEEE, d MMMM y' }}</span></div>
+    </div>
+    <div class="hc-date">
+      <button type="button" class="hc-icon-btn" (click)="previousDay()" aria-label="Previous day"><gho-icon>chevron_left</gho-icon></button>
+      <button type="button" class="hc-date-btn" #calBtn [attr.aria-expanded]="calOpen()" [class.on]="calOpen()"
+              (click)="calOpen.set(!calOpen())" aria-haspopup="dialog">
+        <gho-icon>calendar_month</gho-icon>{{ isToday() ? 'Today' : (selectedDate() | date:'EEE') }}, {{ selectedDate() | date:'d MMM y' }}
+      </button>
+      <button type="button" class="hc-icon-btn" (click)="nextDay()" aria-label="Next day"><gho-icon>chevron_right</gho-icon></button>
+      @if (!isToday()) { <button type="button" class="hc-text-btn" (click)="today()">Today</button> }
+      <button type="button" class="hc-icon-btn" (click)="get()" [disabled]="loading()" aria-label="Refresh" title="Refresh">
+        <gho-icon [class.spin]="loading()">refresh</gho-icon>
+      </button>
+      <gho-date-pop [anchor]="calBtn" [(open)]="calOpen" [value]="selectedDate()" (picked)="calendarChanged($event)" />
+    </div>
+  </header>
+
+  <!-- ================= service tiles (click to filter) ================= -->
+  <section class="hc-tiles" [class.dim]="loading()" role="group" aria-label="Filter by service">
+    <button type="button" class="hc-tile" data-tone="slate" [class.on]="!service()" [attr.aria-pressed]="!service()" (click)="setService(null)">
+      <span class="hc-tile-icon"><gho-icon>assignment</gho-icon></span>
+      <span class="hc-tile-label">All requests</span>
+      <strong>{{ totalCount() }}</strong>
+    </button>
+    @for (s of serviceTiles(); track s.name) {
+      <button type="button" class="hc-tile" [attr.data-tone]="s.tone" [class.on]="service() === s.name" [attr.aria-pressed]="service() === s.name"
+              [class.zero]="!s.count" (click)="setService(s.name)">
+        <span class="hc-tile-icon"><gho-icon>{{ s.icon }}</gho-icon></span>
+        <span class="hc-tile-label">{{ s.name }}</span>
+        <strong>{{ s.count }}</strong>
+      </button>
+    }
+  </section>
+
+  <!-- ================= requests ================= -->
+  <section class="hc-card">
+    <header class="hc-card-head">
+      <h3><gho-icon>list_alt</gho-icon>{{ service() || 'All requests' }}<span class="hc-count">{{ filtered().length }}</span></h3>
+      <label class="hc-search">
+        <gho-icon>search</gho-icon>
+        <input type="search" placeholder="Search patient, phone, address, provider…" [value]="query()" (input)="setQuery($any($event.target).value)" />
+      </label>
+      @if (anyFilter()) {
+        <button type="button" class="hc-clear" (click)="clearFilters()" title="Clear filters" aria-label="Clear filters"><gho-icon>filter_alt_off</gho-icon></button>
+      }
+    </header>
+
+    @if (statusChips().length > 1) {
+      <div class="hc-chips" role="group" aria-label="Filter by status">
+        @for (c of statusChips(); track c.value) {
+          <button type="button" class="hc-chip" [class.on]="status() === c.value" [attr.aria-pressed]="status() === c.value" (click)="setStatus(c.value)">
+            <i class="hc-dot" [attr.data-tone]="tone(c.value)"></i>{{ c.value }}<span>{{ c.count }}</span>
+          </button>
+        }
+      </div>
+    }
+
+    @if (loading() && !appointments().length) {
+      <div class="hc-skel">@for (n of [1,2,3,4,5,6]; track n) { <span></span> }</div>
+    } @else if (rows().length) {
+      <div class="hc-table-wrap">
+        <table class="hc-table">
+          <thead>
+            <tr>
+              @for (c of cols(); track c) {
+                <th [attr.aria-sort]="sortKey() === c ? (sortDir() === 1 ? 'ascending' : 'descending') : null">
+                  <button type="button" (click)="sortBy(c)">{{ label(c) }}
+                    <gho-icon [class.on]="sortKey() === c">{{ sortKey() === c && sortDir() === -1 ? 'arrow_downward' : 'arrow_upward' }}</gho-icon>
+                  </button>
+                </th>
+              }
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track $index) {
+              <tr tabindex="0" [class.sel]="isSelected(r)" (click)="open(r)" (keydown.enter)="open(r)">
+                @for (c of cols(); track c) {
+                  <td>
+                    @if (c === statusKey()) {
+                      <span class="hc-pill" [attr.data-tone]="tone(r[c])">{{ r[c] }}</span>
+                    } @else if (c === serviceKey()) {
+                      <span class="hc-svc" [attr.data-tone]="serviceMeta(r[c]).tone"><gho-icon>{{ serviceMeta(r[c]).icon }}</gho-icon>{{ r[c] }}</span>
+                    } @else if (c === patientKey()) {
+                      <span class="hc-who"><span class="hc-ini">{{ initials(r[c]) }}</span>{{ r[c] }}</span>
+                    } @else if (c === phoneKey() && r[c]) {
+                      <a class="hc-phone" [href]="'tel:' + r[c]" (click)="$event.stopPropagation()"><gho-icon>call</gho-icon>{{ r[c] }}</a>
+                    } @else {
+                      <span class="hc-cell" [title]="r[c] ?? ''">{{ r[c] }}</span>
+                    }
+                  </td>
+                }
+                <td class="hc-go"><gho-icon>chevron_right</gho-icon></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="hc-pager">
+        <label>Rows
+          <select (change)="setPageSize(+$any($event.target).value)">
+            @for (n of [10, 20, 50, 100]; track n) { <option [value]="'' + n" [selected]="n === pageSize()">{{ n }}</option> }
+          </select>
+        </label>
+        <span>{{ page() * pageSize() + 1 }}–{{ page() * pageSize() + rows().length }} of {{ filtered().length }}</span>
+        <button type="button" class="hc-icon-btn sm" [disabled]="page() === 0" (click)="page.set(page() - 1)" aria-label="Previous page"><gho-icon>chevron_left</gho-icon></button>
+        <button type="button" class="hc-icon-btn sm" [disabled]="page() >= pages() - 1" (click)="page.set(page() + 1)" aria-label="Next page"><gho-icon>chevron_right</gho-icon></button>
+      </footer>
+    } @else if (loadError()) {
+      <gho-load-error what="home care requests" [detail]="loadError()" (retry)="get()" />
+    } @else if (!loading()) {
+      <div class="hc-empty">
+        <gho-icon>event_busy</gho-icon>
+        <strong>{{ anyFilter() ? 'No requests match these filters' : 'No home care requests for this day' }}</strong>
+        @if (anyFilter()) { <button type="button" class="hc-text-btn" (click)="clearFilters()">Clear filters</button> }
+        @else { <span>Change the date to view requests.</span> }
+      </div>
+    }
+  </section>
+</div>

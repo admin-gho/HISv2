@@ -1,0 +1,10 @@
+@use '../ui/ui';
+@use '../ui/dropdown';
+
+:host { @include ui.host; width: 100%; }
+.le { @include ui.field; padding-right: 4px;
+  &.open { border-color: var(--g-primary); box-shadow: 0 0 0 3px var(--g-primary-ring); } }
+.le-input { @include ui.field-input; }
+.le-btn { @include ui.btn-icon(30px); gho-icon { font-size: 18px; } }
+.le-list { color: var(--g-primary); }
+@include dropdown.dropdown-styles;

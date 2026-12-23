@@ -1,0 +1,571 @@
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: #1e293b;
+  font-family: 'Poppins', sans-serif;
+  box-sizing: border-box;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.overview-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px;
+}
+
+/* =========================================
+   SUMMARY CARDS
+========================================= */
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 12px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.summary-card:hover {
+  border-color: #bfdbfe;
+  box-shadow: 0 3px 12px rgba(37, 99, 235, 0.06);
+}
+
+.summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.summary-icon gho-icon {
+  width: 19px;
+  height: 19px;
+  font-size: 19px;
+}
+
+.summary-icon.blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.summary-icon.indigo {
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.summary-icon.purple {
+  background: #f5f3ff;
+  color: #7c3aed;
+}
+
+.summary-icon.status-discharged {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.summary-icon.status-admitted {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.summary-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.summary-label {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.summary-content strong {
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 7px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.status-badge.discharged {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.status-badge.admitted {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+/* =========================================
+   SCRIBE CARD
+========================================= */
+
+.scribe-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.scribe-card prxscribe {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+/* =========================================
+   MAIN TWO-COLUMN LAYOUT
+========================================= */
+
+.admission-discharge-layout {
+  display: grid;
+
+  /* Admission 35%, Discharge Summary 65% */
+  grid-template-columns:
+    minmax(280px, 0.7fr)
+    minmax(0, 1.3fr);
+
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.admission-discharge-layout > * {
+  min-width: 0;
+}
+
+/* =========================================
+   ADMISSION CARD
+========================================= */
+
+.info-card {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 18px 18px;
+  border: 1px solid #e5eaf0;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.info-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.info-header h3 {
+  margin: 0;
+  color: #263746;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.info-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #eef2fa;
+  color: #2d4680;
+  font-size: 14px;
+}
+
+/* =========================================
+   INFORMATION ROWS
+========================================= */
+
+.info-list {
+  width: 100%;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 12px;
+}
+
+.info-list .info-row + .info-row {
+  border-top: 1px solid #edf0f3;
+}
+
+.info-row span {
+  flex: 1;
+  min-width: 0;
+  color: #748394;
+}
+
+.info-row strong {
+  flex: 1;
+  min-width: 0;
+  color: #263746;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: #6b7686 !important;
+}
+
+/* =========================================
+   DISCHARGE INFORMATION BOX
+========================================= */
+
+.info-box {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border: 1px solid #e5eaf0;
+  border-radius: 10px;
+  background: #f6f8fb;
+}
+
+.info-box-title {
+  margin-bottom: 5px;
+  color: #2d4680;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.info-box .info-row + .info-row {
+  border-top: 1px solid #e5eaf0;
+}
+
+/* =========================================
+   DISCHARGE COMMENT
+========================================= */
+
+.note-block {
+  margin-top: 14px;
+  padding: 13px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.note-block span {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.note-block p {
+  margin: 7px 0 0;
+  color: #334155;
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   BYSTANDER DETAILS
+========================================= */
+
+.bystander-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid #edf0f3;
+}
+
+.bystander-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.bystander-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #eef2fa;
+  color: #2d4680;
+}
+
+.bystander-avatar gho-icon {
+  width: 19px;
+  height: 19px;
+  font-size: 19px;
+}
+
+.bystander-details span,
+.bystander-phone span {
+  display: block;
+  color: #748394;
+  font-size: 12px;
+}
+
+.bystander-details strong,
+.bystander-phone strong {
+  color: #263746;
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.bystander-phone {
+  min-width: 0;
+  text-align: right;
+}
+
+/* =========================================
+   DISCHARGE SUMMARY - WIDER COLUMN
+========================================= */
+
+.discharge-summary-panel {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow: visible;
+}
+
+.discharge-summary-panel app-discharge-summary {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+/* Ensure nested component can use available width */
+.discharge-summary-panel app-discharge-summary > * {
+  max-width: 100%;
+}
+
+/* =========================================
+   LOADING AND EMPTY STATES
+========================================= */
+
+.state-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 160px;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.empty-state {
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+}
+
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 24px;
+}
+
+.empty-state h3 {
+  margin: 4px 0 0;
+  color: #334155;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.empty-state p {
+  max-width: 420px;
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.loader {
+  width: 19px;
+  height: 19px;
+  border: 2px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.retry-button {
+  margin-top: 8px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.retry-button:hover {
+  background: #1d4ed8;
+}
+
+/* =========================================
+   ANIMATION
+========================================= */
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1200px) {
+  .summary-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .admission-discharge-layout {
+    grid-template-columns:
+      minmax(250px, 0.75fr)
+      minmax(0, 1.25fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admission-discharge-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .admission-card,
+  .discharge-summary-panel {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .overview-container {
+    gap: 12px;
+    padding: 2px;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .summary-card {
+    padding: 11px;
+  }
+
+  .admission-discharge-layout {
+    gap: 12px;
+  }
+
+  .info-card {
+    padding: 15px;
+  }
+
+  .info-row {
+    gap: 10px;
+    font-size: 11px;
+  }
+
+  .info-row strong {
+    font-size: 11px;
+  }
+
+  .info-box {
+    padding: 10px 12px;
+  }
+
+  .bystander-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bystander-phone {
+    text-align: left;
+  }
+}
+.info-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #005a9e;
+
+    gho-icon {
+        font-size: 21px;
+        width: 21px;
+        height: 21px;
+    }
+}

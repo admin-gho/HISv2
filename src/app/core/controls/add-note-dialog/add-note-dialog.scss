@@ -1,0 +1,31 @@
+@use '../ui/ui';
+:host { @include ui.host; }
+.nd-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(16,24,40,.45); }
+.nd { width: min(560px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column; background: #fff; border-radius: 16px;
+  box-shadow: 0 24px 48px -12px rgba(16,24,40,.25); overflow: hidden; }
+.nd-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--g-line); }
+.nd-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--g-primary-soft); color: var(--g-primary); flex: none;
+  gho-icon { font-size: 22px; } }
+.nd-titles { flex: 1; min-width: 0; h3 { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--g-ink); }
+  small { font-size: 12.5px; color: var(--g-muted); } }
+.nd-x { @include ui.btn-icon(34px); }
+.nd-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+.nd-field { display: flex; flex-direction: column; gap: 8px; position: relative; }
+.nd-label { @include ui.label; }
+.nd-types { display: flex; flex-wrap: wrap; gap: 6px; }
+.nd-type { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--g-border); font-size: 13px; font-weight: 600; color: var(--g-text);
+  gho-icon { font-size: 17px; color: var(--g-muted); }
+  &:hover { background: var(--g-subtle); } &:focus-visible { @include ui.focus-ring; }
+  &.on { background: var(--g-primary-soft); border-color: var(--g-primary); color: var(--g-primary-strong); gho-icon { color: var(--g-primary); } } }
+textarea { @include ui.control; resize: vertical; min-height: 150px; line-height: 1.55; padding: 10px 12px 24px; @include ui.scrollbar; }
+.nd-count { position: absolute; right: 12px; bottom: 8px; font-size: 11.5px; color: var(--g-faint); font-variant-numeric: tabular-nums; pointer-events: none;
+  &.near { color: var(--g-warn-ink); font-weight: 600; } }
+.nd-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px 18px; border-top: 1px solid var(--g-line); }
+.nd-btn { &.light { @include ui.btn-light; } &.primary { @include ui.btn-primary; } min-width: 110px; }
+
+@media (max-width: 520px) {
+  .nd-overlay { place-items: end stretch; padding: 0; }
+  .nd { width: 100%; max-height: 92vh; border-radius: 18px 18px 0 0; }
+  .nd-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); .nd-btn { flex: 1; } }
+}

@@ -1,0 +1,138 @@
+<div class="azure-card">
+    <div class="azure-header">
+        <div class="subtitle">
+            AI Diagnosis Assistant
+        </div>
+        <div class="header-actions">
+            <button class="gho-btn gho-btn-filled" (click)="generateAiReport(prompt)" [disabled]="loading">
+                @if(loading){
+                Generating...
+                }
+                @else{
+                Generate Report
+                }
+            </button>
+        </div>
+    </div>
+    <div class="azure-card-content">
+        <div class="section-header">
+            <div class="subtitle">
+                Patient Clinical Summary
+            </div>
+        <div>
+             <button class="gho-btn gho-btn-icon" (click)="getAiDiagnosisPrompt()">
+                <gho-icon>
+                   refresh
+                </gho-icon>
+            </button>
+            <button class="gho-btn gho-btn-icon" (click)="openPromptEditor()">
+                <gho-icon>
+                    edit
+                </gho-icon>
+            </button>
+        </div>
+        </div>
+        <div class="content-box">
+            {{prompt}}
+        </div>
+    </div>
+    @if(report){
+    <div class="azure-card-content report-section">
+        <div class="section-header">
+            <div class="subtitle">
+                Generated AI Diagnosis Report
+            </div>
+            <div class="header-actions">
+                <button class="gho-btn gho-btn-icon" (click)="openEditor()">
+                    <gho-icon>edit</gho-icon>
+                </button>
+                <button class="gho-btn gho-btn-filled" (click)="saveAiReport()" [disabled]="saving || !report?.trim()">
+                    {{ saving ? 'Saving...' : 'Save Report' }}
+                </button>
+            </div>
+        </div>
+        <!-- <div class="content-box">
+            {{report}}
+        </div> -->
+        <div class="content-box report-content" [innerHTML]="formatReport(report)">
+        </div>
+    </div>
+    }
+    @if(savedReports.length){
+    <div class="azure-card-content report-section">
+        <div class="section-header">
+            <div class="subtitle">
+                Saved AI Diagnosis Reports
+            </div>
+        </div>
+        @for(report of savedReports; track report.ID){
+        <div class="saved-report">
+            <div class="saved-report-header">
+                <span class="savedReportTime">
+                    {{ report.CreatedAt | date:'dd/MM/yyyy hh:mm a' }}
+                </span>
+                @if(report.IsChosen){
+                <button disabled class="gho-btn gho-btn-filled saved-btn">
+                    Saved
+                </button>
+                }
+                @else{
+                <button class="gho-btn gho-btn-filled" (click)="saveToSummary(report)">
+                    Save to Summary
+                </button>
+                }
+            </div>
+            <!-- <div class="content-box">
+                {{ report.Summary }}
+            </div> -->
+            <div class="content-box report-content" [innerHTML]="formatReport(report.Summary)">
+            </div>
+        </div>
+        }
+    </div>
+    }
+</div>
+<div class="azure-blade" [class.open]="isPromptEditOpen">
+    <div class="azure-header edit-header">
+        <span class="gho-label">
+            Edit Clinical Summary
+        </span>
+        <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closePromptEditor()"><gho-icon>close</gho-icon></button>
+    </div>
+    <div class="blade-content">
+        <div class="gho-field full-width">
+            <textarea class="gho-autosize gho-control" [(ngModel)]="editedPrompt" rows="18" style="--min-rows: 18; --max-rows: 40">
+            </textarea>
+        </div>
+        <div class="blade-footer">
+            <button class="gho-btn gho-btn-filled gho-btn-danger" (click)="closePromptEditor()">
+                Cancel
+            </button>
+            <button class="gho-btn gho-btn-filled" (click)="savePrompt()">
+                Save
+            </button>
+        </div>
+    </div>
+</div>
+<div class="azure-blade" [class.open]="isEditOpen">
+    <div class="azure-header edit-header">
+        <span class="gho-label">
+            Edit AI Diagnosis Report
+        </span>
+        <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeEditor()"><gho-icon>close</gho-icon></button>
+    </div>
+    <div class="blade-content">
+        <div class="gho-field full-width">
+            <textarea class="gho-autosize gho-control" [(ngModel)]="editedReport" rows="18" style="--min-rows: 18; --max-rows: 40">
+            </textarea>
+        </div>
+        <div class="blade-footer">
+            <button class="gho-btn gho-btn-filled gho-btn-danger" (click)="closeEditor()">
+                Cancel
+            </button>
+            <button class="gho-btn gho-btn-filled" (click)="saveReport()">
+                Save
+            </button>
+        </div>
+    </div>
+</div>

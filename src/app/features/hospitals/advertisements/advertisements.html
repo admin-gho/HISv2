@@ -1,0 +1,40 @@
+<div class="page">
+    <div class="azure-card">
+        
+        <div class="p10">
+            <gho-table id="tenantad" name="tenantad" tag="tenantad" title="Advertisements" [allowadd]="true"
+                [isdetail]="true" [detailkey]="tenantId" [handle]="adhandle" (addnew)="openAdEdit('xx')"
+                (rowclicked)="openAdEdit($event)">
+            </gho-table>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="azure-blade" [class.open]="isLeave">
+    <div class="azure-header edit-header">
+        <span class="gho-label">{{ edittitle }}</span>
+        <gho-icon (click)="closeBlade()">
+            close
+        </gho-icon>
+    </div>
+    <div class="blade-content">
+        <gho-dw #leaveedit (closeedit)="closeBlade()" (saveSuccess)="onSaveSuccess($event)">
+        </gho-dw>
+
+        @if (activeEditTag === 'tenantad') {
+        <div class="ad-attachments-section" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e0e0e0;">
+            @if (currentAdKey) {
+            <app-file-upload mode="document" [detailKey]="currentAdKey" documentTypeId="52" [isMulti]="true"
+                (uploadCompleted)="onAdFileUploadCompleted($event)">
+            </app-file-upload>
+            } @else {
+            <p style="color: #666; font-style: italic; font-size: 13px;">
+                * Save advertisement details first to enable file attachments.
+            </p>
+            }
+        </div>
+        }
+    </div>
+</div>

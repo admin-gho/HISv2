@@ -1,0 +1,256 @@
+<div class="telemedicine-container">
+
+    @if (isAppointmentInfoLoading) {
+    <div class="telemedicine-info-loading">
+        <div class="loading-spinner"></div>
+        <h3>Loading Consultation Details...</h3>
+        <p>Please wait while we fetch your appointment information.</p>
+    </div>
+    }
+
+    @if (!isAppointmentInfoLoading && isConsultationEnded) {
+    <div class="telemedicine-ended">
+        <div class="ended-icon">
+            <span>✓</span>
+        </div>
+        <h2>Consultation Ended</h2>
+        <p>The consultation time has ended.</p>
+
+        @if (consultationEndTimeDisplay) {
+        <p class="ended-time">
+            Consultation ended at
+            <strong>{{ consultationEndTimeDisplay }}</strong>
+        </p>
+        }
+
+        <button type="button" class="minimize-button" (click)="minimize()">
+            Minimize
+        </button>
+    </div>
+    }
+
+    @if (
+    !isAppointmentInfoLoading &&
+    isAppointmentInfoLoaded &&
+    isJoining &&
+    !isConsultationEnded
+    ) {
+    <div class="telemedicine-loading">
+        <div class="loading-spinner"></div>
+        <h3>Connecting to consultation...</h3>
+        <p>Please allow camera and microphone access.</p>
+
+        @if (consultationEndTimeDisplay) {
+        <div class="joining-end-time">
+            Consultation ends at
+            <strong>{{ consultationEndTimeDisplay }}</strong>
+        </div>
+        }
+
+        @if (remainingTime !== '00:00:00') {
+        <div class="joining-remaining-time">
+            Time remaining:
+            <strong>{{ remainingTime }}</strong>
+        </div>
+        }
+    </div>
+    }
+
+    @if (
+    !isAppointmentInfoLoading &&
+    errorMessage &&
+    !isJoining &&
+    !isConsultationEnded
+    ) {
+    <div class="telemedicine-error">
+        <div class="error-icon">!</div>
+        <h3>Unable to connect</h3>
+        <p>{{ errorMessage }}</p>
+
+        @if (consultationEndTimeDisplay) {
+        <p class="error-end-time">
+            Consultation ends at
+            <strong>{{ consultationEndTimeDisplay }}</strong>
+        </p>
+        }
+
+        <button type="button" class="minimize-button" (click)="minimize()">
+            Minimize
+        </button>
+    </div>
+    }
+
+    @if (
+    !isAppointmentInfoLoading &&
+    isAppointmentInfoLoaded &&
+    isJoined &&
+    !isConsultationEnded
+    ) {
+    <div class="telemedicine-call">
+        <div #remoteVideo class="remote-video">
+            @if (!remoteVideo) {
+            <div class="remote-video-placeholder">
+                Connecting to doctor...
+            </div>
+            }
+        </div>
+
+        <div class="telemedicine-header">
+            <div class="header-left">
+                <div class="connection-indicator">
+                    <span></span>
+                </div>
+                <div class="header-title">
+                    <strong>Video Consultation</strong>
+                    <small>Connected</small>
+                </div>
+            </div>
+        </div>
+
+        <div #localVideo class="local-video"></div>
+
+        <div class="telemedicine-controls">
+            <button type="button" class="call-control" [class.active]="isMuted" (click)="toggleMute()"
+                [attr.aria-label]="isMuted ? 'Unmute microphone' : 'Mute microphone'">
+
+                @if (isMuted) {
+                <span class="control-icon">🔇</span>
+                } @else {
+                <span class="control-icon">🎤</span>
+                }
+
+                <span class="control-label">
+                    @if (isMuted) {
+                    Unmute
+                    } @else {
+                    Mute
+                    }
+                </span>
+            </button>
+
+            <button type="button" class="call-control" [class.active]="isCameraOff" (click)="toggleCamera()"
+                [attr.aria-label]="isCameraOff ? 'Turn camera on' : 'Turn camera off'">
+
+                @if (isCameraOff) {
+                <span class="control-icon">📵</span>
+                } @else {
+                <span class="control-icon">📹</span>
+                }
+
+                <span class="control-label">
+                    @if (isCameraOff) {
+                    Camera On
+                    } @else {
+                    Camera Off
+                    }
+                </span>
+            </button>
+
+            <button type="button" class="call-control" [class.active]="isPiPActive" (click)="togglePictureInPicture()"
+                aria-label="Picture in Picture">
+                <span class="control-icon">⛶</span>
+                <span class="control-label">PiP</span>
+            </button>
+
+            <!-- <button type="button" class="call-control end-call" (click)="endCall()" aria-label="End call">
+                <span class="control-icon">☎</span>
+                <span class="control-label">End Call</span>
+            </button> -->
+            @if (consentGiven) {
+            <button type="button" class="call-control end-call" (click)="endScribeRecord()" [disabled]="isEndingScribe">
+
+                <span class="control-icon">⏹</span>
+
+                <span class="control-label">
+                    {{ isEndingScribe ? 'Ending Recording...' : 'End Scribe Record' }}
+                </span>
+            </button>
+            } @else {
+            <button type="button" class="call-control end-call" (click)="endCall()">
+
+                <span class="control-icon">☎</span>
+                <span class="control-label">End Call</span>
+            </button>
+            }
+        </div>
+
+        <div class="consultation-footer">
+            @if (consultationEndTimeDisplay) {
+            <div class="footer-item">
+                <span class="footer-label">Consultation ends</span>
+                <strong>{{ consultationEndTimeDisplay }}</strong>
+            </div>
+            }
+
+            <div class="footer-item">
+                <span class="footer-label">Remaining</span>
+                <strong>{{ remainingTime }}</strong>
+            </div>
+        </div>
+    </div>
+    }
+
+    @if (
+    !isAppointmentInfoLoading &&
+    isAppointmentInfoLoaded &&
+    !isJoined &&
+    !isJoining &&
+    !isConsultationEnded &&
+    !errorMessage
+    ) {
+    <div class="telemedicine-ready">
+        <div class="ready-icon">📹</div>
+        <h2>Video Consultation</h2>
+        <p>You are ready to join the consultation.</p>
+
+        @if (appointmentStartTime) {
+        <div class="appointment-time-info">
+            <span>Appointment Time</span>
+            <strong>{{ appointmentStartTime | date:'MMM d, y, h:mm a' }}</strong>
+        </div>
+        }
+
+        @if (consultationEndTimeDisplay) {
+        <div class="appointment-end-info">
+            <span>Consultation Ends</span>
+            <strong>{{ consultationEndTimeDisplay }}</strong>
+        </div>
+        }
+
+        @if (remainingTime !== '00:00:00') {
+        <div class="appointment-remaining-info">
+            <span>Time Remaining</span>
+            <strong>{{ remainingTime }}</strong>
+        </div>
+        }
+
+        <!-- <button
+            type="button"
+            class="join-call-button"
+            (click)="startCall()"
+            [disabled]="
+                isJoining ||
+                isConsultationEnded ||
+                !isAppointmentInfoLoaded ||
+                !isTelemedicine
+            ">
+            <span class="button-icon">📹</span>
+            <span>Join Video Call</span>
+        </button> -->
+        <button type="button" class="join-call-button" (click)="openScribeConsentDialog()" [disabled]="
+                isJoining ||
+                isConsultationEnded ||
+                !isAppointmentInfoLoaded ||
+                !isTelemedicine
+            ">
+            <span class="button-icon">📹</span>
+            <span>Join Video Call</span>
+        </button>
+
+        <button type="button" class="minimize-button" (click)="minimize()">
+            Minimize
+        </button>
+    </div>
+    }
+
+</div>

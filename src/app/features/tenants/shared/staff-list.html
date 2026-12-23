@@ -1,0 +1,86 @@
+<section class="g-card">
+  <header class="g-card-head">
+    <h3><gho-icon>{{ icon() }}</gho-icon>{{ title() }}<span class="g-count">{{ people().length }}</span></h3>
+    <label class="g-search">
+      <gho-icon>search</gho-icon>
+      <input type="search" [placeholder]="'Search ' + title().toLowerCase()" [value]="query()" (input)="query.set($any($event.target).value)" />
+    </label>
+    <div class="sl-view" role="group" aria-label="View">
+      <button type="button" [class.on]="view() === 'cards'" (click)="view.set('cards')" aria-label="Cards" title="Cards"><gho-icon>grid_view</gho-icon></button>
+      <button type="button" [class.on]="view() === 'table'" (click)="view.set('table')" aria-label="Table" title="Table"><gho-icon>table_rows</gho-icon></button>
+    </div>
+    <button type="button" class="g-icon-btn" (click)="load()" [disabled]="loading()" aria-label="Refresh" title="Refresh">
+      <gho-icon [class.g-spin]="loading()">refresh</gho-icon>
+    </button>
+    <button type="button" class="g-btn primary" (click)="add.emit()"><gho-icon>person_add</gho-icon><span class="sl-hide-sm">{{ addLabel() }}</span></button>
+  </header>
+
+  @if (groups().length > 1) {
+    <div class="g-chips" role="group" [attr.aria-label]="'Filter by ' + groupColumn()">
+      <span class="sl-chip-label">{{ groupColumn() }}</span>
+      @for (g of groups(); track g.value) {
+        <button type="button" class="g-chip" [class.on]="group() === g.value" [attr.aria-pressed]="group() === g.value" (click)="setGroup(g.value)">
+          {{ g.value }}<span>{{ g.count }}</span>
+        </button>
+      }
+    </div>
+  }
+
+  @if (error()) {
+    <div class="g-error" role="alert"><gho-icon>error_outline</gho-icon><span>{{ error() }}</span><button type="button" class="g-link" (click)="load()">Try again</button></div>
+  }
+
+  @if (loading() && !rows().length) {
+    <div class="g-skel">@for (n of [1,2,3,4,5]; track n) { <span></span> }</div>
+  } @else if (!people().length) {
+    <div class="g-empty">
+      <gho-icon>{{ icon() }}</gho-icon>
+      @if (rows().length) {
+        <strong>No one matches</strong><button type="button" class="g-link" (click)="clear()">Clear filters</button>
+      } @else {
+        <strong>No {{ title().toLowerCase() }} yet</strong>
+        <button type="button" class="g-btn primary" (click)="add.emit()"><gho-icon>person_add</gho-icon>{{ addLabel() }}</button>
+      }
+    </div>
+  } @else if (view() === 'cards') {
+    <div class="sl-grid" [class.g-dim]="loading()">
+      @for (p of people(); track p.id) {
+        <button type="button" class="sl-card" [class.sel]="selectedId() === p.id" (click)="open.emit(p.id)">
+          <span class="g-ava sl-ava">
+            @if (p.img) { <img [src]="p.img" alt="" (error)="imgFailed(p)" /> } @else { {{ initials(p.name) }} }
+          </span>
+          <span class="sl-main">
+            <strong>{{ p.name }}</strong>
+            <span class="sl-role">{{ p.role }}{{ p.role && p.group ? ' · ' : '' }}{{ p.group }}</span>
+            @if (p.phone || p.email) {
+              <span class="sl-contact">
+                @if (p.phone) { <span><gho-icon>call</gho-icon>{{ p.phone }}</span> }
+                @if (p.email) { <span><gho-icon>mail</gho-icon>{{ p.email }}</span> }
+              </span>
+            }
+          </span>
+          @if (p.status) { <span class="g-pill sl-status" [attr.data-tone]="tone(p.status)">{{ p.status }}</span> }
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="g-table-wrap" [class.g-dim]="loading()">
+      <table class="g-table">
+        <thead><tr>@for (c of cols(); track c) { <th>{{ label(c) }}</th> }</tr></thead>
+        <tbody>
+          @for (p of people(); track p.id) {
+            <tr class="click" tabindex="0" (click)="open.emit(p.id)" (keydown.enter)="open.emit(p.id)">
+              @for (c of cols(); track c; let first = $first) {
+                <td>
+                  @if (first) { <span class="g-who"><span class="g-ava sm">{{ initials(p.name) }}</span>{{ p.row[c] }}</span> }
+                  @else if (c.toLowerCase().includes('status')) { <span class="g-pill" [attr.data-tone]="tone(p.row[c])">{{ p.row[c] }}</span> }
+                  @else { {{ p.row[c] }} }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

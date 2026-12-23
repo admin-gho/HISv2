@@ -1,0 +1,335 @@
+<div class="main">
+    @if (isLoading) {
+    <div class="order-loading">
+        <div class="spinner"></div>
+        <p>Loading laboratory order...</p>
+    </div>
+    }
+
+    <div class="lo">
+
+        <!-- ============ LEFT: order context ============ -->
+        <aside class="lo-side">
+
+            <!-- Order -->
+            <div class="sec sec-order">
+                <div class="row-between">
+                    <div>
+                        <div class="cap">Lab Order</div>
+                        <div class="order-no">#{{ dhdr?.LabOrderID || '—' }}</div>
+                    </div>
+                    <span class="badge" [class.ok]="labStatus === 'Completed'"
+                        [class.warn]="labStatus === 'Pending'">{{ labStatus }}</span>
+                </div>
+                <div class="order-meta">
+                    {{ dhdr?.OrderDate ? (dhdr?.OrderDate | date: 'd MMM y, h:mm a') : '—' }}
+                    <span class="sep">|</span>
+                    @if (dhdr?.BillID && dhdr?.BillID != '0') {
+                    Bill #{{ dhdr?.BillID }}
+                    } @else {
+                    <a class="link" (click)="createBill()" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">Create bill</a>
+                    }
+                </div>
+                <div class="toolbar">
+                    <button type="button" class="tbtn" title="Print order" (click)="openPrintLabOrder()">
+                        <gho-icon>print</gho-icon>Print
+                    </button>
+                    <button type="button" class="tbtn" title="Share" (click)="openShareDetails()">
+                        <gho-icon>share</gho-icon>Share
+                    </button>
+                    @if (dhdr && dhdr['sno'] == 0) {
+                    <button type="button" class="tbtn" title="Print labels">
+                        <gho-icon>label</gho-icon>Labels
+                    </button>
+                    }
+                </div>
+            </div>
+
+            <!-- Patient -->
+            <div class="sec">
+                <div class="cap"><gho-icon>person</gho-icon>Patient</div>
+                <div class="pcard">
+                    <div class="pcard-head">
+                        <img class="avatar" [src]="image" alt="" />
+                        <div class="person-text">
+                            <div class="person-name" [title]="dhdr?.Patient">{{ dhdr?.Patient || '—' }}</div>
+                            <div class="chips">
+                                @if (dhdr?.Age) { <span class="chip">{{ dhdr?.Age }} yrs</span> }
+                                @if (dhdr?.Gender) { <span class="chip">{{ dhdr?.Gender }}</span> }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pcard-grid">
+                        <div class="cell">
+                            <div class="lbl">MID</div>
+                            <div class="val mono">{{ dhdr?.MRN || '—' }}</div>
+                        </div>
+                        <div class="cell">
+                            <div class="lbl">Patient ID</div>
+                            <div class="val mono">{{ dhdr?.PatientID || '—' }}</div>
+                        </div>
+                        <div class="cell span2">
+                            <div class="lbl">Mobile</div>
+                            <div class="val">
+                                @if (dhdr?.PatientPhone) {
+                                <a class="tel" [href]="'tel:' + dhdr?.PatientPhone"><gho-icon>call</gho-icon>{{ dhdr?.PatientPhone }}</a>
+                                } @else { — }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescriber -->
+            <div class="sec">
+                <div class="cap"><gho-icon>stethoscope</gho-icon>Prescriber</div>
+                <div class="pcard">
+                    <div class="pcard-head">
+                        <img class="avatar" [src]="'doctor-icon.png'" alt="" />
+                        <div class="person-text">
+                            <div class="person-name" [title]="dhdr?.Doctor">{{ dhdr?.Doctor ? 'Dr. ' + dhdr?.Doctor : '—' }}</div>
+                            <div class="chips">
+                                <span class="chip chip-accent">{{ dhdr?.Specialty || 'Specialty not available' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pcard-grid">
+                        <div class="cell span2">
+                            <div class="lbl">Mobile</div>
+                            <div class="val">
+                                @if (dhdr?.DoctorPhone) {
+                                <a class="tel" [href]="'tel:' + dhdr?.DoctorPhone"><gho-icon>call</gho-icon>{{ dhdr?.DoctorPhone }}</a>
+                                } @else { — }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tests -->
+            <div class="sec sec-tests">
+                <div class="cap">Tests ({{ ddtl.length }})</div>
+                <ul class="tests">
+                    @for (test of ddtl; track test.ID) {
+                    <li [class.active]="selectedTest?.ID === test.ID" (click)="idx = 0; openIndividualTestResult(test)" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+                        <span
+                            [class]="test['done'] ? 'dot ok' : test['rpt'] === 1 ? 'dot info' : 'dot warn'"></span>
+                        <span class="t-name">{{ test['TestName'] }}</span>
+                        <span
+                            [class]="test['done'] ? 't-state ok' : test['rpt'] === 1 ? 't-state info' : 't-state warn'">
+                            {{ test['done'] ? 'Done' : test['rpt'] === 1 ? 'Reported' : 'Pending' }}
+                        </span>
+                    </li>
+                    } @empty {
+                    <li class="none">No lab tests found</li>
+                    }
+                </ul>
+            </div>
+        </aside>
+
+        <!-- ============ RIGHT: result / payments ============ -->
+        <section class="lo-main">
+            <gho-tabs class="azure-tabsx lo-tabs" [(selectedIndex)]="idx">
+
+                <!-- Result -->
+                <gho-tab label="Result">
+                    <div class="pane">
+                        @if (selectedTest) {
+
+                        <div class="pane-head">
+                            <div class="pane-title">{{ selectedTest?.TestName || 'Laboratory Report' }}</div>
+                            <div class="pane-actions">
+                                @if (hasPdf && reportUrl) {
+                                <button type="button" class="tbtn" [disabled]="pdfLoading" (click)="printResult()">
+                                    <gho-icon>print</gho-icon>Print
+                                </button>
+                                <button type="button" class="tbtn" [disabled]="pdfDownloading"
+                                    (click)="downloadReport()">
+                                    <gho-icon>download</gho-icon>Download
+                                </button>
+                                }
+                            </div>
+                        </div>
+
+                        @if (tstdtl.length) {
+                        <ng-container *ngTemplateOutlet="resultTable"></ng-container>
+                        }
+
+                        @if (outdtl) {
+                        <ng-container *ngTemplateOutlet="externalLab"></ng-container>
+                        }
+
+                        @if (pdfLoading && !reportUrl) {
+                        <div class="note">
+                            <div class="spinner small"></div>Loading report...
+                        </div>
+                        } @else if (reportUrl) {
+                        <div class="pdf-box">
+                            <iframe #pdfFrame [src]="reportUrl" title="Laboratory report"></iframe>
+                        </div>
+                        } @else {
+                        <div class="note">
+                            <gho-icon>info_outline</gho-icon>No PDF report attached to this test.
+                        </div>
+                        }
+
+                        } @else {
+
+                        <div class="pane-head">
+                            <div class="pane-title">{{ rpthdr?.nm || 'Result' }}</div>
+                            <div class="pane-actions">
+                                @if (rpthdr && rpthdr['ver'] == 0) {
+                                <button type="button" class="tbtn tbtn-ok">
+                                    <gho-icon>check</gho-icon>Verify
+                                </button>
+                                }
+                            </div>
+                        </div>
+
+                        @if (rpthdr && rpthdr['inh'] == 0) {
+                        @if (!outdtl) {
+                        <div class="send-lab">
+                            <div class="lbl">Send to external lab</div>
+                            @for (o of outs; track o.id) {
+                            <label class="opt">
+                                <input type="radio" name="choice" [value]="o['id']" [(ngModel)]="outselected" />
+                                {{ o['nm'] }}
+                            </label>
+                            }
+                            <button type="button" class="tbtn tbtn-primary">
+                                <gho-icon>email</gho-icon>Send to Lab
+                            </button>
+                        </div>
+                        } @else {
+                        <ng-container *ngTemplateOutlet="externalLab"></ng-container>
+                        }
+                        } @else if (tstdtl.length) {
+                        <ng-container *ngTemplateOutlet="resultTable"></ng-container>
+                        } @else {
+                        <div class="note">
+                            <gho-icon>arrow_back</gho-icon>Select a test on the left to view its result.
+                        </div>
+                        }
+                        }
+                    </div>
+                </gho-tab>
+
+                <!-- Payments -->
+                <gho-tab label="Payments">
+                    <div class="pane">
+                        @if (dhdr && dhdr['BillID'] != '0') {
+                        <payment [invoiceid]="dhdr['BillID']" [payhandle]="payhandle"></payment>
+                        } @else {
+                        <div class="note">
+                            <gho-icon>receipt_long</gho-icon>No bill created for this order.
+                            <button type="button" class="tbtn tbtn-primary ml-auto" (click)="createBill()">
+                                Create Bill
+                            </button>
+                        </div>
+                        }
+                    </div>
+                </gho-tab>
+            </gho-tabs>
+        </section>
+    </div>
+
+    <!-- ============ Shared templates ============ -->
+    <ng-template #resultTable>
+        <div class="tbl-wrap" tabindex="0" role="region" aria-label="Test results">
+            <table class="rtable">
+                <thead>
+                    <tr>
+                        <th scope="col">Test</th>
+                        <th scope="col">Result</th>
+                        @if (showUnits) { <th scope="col">Units</th> }
+                        @if (showNormalRange) { <th scope="col">Reference Range</th> }
+                        @if (showIsAbnormal) { <th scope="col">Flag</th> }
+                        @if (showResultInNum) { <th scope="col">Result (Num)</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (row of tstdtl; track row) {
+                    @if (row.ishead) {
+                    <tr class="head-row"><td [attr.colspan]="columnCount">{{ row.testName }}</td></tr>
+                    } @else {
+                    <tr>
+                        <td>{{ row.testName }}</td>
+                        <td class="c-result" [class.abn]="row.isAbnormal" [attr.tabindex]="rpthdr?.['ver'] == 0 ? 0 : null"
+                            (dblclick)="startEdit(row)" (keydown.enter)="$event.target === $event.currentTarget && startEdit(row)">
+                            @if (editingRdl === row.rdl && rpthdr['ver'] == 0) {
+                            <input #editInput class="cell-input" [attr.aria-label]="'Result for ' + row.testName" [(ngModel)]="row.result"
+                                (blur)="saveEdit(row, editInput.value)" (keydown.enter)="saveEdit(row, editInput.value)"
+                                (keydown.escape)="cancelEdit(row)" autofocus />
+                            } @else {
+                            {{ row.result }}
+                            }
+                        </td>
+                        @if (showUnits) { <td>{{ row.units }}</td> }
+                        @if (showNormalRange) { <td>{{ row.normalRange }}</td> }
+                        @if (showIsAbnormal) { <td>{{ row.isAbnormal ? 'Abnormal' : '' }}</td> }
+                        @if (showResultInNum) { <td>{{ row.resultInNum }}</td> }
+                    </tr>
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </ng-template>
+
+    <ng-template #externalLab>
+        <table class="ext">
+            <tbody>
+                <tr>
+                    <th>External Lab</th>
+                    <td>{{ outdtl?.['nm'] }}</td>
+                    <th>Sent</th>
+                    <td>{{ outdtl?.['dtout'] }}</td>
+                    <th>Received</th>
+                    <td>{{ outdtl?.['dtin'] }}</td>
+                </tr>
+                @if (outdtl?.['cmt']) {
+                <tr>
+                    <th>Notes</th>
+                    <td colspan="5">{{ outdtl?.['cmt'] }}</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </ng-template>
+
+    @if (islabResult) {
+    <div class="azure-blade-xl" [class.open]="islabResult">
+        <div class="azure-header edit-header">
+            <span class="gho-label">Lab Result</span>
+            <button type="button" class="gho-icon-btn" aria-label="Close" (click)="islabResult = false"><gho-icon>close</gho-icon></button>
+        </div>
+        <div class="blade-content">
+            <lab-result-entery></lab-result-entery>
+        </div>
+    </div>
+    }
+
+    @if (isShare) {
+    <div class="azure-blade-xl" [class.open]="isShare">
+        <div class="azure-header edit-header">
+            <span class="gho-label">Share Lab Result</span>
+            <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isShare = false"><gho-icon>close</gho-icon></button>
+        </div>
+        <div class="blade-content">
+            <share></share>
+        </div>
+    </div>
+    }
+
+    @if (isPrintLabOrder) {
+    <div class="azure-blade-xl print-lab-result-blade" [class.open]="isPrintLabOrder">
+        <div class="azure-header edit-header">
+            <span class="gho-label">Lab Result</span>
+            <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isPrintLabOrder = false"><gho-icon>close</gho-icon></button>
+        </div>
+        <div class="blade-content">
+            <print-lab-result [orderid]="labOrderID" [labReportInfo]="dhdr"></print-lab-result>
+        </div>
+    </div>
+    }
+</div>

@@ -1,0 +1,44 @@
+<div class="g-page">
+  <header class="g-head">
+    <div class="g-title">
+      <span class="g-title-icon"><gho-icon>account_circle</gho-icon></span>
+      <div><h2>My profile</h2><span>Your details, schedule, leave, experience and education</span></div>
+    </div>
+  </header>
+
+  @if (loadError) { <gho-load-error what="your profile" [detail]="loadError" (retry)="loadProfileData()" /> }
+
+  <app-employee-details
+    [employeeId]="employeeId"
+    [tenantId]="tenantId"
+    [employeeData]="dsemp"
+    [showAddButton]="false"
+    [showCameraIcon]="true"
+    [showKeyButton]="true"
+    (uploadCompleted)="onUploadCompleted($event)"
+    (addRequested)="openEmployeeEdit('xx')"
+    (editRequested)="openEmployeeEdit($event)">
+  </app-employee-details>
+
+  <app-employee-side-tabs
+    [employeeId]="employeeId"
+    [isDoctor]="isDoctor"
+    [leavehandle]="leavehandle"
+    [shifthandle]="shifthandle"
+    [experiencehandle]="experiencehandle"
+    [educationhandle]="educationhandle"
+    [specialityhandle]="specialityhandle"
+    [(sideTabIndex)]="sideTabIndex"
+    (edit)="openeditchild($event.tag, $event.title, $event.key)">
+  </app-employee-side-tabs>
+</div>
+
+<div class="azure-blade" [class.open]="isLeave">
+  <div class="azure-header edit-header">
+    <span class="gho-label">{{ edittitle }}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isLeave = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #leaveedit (closeedit)="isLeave = false" (saveSuccess)="onSaveSuccess($event)"></gho-dw>
+  </div>
+</div>

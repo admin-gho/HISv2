@@ -1,0 +1,73 @@
+<div class="wk">
+
+  <!-- Status -->
+  @if (errorMessage) {
+  <div class="wk-banner wk-banner--error" role="alert">{{ errorMessage }}</div>
+  } @else if (loading) {
+  <div class="wk-banner wk-banner--loading" role="status">Loading schedule…</div>
+  }
+
+  <!-- Week grid -->
+  <div class="wk-scroll">
+    <table class="wk-table">
+
+      <thead>
+        <tr>
+          <th scope="col" class="wk-corner" [title]="selectedDate | date:'MM/dd/yyyy'">
+            <span class="visually-hidden">Time</span>
+          </th>
+
+          @for (day of weekDays; track day.date) {
+          <th scope="col" class="wk-day" [class.is-today]="day.isToday">
+            <span class="wk-day__label">
+              {{ day.label }}@if (day.isToday) { · Today }
+            </span>
+            <span class="wk-day__num">{{ day.dayNum }}</span>
+          </th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (row of slots; track row.Tfrom) {
+        <tr>
+          <th scope="row" class="wk-time">{{ row.slot }}</th>
+
+          @for (day of weekDays; track day.date) {
+          <td class="wk-cell" [class.is-today]="day.isToday">
+            @let doctorGroups = groupsFor(day.weekday, row.Tfrom);
+
+            @if (doctorGroups.length) {
+            <div class="wk-cell__stack">
+              @for (group of doctorGroups; track group.dr + '-' + group.doctorId) {
+              <button type="button" class="wk-chip"
+                [attr.aria-label]="group.dr + ', ' + group.cnt + ' appointments, ' + day.label + ' ' + row.slot"
+                (click)="openAppointments(group, day, row.slot, $event)">
+                <span class="wk-chip__name">{{ group.dr }}</span>
+                <span class="wk-chip__count">{{ group.cnt }}</span>
+              </button>
+              }
+            </div>
+            }
+          </td>
+          }
+        </tr>
+        } @empty {
+        @if (!loading && !errorMessage) {
+        <tr>
+          <td class="wk-empty" [attr.colspan]="weekDays.length + 1">
+            No schedule data for this week.
+          </td>
+        </tr>
+        }
+        }
+      </tbody>
+
+    </table>
+  </div>
+</div>
+
+<app-appointment-list-popover [open]="popover.open" [x]="popover.x" [y]="popover.y" [doctorId]="popover.doctorId"
+  [doctorName]="popover.doctorName" [date]="popover.date" [time]="popover.time" [rows]="popover.rows"
+  [loading]="appointmentLoading" (closed)="closePopover()" (appointmentSelected)="onAppointmentRowClick($event)">
+</app-appointment-list-popover>

@@ -1,0 +1,63 @@
+<div class="dw" [class.crit]="criteria">
+  <div class="dw-grid">
+    @for (flds of ds; track flds['i']) {
+      <div class="dw-item" [class.wide]="flds['t'] == 1 && flds['s'] > 4" [class.bad]="tried && isMissing(flds)"
+           [style.flexBasis]="basisFor(flds['s'])">
+        <label class="dw-label">
+          <span>{{ flds['n'] }}</span>
+          @if (flds['r'] == '1' && !criteria) { <span class="dw-req" title="Required">*</span> }
+        </label>
+
+        @switch (flds['t']) {
+          @case (0) {
+            <div class="dw-read">{{ flds['v'] ?? '—' }}</div>
+          }
+          @case (1) {
+            @if (flds['s'] > 4) {
+              <prx-multiline [row]="flds" (itemchanged)="itemchanged($event)" />
+            } @else {
+              <input class="dw-input" type="text" autocomplete="off" [name]="flds['n']" [attr.aria-label]="flds['n']"
+                     [attr.aria-required]="flds['r'] == '1' && !criteria" [(ngModel)]="flds['v']" />
+            }
+          }
+          @case (2) {
+            <input class="dw-input num" type="number" inputmode="decimal" autocomplete="off" [name]="flds['n']"
+                   [attr.aria-label]="flds['n']" [(ngModel)]="flds['v']" />
+          }
+          @case (3) {
+            <prx-lookup [row]="flds" (itemchanged)="itemchanged($event)" />
+          }
+          @case (26) {
+            <prx-lookupedit [row]="flds" (itemchanged)="itemchanged($event)" />
+          }
+          @case (4) {
+            <prx-date [row]="flds" [v]="random" (itemchanged)="datechanged($event)" />
+          }
+          @case (13) {
+            <prx-date [row]="flds" [v]="random" [hidetime]="criteria" (itemchanged)="datechanged($event)" />
+          }
+          @default {
+            <div class="dw-read">{{ flds['v'] }}</div>
+          }
+        }
+
+        @if (tried && isMissing(flds)) { <span class="dw-err"><gho-icon>error</gho-icon> Required</span> }
+      </div>
+    }
+  </div>
+
+  @if (!criteria) {
+    <div class="dw-foot">
+      @if (tried && missingCount > 0) {
+        <span class="dw-note"><gho-icon>info</gho-icon> {{ missingCount }} required {{ missingCount === 1 ? 'field' : 'fields' }} empty</span>
+      }
+      <span class="dw-gap"></span>
+      @if (showcancel) {
+        <button type="button" class="dw-btn light" [disabled]="saving" (click)="close()">Cancel</button>
+      }
+      <button type="button" class="dw-btn primary" [disabled]="saving" (click)="save()">
+        @if (saving) { <gho-spinner [diameter]="16" /> Saving… } @else { <gho-icon>check</gho-icon> {{ savetext }} }
+      </button>
+    </div>
+  }
+</div>

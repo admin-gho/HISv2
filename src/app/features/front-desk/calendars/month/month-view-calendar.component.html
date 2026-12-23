@@ -1,0 +1,114 @@
+<div class="mo">
+
+  <!-- Weekday header -->
+  <div class="mo-weekdays">
+    @for (label of weekdayLabels; track label) {
+    <div class="mo-weekday">{{ label }}</div>
+    }
+  </div>
+
+  <!-- Month grid -->
+  <div class="mo-grid">
+    @if (loading) {
+    <div class="mo-loading" role="status">
+      <gho-spinner [diameter]="40"></gho-spinner>
+    </div>
+    } @else {
+    @for (week of weeks; track $index) {
+    @for (day of week; track day.date) {
+
+    <div class="mo-day"
+         [class.is-muted]="!day.inCurrentMonth"
+         [class.is-today]="day.isToday"
+         [title]="day.fullDate"
+         (click)="onDayClick(day)" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
+
+      <!-- Day number + total -->
+      <div class="mo-day__head">
+        <span class="mo-day__num">{{ day.dayNum }}</span>
+        @if (day.isToday) {
+        <span class="mo-day__meta mo-day__meta--today">Today</span>
+        } @else if (day.count > 0) {
+        <span class="mo-day__meta">{{ day.count }} appts</span>
+        }
+      </div>
+
+      <!-- Doctors -->
+      <div class="mo-day__events">
+        @for (doctor of day.doctors.slice(0, maxVisibleDoctors); track doctor.doctorId) {
+        <button type="button" class="mo-chip"
+                [title]="doctor.doctor + ' - ' + doctor.count + ' appointments'"
+                (click)="openAppointments(day, doctor, $event)">
+          <span class="mo-chip__name">{{ doctor.doctor }}</span>
+          <span class="mo-chip__count">{{ doctor.count }}</span>
+        </button>
+        }
+
+        @if (day.doctors.length > maxVisibleDoctors) {
+        <button type="button" class="mo-more" (click)="toggleMorePopup(day, $event)">
+          +{{ day.doctors.length - maxVisibleDoctors }} more
+        </button>
+        }
+      </div>
+    </div>
+
+    }
+    }
+    }
+  </div>
+</div>
+
+<!-- "+N more" popup: every doctor for the day -->
+@if (morePopup.open) {
+<div class="more-backdrop" (click)="closeMorePopup()"></div>
+
+<div class="more-popup" role="dialog"
+     [attr.aria-label]="'Doctors on ' + morePopup.day?.fullDate"
+     [style.left.px]="morePopup.x"
+     [style.top.px]="morePopup.y"
+     (click)="$event.stopPropagation()">
+
+  <div class="more-popup__header">
+    <div class="more-popup__heading">
+      <span class="more-popup__title">{{ morePopup.day?.fullDate }}</span>
+      <span class="more-popup__subtitle">
+        {{ morePopup.doctors.length }} doctors · {{ morePopupTotal }} appointments
+      </span>
+    </div>
+    <button type="button" class="more-popup__close" aria-label="Close" (click)="closeMorePopup()">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="more-popup__list">
+    @for (doctor of morePopup.doctors; track doctor.doctorId) {
+    <button type="button" class="more-item"
+            [title]="doctor.doctor + ' - ' + doctor.count + ' appointments'"
+            (click)="openAppointmentsFromMore(doctor, $event)">
+      <span class="more-item__avatar" aria-hidden="true">{{ getInitials(doctor.doctor) }}</span>
+      <span class="more-item__name">{{ doctor.doctor }}</span>
+      <span class="more-item__count">{{ doctor.count }}</span>
+      <svg class="more-item__chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </button>
+    }
+  </div>
+</div>
+}
+
+<app-appointment-list-popover
+  [open]="popover.open"
+  [x]="popover.x"
+  [y]="popover.y"
+  [doctorId]="popover.doctorId"
+  [doctorName]="popover.doctorName"
+  [date]="popover.date"
+  [time]="popover.time"
+  [rows]="popover.rows"
+  [loading]="appointmentLoading"
+  (closed)="closePopover()"
+  (appointmentSelected)="onAppointmentRowClick($event)">
+</app-appointment-list-popover>

@@ -1,0 +1,15 @@
+
+<div class="main">
+  <rx-schedule  (rowclicked)="viewPharmacyDetails($event)"> </rx-schedule>
+@if (isPharmacyOrder) {
+<div class="azure-blade-xl" [class.open]="isPharmacyOrder">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Pharmacy Order Details </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isPharmacyOrder = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <pharmacy-order-details [pharmacyOrderID]="pharmacyOrderID"></pharmacy-order-details>
+  </div>
+</div>
+}
+</div>

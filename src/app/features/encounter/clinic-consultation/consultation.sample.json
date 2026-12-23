@@ -1,0 +1,86 @@
+{
+  "chiefComplaint": "Fever and headache",
+  "historyOfPresentIllness": "24-year-old male reports fever that started 3 days ago. He also reports headache. Additional reported symptoms include severe difficulty sleeping every day, severe night sweating, generalized body pain, and feeling very hot all over. Patient reports these are the symptoms prompting today's visit. No vital signs, physical exam findings, past medical history, medications, or allergies documented in the transcript.",
+  "pastMedicalHistory": "Not documented",
+  "pastSurgicalHistory": "Not documented",
+  "familyHistory": "Not documented",
+  "socialHistory": "Not documented",
+  "reviewOfSystems": "Positive for: fever x3 days, headache, severe insomnia (difficulty sleeping every day), night sweats, generalized body pain, subjective sensation of feeling very hot. Other systems not documented.",
+  "physicalExamination": "Not documented",
+  "assessment": "24-year-old male with 3 days of fever and headache, associated with severe insomnia, night sweats, generalized body pain and subjective feeling of being very hot. No vital signs or physical exam documented in the encounter transcript. Diagnostic testing ordered (see plan). No definitive diagnosis documented in the encounter.",
+  "plan": "Ordered diagnostic testing: full blood test (unspecified), urinalysis, chest X-ray. Provider stated patient 'can take antibiotics' (no specific antibiotic, dose, route or duration documented). Advise light foods. Follow-up recommended if symptoms do not subside: return in 3 days.",
+  "patientInstructions": "Take antibiotics as directed by provider (antibiotic unspecified in documentation). Try to eat very light foods. If symptoms do not subside, return for follow-up in 3 days.",
+  "followUp": "Follow-up visit advised if symptoms do not subside after current measures — return after 3 days. No additional follow-up details documented.",
+  "clinicalSummary": "Patient: 24-year-old male presenting with 3 days of fever and headache, plus severe insomnia, night sweats, body pain and generalized sensation of heat. Diagnostic orders placed: full blood test, urinalysis, chest X-ray. Antibiotics were permitted/recommended (unspecified). No vitals, physical exam, medication list, allergies, past medical or surgical history documented. Follow-up in 3 days if no improvement.",
+  "vitals": [
+    "Not documented"
+  ],
+  "medications": [],
+  "allergies": [],
+  "labOrders": [
+    "Full blood test (unspecified blood panel) — ordered",
+    "Urinalysis — ordered"
+  ],
+  "imagingOrders": [
+    "Chest X-ray — ordered"
+  ],
+  "procedures": [],
+  "referrals": [],
+  "prescriptions": [],
+  "diagnoses": [],
+  "missingInformation": [
+    "Vital signs (temperature, heart rate, blood pressure, respiratory rate, oxygen saturation) not documented",
+    "Physical examination findings not documented",
+    "Specific blood tests included in 'full blood test' not specified (e.g., CBC, CMP, inflammatory markers)",
+    "Specific antibiotic name, dose, route, frequency and duration not documented",
+    "Medication list and current medications not documented",
+    "Allergy history not documented",
+    "Past medical, surgical, family and social history details not documented (including tobacco, alcohol, drug use, occupational exposures, recent travel, sick contacts)",
+    "Imaging details (chest X-ray view/priority) and whether imaging was performed or only ordered not documented",
+    "Severity, onset timeline beyond '3 days' and progression details lacking",
+    "Any prior episodes or related medical work-up not documented"
+  ],
+  "clinicalWarnings": [
+    "No vital signs or physical exam documented — clinical assessment is incomplete and requires clinician review",
+    "Antibiotic recommended but specific agent/dose/duration not documented — unsafe to dispense or administer without clinician prescription"
+  ],
+  "icd10Codes": [
+    {
+      "code": "R50.9",
+      "description": "Fever, unspecified",
+      "evidence": "Patient reports 'Fever started 3 days ago.'",
+      "rationale": "Symptom of fever is explicitly reported in the encounter; R50.9 is a symptom code appropriate for undocumented/unspecified fever. This is a suggested symptom code; no definitive infectious diagnosis is documented.",
+      "status": "Suggested"
+    },
+    {
+      "code": "R51",
+      "description": "Headache",
+      "evidence": "Patient presented with 'fever and headache.'",
+      "rationale": "Headache is explicitly reported; R51 is an appropriate symptom code for headache when a specific cause is not documented.",
+      "status": "Suggested"
+    },
+    {
+      "code": "G47.00",
+      "description": "Insomnia, unspecified",
+      "evidence": "Patient states 'He has severe difficulty sleeping every day.'",
+      "rationale": "Severe difficulty sleeping reported daily is consistent with insomnia; G47.00 is suggested for unspecified insomnia documented as a symptom.",
+      "status": "Suggested"
+    },
+    {
+      "code": "R61",
+      "description": "Hyperhidrosis (excessive sweating) — includes night sweats",
+      "evidence": "Patient reports 'There is severe night sweating.'",
+      "rationale": "Night sweats (excessive sweating during sleep) are documented; R61 is a symptom code that can be used for excessive sweating/night sweats when no specific etiology is provided.",
+      "status": "Suggested"
+    },
+    {
+      "code": "R52",
+      "description": "Pain, unspecified",
+      "evidence": "Patient reports 'body pain.'",
+      "rationale": "Generalized body pain is documented without a localized site or specific diagnosis; R52 (pain, unspecified) is suggested as a symptom code.",
+      "status": "Suggested"
+    }
+  ],
+  "cptCodes": [],
+  "requiresPhysicianReview": true
+}

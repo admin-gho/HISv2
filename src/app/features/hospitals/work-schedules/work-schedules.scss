@@ -1,0 +1,338 @@
+:host {
+  display: block;
+  color: var(--prx-text);
+}
+
+gho-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.schedule-container {
+  margin: 0 auto;
+  padding: 0;
+  background: var(--prx-surface);
+}
+
+.icon-btn-add {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--prx-border);
+  background: var(--prx-blue-100);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--prx-blue-600);
+  transition: all 0.15s ease;
+
+  gho-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    background: var(--prx-blue-600);
+    color: var(--prx-surface);
+    border-color: var(--prx-blue-600);
+  }
+}
+
+.form-card {
+  margin: 16px;
+  padding: 16px;
+  border: 1px solid var(--prx-border);
+  border-radius: 8px;
+  background: var(--prx-blue-050);
+}
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+
+  .form-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--title-color);
+  }
+}
+
+.btn-close {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--prx-muted);
+  padding: 4px;
+  border-radius: 4px;
+  display: inline-flex;
+
+  &:hover {
+    background: var(--prx-blue-100);
+    color: var(--prx-text);
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(110px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--label-color);
+  margin-bottom: 6px;
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 6px 10px;
+  font-size: 14px;
+  border: 1px solid var(--prx-border);
+  border-radius: 6px;
+  background: var(--prx-surface);
+  color: var(--prx-text);
+  outline: none;
+  transition: border-color 0.15s ease;
+
+  &:focus {
+    border-color: var(--prx-blue-600);
+    box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.15);
+  }
+}
+
+.error-msg {
+  color: var(--prx-danger);
+  font-size: 13px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.btn {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+
+  &-primary {
+    border: none;
+    background: var(--prx-blue-600);
+    color: var(--prx-surface);
+
+    &:hover {
+      background: var(--prx-blue-700);
+    }
+  }
+
+  &-secondary {
+    border: 1px solid var(--prx-border);
+    background: var(--prx-surface);
+    color: var(--section-color);
+
+    &:hover {
+      background: var(--prx-blue-050);
+    }
+  }
+}
+
+/* Card & Schedule Rows */
+.list-container {
+  padding: 0px;
+}
+
+.employee-card {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.employee-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--prx-blue-050);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.weekly-hours {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-color);
+}
+
+.day-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-color);
+
+  &:first-of-type {
+    border-top: none;
+  }
+}
+
+.day-label {
+  width: 80px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-color);
+  flex-shrink: 0;
+}
+
+.chips-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+/* Shift Chip Styles */
+.shift-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--prx-blue-050);
+  border: 1px solid var(--prx-border);
+  color: var(--prx-blue-700);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: var(--prx-blue-100);
+    border-color: var(--prx-blue-600);
+  }
+}
+
+.chip-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+  color: var(--prx-blue-600);
+}
+
+.chip-time {
+  font-weight: 600;
+}
+
+.duration {
+  color: var(--prx-muted);
+  font-size: 12px;
+}
+
+/* Work Category Badge inside Chip */
+.category-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: var(--prx-blue-100);
+  color: var(--prx-blue-600);
+  white-space: nowrap;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+}
+
+.chip-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--prx-blue-600);
+  padding: 2px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gho-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover {
+    background: rgba(0, 120, 212, 0.1);
+  }
+
+  &.danger {
+    color: var(--prx-danger);
+
+    &:hover {
+      background: rgba(197, 15, 31, 0.1);
+    }
+  }
+}
+
+.btn-add-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px dashed var(--prx-border);
+  background: transparent;
+  color: var(--prx-blue-600);
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  gho-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover {
+    background: var(--prx-blue-050);
+    border-color: var(--prx-blue-600);
+    border-style: solid;
+  }
+}

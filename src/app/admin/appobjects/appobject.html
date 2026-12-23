@@ -1,0 +1,223 @@
+<div class="azure-card">
+  <div class="edit-header azure-header">
+    <span>App Object </span>
+    <div>
+      <button type="button" class="gho-icon-btn" aria-label="Refresh" (click)="createobj()"><gho-icon>refresh</gho-icon></button>
+    </div>
+  </div>
+  <div class="azure-card-conent">
+    <div class="gho-table-wrap" tabindex="0" role="region" aria-label="App objects">
+      <table class="gho-table">
+        <thead>
+          <tr><th scope="col">Object</th><th scope="col">Object Name</th><th scope="col">Object Title</th><th scope="col">Tag</th><th scope="col">Last Updated</th><th scope="col">View/Edit</th></tr>
+        </thead>
+        <tbody>
+          @for (row of objs(); track row.AppObjectID) {
+          <tr>
+            <td>{{ row.AppObjectID }}</td>
+            <td>{{ row.ObjectName }}</td>
+            <td><button type="button" class="gho-btn gho-btn-text" (click)="getobjdtl(row.AppObjectID)">{{ row.ObjectTitle || 'Open' }}</button></td>
+            <td>{{ row.Tag }}</td>
+            <td>{{ row.LastUpdated }}</td>
+            <td><button type="button" class="gho-btn gho-btn-icon" (click)="editobj(row)" title="Edit" [attr.aria-label]="'Edit ' + row.ObjectName"><gho-icon>edit</gho-icon></button></td>
+          </tr>
+          } @empty {
+          <tr><td class="gho-table-empty" colspan="6">No app objects to show</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+
+
+    <div class="azure-blade" [class.open]="isObjEdit">
+      <div class="edit-header azure-header">
+        <span class="gho-label">App Object</span>
+        <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isObjEdit = false"><gho-icon>close</gho-icon></button>
+      </div>
+      <div class="blade-content">
+        <div class="gridmd">
+          <button class="gho-btn gho-btn-elevated" (click)="copyobj()">Copy Object</button>
+          <span class="gho-label">{{ objrow['ObjectName'] }}</span>
+          <span class="gho-label value">Object Title</span>
+          <input class="gho-input full-width" [(ngModel)]="objrow['ObjectTitle']" name="titl" />
+
+
+
+          <span class="gho-label value">Tag</span>
+          <input class="gho-input full-width" [(ngModel)]="objrow['Tag']" name="Tag" />
+
+
+
+          <span class="gho-label value">List Order by Column </span>
+          <input class="gho-input full-width" [(ngModel)]="objrow['ListOrderBy']" name="ordby" />
+
+
+
+          <span class="gho-label value">List Sort Direction</span>
+          <select [(ngModel)]="objrow['Dir']" class="gho-input full-width">
+            <option value="ASC">Ascending</option>
+            <option value="DESC">Descending</option>
+          </select>
+
+
+
+          <span class="gho-label value">List WhereClause </span>
+          <input class="gho-input full-width" [(ngModel)]="objrow['WhereClause']" name="whe" />
+
+
+          <div class="blade-footer">
+            <button class="gho-btn gho-btn-elevated" (click)="editobjclose()">Cancel</button>
+            <button class="gho-btn gho-btn-elevated" (click)="saveobj()">Save</button>
+          </div>
+
+
+          <div>
+            <span class="gho-label tiledata">List Command</span><br />
+            {{ objrow['ListCmd'] }}
+          </div>
+
+          <div>
+            <span class="gho-label tiledata">Edit Command</span><br />
+            {{ objrow['EditCmd'] }}
+          </div>
+
+          <div>
+            <span class="gho-label tiledata">Criteria Command</span><br />
+            {{ objrow['CriteriaCmd'] }}
+          </div>
+
+          <div>
+            <span class="gho-label tiledata">Preview Command</span><br />
+            {{ objrow['PreviewCmd'] }}
+          </div>
+
+          <div>
+            <span class="gho-label tiledata">Last Updated</span><br />
+            {{ objrow['LastUpdatedAt'] }}
+          </div>
+
+
+          <div>
+            <label class="gho-field full-width">
+              <span class="gho-field-label">Custom Preview</span>
+              <textarea class="gho-autosize gho-control" [disabled]="ds['IsKey'] == '1'" [(ngModel)]="objrow['CustomPreview']" rows="3" style="--min-rows: 3; --max-rows: 10">
+              </textarea>
+            </label>
+
+            <span class="gho-label tiledata">Custom Preview</span><br />
+            {{ objrow['CustomPreview'] }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="azure-card-conent">
+    <div class="edit-header azure-header">
+
+      <table>
+        <tr>
+          <td class="subtitle">({{AppObjectID}}) Object Detail : {{ rows().length }} Columns </td>
+          <td style="padding-left:50px ;"> <span class="gho-label value">Filter</span>
+          </td>
+          <td><input class="gho-input " aria-label="Filter" placeholder="enter column name" [value]="filter()" (input)="filter.set($any($event.target).value)" />
+          </td>
+        </tr>
+      </table>
+
+
+      <div>
+        <button type="button" class="gho-icon-btn" aria-label="Refresh" (click)="getdtl()"><gho-icon>refresh</gho-icon></button>
+      </div>
+    </div>
+    <gho-grid label="Object columns" [rows]="rows()" [cols]="cols()" [filter]="filter()" [pageSize]="20" [pageSizeOptions]="[20, 35, 50]" (rowClick)="onRowClick($event)" />
+
+    <div class="azure-blade" [class.open]="isdtlEdit">
+      <div class="edit-header azure-header">
+        <span class="gho-label">App Object Detail </span>
+        <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isdtlEdit = false"><gho-icon>close</gho-icon></button>
+      </div>
+      <div class="blade-content">
+        <div class="gridmd">
+          <span class="gho-label value">Label for ( {{ ds['ColumnName'] }} )</span>
+          <input class="gho-input w100" [(ngModel)]="ds['Label']" name="Label" />
+          <div>
+            <table class="w100 bordered-table">
+              <tr>
+                <td></td>
+                <td class="">Required</td>
+                <td class="" colspan="2">List</td>
+                <td class="" colspan="2">Edit</td>
+                <td class="" colspan="2">Criteria</td>
+                <td class="" colspan="2">Preview</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td class="center"><label class="gho-check"><input type="checkbox" [disabled]="ds['ObjectType'] == 'V' || ds['iscompute'] == '1'"
+                    [(ngModel)]="ds['Required']"></label> </td>
+
+                <td class="center"><label class="gho-check"><input type="checkbox" [(ngModel)]="ds['IsList']"></label></td>
+                <td><input class="gho-input w100 " [(ngModel)]="ds['ListOrder']" name="lo" /></td>
+
+                <td class="center"><label class="gho-check"><input type="checkbox" [disabled]="
+                      ds['ObjectType'] == 'V' || ds['iscompute'] == '1' || ds['IsKey'] == '1'
+                    " [(ngModel)]="ds['IsEdit']"></label></td>
+                <td class="center "> <input class="gho-input w100" [(ngModel)]="ds['EditOrder']" name="eo" />
+                </td>
+
+                <td class="center"><label class="gho-check"><input type="checkbox" [disabled]="ds['iscompute'] == '1'" [(ngModel)]="ds['IsCriteria']"></label></td>
+                <td class="center "> <input class="gho-input w100" [(ngModel)]="ds['CriteriaOrder']"
+                    name="co" /></td>
+                <td class="center"><label class="gho-check"><input type="checkbox" [(ngModel)]="ds['Preview']"></label></td>
+                <td class="center"> <input class="gho-input w100" [(ngModel)]="ds['ViewOrder']" name="vo" />
+                </td>
+              </tr>
+
+            </table>
+          </div>
+
+          <span class="gho-label bold"> {{ ds['InputTypeDesc'] }}</span>
+
+          @if (ds['InputType'] == '3') {
+          <span class="gho-label">
+            SELECT ListText FROM AppLists WITH (NOLOCK) WHERE ListName ='SRVTYPE' AND ListValue =
+            +value
+          </span>
+          }
+          <label class="gho-field full-width">
+            <span class="gho-field-label">Data Description</span>
+            <textarea class="gho-autosize gho-control" [disabled]="ds['IsKey'] == '1'" [(ngModel)]="ds['DataDescription']" rows="2" style="--min-rows: 2; --max-rows: 10">
+            </textarea>
+          </label>
+          @if (ds['InputType'] == '3') {
+          <span class="gho-label">
+            SELECT ListValue i, ListText t FROM AppLists WITH (NOLOCK) WHERE ListName = 'LISTTYPE'
+          </span>
+          }
+          <label class="gho-field full-width">
+            <span class="gho-field-label">Data Source</span>
+            <textarea class="gho-autosize gho-control" [disabled]="ds['IsKey'] == '1'" [(ngModel)]="ds['DataSource']" rows="3" style="--min-rows: 3; --max-rows: 10">
+            </textarea>
+          </label>
+
+          <div class="blade-footer">
+            <button class="gho-btn gho-btn-elevated" (click)="isdtlEdit = false">Cancel</button>
+            <button class="gho-btn gho-btn-elevated" (click)="saveobjdtl()">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bordered-table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  .bordered-table td {
+    border: var(--prx-border);
+    text-align: left;
+  }
+</style>

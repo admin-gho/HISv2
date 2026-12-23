@@ -1,0 +1,249 @@
+/* ───────────── Design tokens (local to this component) ───────────── */
+:host {
+  --cv-surface: #ffffff;
+  --cv-border: #e9edf2;
+  --cv-border-strong: #e3e8ef;
+  --cv-track: #eef1f5;          /* segmented-control background */
+  --cv-text: #111827;
+  --cv-text-muted: #475467;
+  --cv-text-soft: #667085;
+  --cv-primary: #2563eb;
+  --cv-radius: 16px;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Outer card: header + body share one surface */
+.calander-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--cv-surface);
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+  overflow: hidden;
+}
+
+/* ───────────── Header bar ───────────── */
+.cv-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--cv-border);
+}
+
+.cv-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  &--end {
+    margin-left: auto;
+  }
+}
+
+.cv-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--cv-border-strong);
+}
+
+/* Small icon sizing shared by header buttons */
+.cv-header gho-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  line-height: 18px;
+}
+
+.cv-muted {
+  color: var(--cv-text-soft);
+}
+
+/* ───────────── Plain buttons (date nav, Today) ───────────── */
+.cv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--cv-border-strong);
+  border-radius: 8px;
+  background: var(--cv-surface);
+  color: var(--cv-text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: #f9fafb;
+    border-color: #d0d5dd;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cv-primary);
+    outline-offset: 1px;
+  }
+
+  &--icon {
+    width: 34px;
+    padding: 0;
+  }
+
+  &--date {
+    min-width: 170px;
+    color: var(--cv-text);
+    font-weight: 600;
+
+    .cv-caret {
+      margin-left: auto;
+    }
+  }
+
+  &--link {
+    color: var(--cv-primary);
+  }
+}
+
+.cv-datenav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Hidden input that anchors the Material datepicker under the date button */
+.cv-date {
+  position: relative;
+
+  &__input {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* ───────────── Interval ───────────── */
+.cv-interval {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cv-label {
+  font-size: 12px;
+  color: var(--cv-text-soft);
+}
+
+/* ───────────── Segmented controls ───────────── */
+.cv-segment {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  background: var(--cv-track);
+  border-radius: 10px;
+}
+
+.cv-segment__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cv-text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover:not(.is-active) {
+    color: var(--cv-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cv-primary);
+    outline-offset: 1px;
+  }
+
+  &.is-active {
+    background: var(--cv-surface);
+    color: var(--cv-text);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 0 0 1px var(--cv-border-strong);
+  }
+}
+
+.cv-segment--sm .cv-segment__btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+/* ───────────── Body: the only scrolling element ───────────── */
+.calander-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+
+  > * {
+    display: block;
+    min-height: 100%;
+  }
+
+  &.is-table {
+    padding: 16px 20px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-btn,
+  .cv-segment__btn {
+    transition: none;
+  }
+}
+
+/* ───────────── Small screens ───────────── */
+@media (max-width: 768px) {
+  .cv-header {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .cv-divider {
+    display: none;
+  }
+
+  .cv-group--end {
+    margin-left: 0;
+  }
+
+  .cv-btn--date {
+    min-width: 0;
+  }
+
+  .calander-body.is-table {
+    padding: 12px;
+  }
+}

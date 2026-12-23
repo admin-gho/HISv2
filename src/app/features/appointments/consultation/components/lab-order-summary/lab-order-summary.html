@@ -1,0 +1,176 @@
+<div class="print-actions">
+
+    <button class="print-btn" type="button" [disabled]="isPdfLoading" (click)="downloadPdf()">
+
+        @if (isPdfLoading) {
+        <gho-icon class="loading-icon">sync</gho-icon>
+        <span>Generating PDF...</span>
+        } @else {
+        <gho-icon>picture_as_pdf</gho-icon>
+        <span>Download PDF</span>
+        }
+
+    </button>
+    <button class="print-btn secondary" type="button" [disabled]="isPdfLoading" (click)="printSummary()">
+        <gho-icon>print</gho-icon>
+        <span>Print</span>
+    </button>
+
+</div>
+<div class="lab-order-summary">
+     <app-hospital-header />
+    <div class="patient-info">
+        <div class="info-item">
+            <gho-icon>person</gho-icon>
+            <div>
+                <span class="info-label">Patient Name</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ord["Patient"]}}</span>
+            </div>
+        </div>
+        <div class="info-item">
+            <gho-icon>badge</gho-icon>
+            <div>
+                <span class="info-label">Patient ID</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ord["PatientID"]}}</span>
+            </div>
+        </div>
+        <div class="info-item">
+            <gho-icon>wc</gho-icon>
+            <div>
+                <span class="info-label">Age / Gender</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ord["Age"]}} / {{ord["Gender"]}}</span>
+            </div>
+        </div>
+        <div class="info-item">
+            <gho-icon>phone</gho-icon>
+            <div>
+                <span class="info-label">Contact No.</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ord["PatientPhone"]}}</span>
+            </div>
+        </div>
+    </div>
+    <div class="section-title">
+        <gho-icon>medical_services</gho-icon>
+        <span>DOCTOR / Lab Order DETAILS</span>
+    </div>
+    <div class="doctor-info">
+        <div class="info-item">
+            <gho-icon>medical_information</gho-icon>
+            <div>
+                <span class="info-label">Doctor</span>
+                <span class="separator">:</span>
+                <span class="info-value">Dr. {{ord["Doctor"]}}</span>
+            </div>
+        </div>
+        <div class="info-item">
+            <gho-icon>local_hospital</gho-icon>
+            <div>
+                <span class="info-label">Department</span>
+                <span class="separator">:</span>
+                <span class="info-value"> {{ord["Specialty"]}}</span>
+            </div>
+        </div>
+        <div class="info-item">
+            <gho-icon>confirmation_number</gho-icon>
+            <div>
+                <span class="info-label">Lab Order ID</span>
+                <span class="separator">:</span>
+                <span class="info-value"> {{ord["LabOrderID"]}}</span>
+            </div>
+        </div>
+        <div class="info-item">
+            <gho-icon>calendar_today</gho-icon>
+            <div>
+                <span class="info-label">Order Date</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ord["OrderDate"]}}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="lab-orders-card">
+
+        <div class="card-header">
+            <div class="card-title">
+                <gho-icon>science</gho-icon>
+                <span>LAB ORDERS</span>
+            </div>
+
+            <div class="order-count">
+                {{ testCount }} Tests
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="lab-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Test Name</th>
+                        <th>Rate</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @for (test of orddtl; track $index) {
+                    <tr>
+
+                        <td>
+                            {{ $index + 1 }}
+                        </td>
+
+                        <td>
+                            <div class="test-name">
+                                {{ test.TestName }}
+                            </div>
+                        </td>
+
+
+                        <td class="amount">
+                            ₹{{ test.RateAmount | number:'1.2-2' }}
+                        </td>
+
+
+
+                    </tr>
+                    }
+
+                </tbody>
+
+            </table>
+        </div>
+
+        <div class="order-total">
+            <span>Total Amount</span>
+
+            <strong>
+                ₹{{ totalAmount | number:'1.2-2' }}
+            </strong>
+        </div>
+
+    </div>
+    <div class="additional-notes">
+        <div class="notes-header">
+            LAB INSTRUCTIONS
+        </div>
+        <p>
+            {{ord[" ProviderNotes"]}}
+        </p>
+
+    </div>
+
+
+    <div class="doctor-signature">
+      <img class="signature-image" [src]="ord['sig']" alt="Doctor signature">
+        <div class="signature-line"></div>
+        <strong>Dr. {{ord["Doctor"]}}</strong>
+        <span> {{ord["Specialty"]}}</span>
+    </div>
+
+</div>

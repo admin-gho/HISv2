@@ -1,0 +1,44 @@
+<div class="rl">
+  <header class="rl-head">
+    <span class="rl-title"><gho-icon>{{ icon() }}</gho-icon>{{ title() }}<span class="g-count">{{ items().length }}</span></span>
+    <button type="button" class="g-btn primary sm" (click)="add.emit()" [disabled]="!detailKey()"><gho-icon>add</gho-icon>{{ addLabel() }}</button>
+  </header>
+
+  @if (error()) {
+    <div class="g-error" role="alert"><gho-icon>error_outline</gho-icon><span>{{ error() }}</span><button type="button" class="g-link" (click)="load()">Try again</button></div>
+  }
+
+  @if (loading() && !rows().length) {
+    <div class="g-skel">@for (n of [1,2,3]; track n) { <span></span> }</div>
+  } @else if (items().length) {
+    <ol class="rl-list" [class.g-dim]="loading()">
+      @for (it of items(); track it.id) {
+        <li>
+          <button type="button" class="rl-item" (click)="open.emit(it.id)">
+            <span class="rl-mark"><gho-icon>{{ icon() }}</gho-icon></span>
+            <span class="rl-body">
+              <span class="rl-top">
+                <strong>{{ it.title }}</strong>
+                @if (it.status) { <span class="g-pill" [attr.data-tone]="tone(it.status)">{{ it.status }}</span> }
+              </span>
+              @if (it.sub) { <span class="rl-sub">{{ it.sub }}</span> }
+              @if (it.from || it.to) {
+                <span class="rl-dates"><gho-icon>date_range</gho-icon>{{ it.from || '…' }}{{ it.to ? ' – ' + it.to : '' }}</span>
+              }
+              @if (it.extra.length) {
+                <span class="rl-extra">@for (e of it.extra; track e.k) { <span><em>{{ e.k }}</em>{{ e.v }}</span> }</span>
+              }
+            </span>
+            <gho-icon class="rl-go">edit</gho-icon>
+          </button>
+        </li>
+      }
+    </ol>
+  } @else {
+    <div class="g-empty sm">
+      <gho-icon>{{ icon() }}</gho-icon>
+      <span>{{ emptyText() }}</span>
+      <button type="button" class="g-link" (click)="add.emit()" [disabled]="!detailKey()">{{ addLabel() }}</button>
+    </div>
+  }
+</div>

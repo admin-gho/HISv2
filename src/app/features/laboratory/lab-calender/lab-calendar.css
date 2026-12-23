@@ -1,0 +1,144 @@
+:host {
+    display: block;
+    --ac-card: #fff;
+    --ac-line: #e4e7ec;
+    --ac-text: #1d2939;
+    --ac-muted: #667085;
+    --ac-primary: #2f5d8a;
+    --ac-today: #079455;
+    --ac-count: #1570ef;
+    --ac-today-bg: #ecfdf3;
+    --ac-sel-border: #1570ef;
+    --ac-radius: 14px;
+    color: var(--ac-text);
+    font-size: 14px;
+}
+
+.ac {
+    background: var(--ac-card);
+    border: 1px solid var(--ac-line);
+    border-radius: var(--ac-radius);
+    padding: 14px;
+    box-sizing: border-box;
+}
+
+/* header */
+.ac-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.ac-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.ac-muted {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ac-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.ac-spacer {
+    flex: 1;
+}
+
+.ac-today-btn {
+    min-width: 0;
+    padding: 0 10px;
+    height: 32px;
+}
+
+/* grid */
+.ac-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    transition: opacity .15s;
+}
+
+.ac-grid.loading {
+    opacity: .55;
+}
+
+.ac-wd {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: #98a2b3;
+    padding: 2px 0 6px;
+}
+
+.ac-day {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    aspect-ratio: 1 / .9;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: background .12s;
+}
+
+.ac-day:hover {
+    background: #f5f7fa;
+}
+
+.ac-day:focus-visible {
+    outline: 2px solid var(--ac-primary);
+    outline-offset: 1px;
+}
+
+.ac-day.wkend .ac-dnum {
+    color: #98a2b3;
+}
+
+.ac-day.out {
+    visibility: hidden;
+}
+
+.ac-day.today {
+    background: var(--ac-today-bg);
+}
+
+.ac-day.today .ac-dnum {
+    color: var(--ac-today);
+    font-weight: 700;
+}
+
+.ac-day.sel {
+    box-shadow: inset 0 0 0 2px var(--ac-sel-border);
+}
+
+.ac-day.sel .ac-dnum {
+    font-weight: 700;
+}
+
+.ac-dnum {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.ac-dcount {
+    font-size: 12px;
+    font-weight: 600;
+    font-style: italic;
+    line-height: 1;
+    color: var(--ac-count);
+    font-variant-numeric: tabular-nums;
+}
+
+.ac-dcount[data-lv='4'] {
+    font-weight: 800;
+}

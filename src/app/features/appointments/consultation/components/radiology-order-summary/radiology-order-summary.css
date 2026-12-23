@@ -1,0 +1,843 @@
+.print-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.print-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #ffffff;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.print-btn:hover {
+    background: #1d4ed8;
+}
+
+.print-btn.secondary {
+    background: #475569;
+}
+
+.print-btn.secondary:hover {
+    background: #334155;
+}
+
+.print-btn gho-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+}
+
+.print-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.loading-icon {
+    animation: pdf-loading 1s linear infinite;
+}
+
+@keyframes pdf-loading {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+
+.lab-order-summary {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 10px;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+
+.summary-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #174a7e;
+}
+
+.header-icon {
+    width: 70px;
+    height: 52px;
+    min-width: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.header-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+
+.summary-header h1 {
+    margin: 0;
+    color: #123f70;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.summary-header p {
+    margin: 3px 0 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.patient-info,
+.doctor-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 30px;
+    row-gap: 8px;
+    padding: 5px 10px 16px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 15px;
+}
+
+.doctor-info {
+    margin-bottom: 20px;
+}
+
+
+.info-item {
+    display: grid;
+    grid-template-columns: 24px 105px 14px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 0;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.info-item gho-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    line-height: 18px;
+    color: #174a7e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+}
+
+.info-item > div {
+    display: contents;
+}
+
+.info-label {
+    color: #334155;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.separator {
+    color: #64748b;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.info-value {
+    color: #475569;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+
+.section-title {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    background: #edf4fc;
+    border: 1px solid #dbe3eb;
+    border-radius: 6px;
+    color: #174a7e;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.section-title gho-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+}
+
+
+
+
+.lab-orders-card {
+    width: 100%;
+
+    border: 1px solid #dbe3eb;
+    border-radius: 6px;
+
+    overflow: hidden;
+
+    background: #ffffff;
+
+    box-sizing: border-box;
+}
+
+
+.card-header {
+    min-height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 8px 12px;
+
+    background: #edf4fc;
+
+    border-bottom: 1px solid #dbe3eb;
+
+    box-sizing: border-box;
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    color: #174a7e;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.card-title gho-icon {
+    width: 20px;
+    height: 20px;
+
+    font-size: 20px;
+}
+
+.order-count {
+    padding: 4px 9px;
+
+    border-radius: 12px;
+
+    background: #ffffff;
+
+    color: #174a7e;
+
+    border: 1px solid #cbdceb;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+
+.table-wrapper {
+    width: 100%;
+
+    overflow-x: auto;
+}
+
+.lab-table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    font-size: 11px;
+}
+
+.lab-table thead {
+    background: #f8fafc;
+}
+
+.lab-table th {
+    padding: 10px 12px;
+
+    text-align: left;
+
+    color: #475569;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    border-bottom: 1px solid #dbe3eb;
+
+    white-space: nowrap;
+}
+
+.lab-table td {
+    padding: 11px 12px;
+
+    color: #475569;
+
+    border-bottom: 1px solid #edf1f5;
+
+    vertical-align: middle;
+}
+
+.lab-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.lab-table tbody tr:hover {
+    background: #fafcff;
+}
+
+
+/* =========================
+   First Column
+========================= */
+
+.lab-table th:first-child,
+.lab-table td:first-child {
+    width: 40px;
+
+    text-align: center;
+}
+
+
+/* =========================
+   Test Name
+========================= */
+
+.test-name {
+    color: #334155;
+
+    font-weight: 600;
+}
+
+
+/* =========================
+   Amount
+========================= */
+
+.amount {
+    color: #334155;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    text-align: right;
+}
+
+
+/* =========================
+   Status
+========================= */
+
+.status {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 65px;
+
+    padding: 4px 8px;
+
+    border-radius: 12px;
+
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.status.pending {
+    color: #a16207;
+
+    background: #fff7df;
+
+    border: 1px solid #f3d98b;
+}
+
+.status.completed {
+    color: #277342;
+
+    background: #edf8ef;
+
+    border: 1px solid #c6e5cd;
+}
+
+
+/* =========================
+   Order Total
+========================= */
+
+.order-total {
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 25px;
+
+    padding: 12px 14px;
+
+    border-top: 1px solid #dbe3eb;
+
+    background: #fafcff;
+
+    color: #475569;
+
+    font-size: 12px;
+}
+
+.order-total strong {
+    color: #174a7e;
+
+    font-size: 15px;
+}
+
+
+.additional-notes {
+    margin-top: 15px;
+
+    padding: 12px 14px;
+
+    border: 1px solid #d7e2ed;
+    border-radius: 6px;
+
+    background: #f5f9fd;
+
+    box-sizing: border-box;
+}
+
+.notes-header {
+    margin-bottom: 8px;
+
+    color: #174a7e;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.additional-notes p {
+    margin: 3px 0;
+
+    color: #475569;
+
+    font-size: 11px;
+
+    line-height: 1.5;
+}
+
+
+/* =========================
+   Doctor Signature
+========================= */
+
+.doctor-signature {
+    width: 180px;
+
+    margin: 25px 0 0 auto;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+
+    color: #334155;
+
+    font-size: 10px;
+}
+
+.signature-line {
+    width: 150px;
+
+    margin-bottom: 7px;
+
+    border-top: 1px solid #64748b;
+}
+
+.doctor-signature strong {
+    margin-bottom: 3px;
+
+    font-size: 12px;
+}
+
+.doctor-signature span {
+    line-height: 1.4;
+}
+
+
+/* =========================
+   Tablet
+========================= */
+
+@media (max-width: 700px) {
+
+    .lab-order-summary {
+        padding: 8px;
+    }
+
+    .summary-header {
+        gap: 10px;
+
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+    }
+
+    .header-icon {
+        width: 55px;
+        height: 44px;
+        min-width: 55px;
+    }
+
+    .summary-header h1 {
+        font-size: 18px;
+    }
+
+    .summary-header p {
+        font-size: 10px;
+    }
+
+    .patient-info,
+    .doctor-info {
+        grid-template-columns: 1fr;
+
+        gap: 8px;
+
+        padding: 4px 4px 12px;
+    }
+
+    .info-item {
+        grid-template-columns: 22px 105px 14px minmax(0, 1fr);
+
+        font-size: 11px;
+        line-height: 17px;
+    }
+
+    .info-item gho-icon {
+        width: 17px;
+        height: 17px;
+
+        font-size: 17px;
+    }
+
+    .lab-table {
+        min-width: 650px;
+    }
+
+    .card-header {
+        min-height: 36px;
+    }
+
+    .print-btn {
+        padding: 6px 10px;
+
+        font-size: 12px;
+    }
+}
+
+
+/* =========================
+   Small Mobile
+========================= */
+
+@media (max-width: 400px) {
+
+    .print-actions {
+        gap: 5px;
+    }
+
+    .print-btn {
+        padding: 5px 8px;
+
+        gap: 5px;
+
+        font-size: 10px;
+    }
+
+    .print-btn gho-icon {
+        width: 18px;
+        height: 18px;
+
+        font-size: 18px;
+    }
+
+    .summary-header {
+        gap: 8px;
+    }
+
+    .header-icon {
+        width: 45px;
+        height: 38px;
+        min-width: 45px;
+    }
+
+    .summary-header h1 {
+        font-size: 15px;
+    }
+
+    .summary-header p {
+        font-size: 9px;
+    }
+
+    .info-item {
+        grid-template-columns: 20px 95px 12px minmax(0, 1fr);
+
+        font-size: 10px;
+
+        gap: 0;
+    }
+
+    .info-item gho-icon {
+        width: 16px;
+        height: 16px;
+
+        font-size: 16px;
+    }
+
+    .info-label {
+        white-space: nowrap;
+    }
+
+    .separator {
+        text-align: center;
+    }
+
+    .info-value {
+        min-width: 0;
+
+        overflow-wrap: anywhere;
+    }
+
+    .section-title {
+        font-size: 10px;
+    }
+
+    .section-title gho-icon {
+        width: 18px;
+        height: 18px;
+
+        font-size: 18px;
+    }
+
+    .card-title {
+        font-size: 10px;
+    }
+
+    .card-title gho-icon {
+        width: 18px;
+        height: 18px;
+
+        font-size: 18px;
+    }
+
+    .order-total {
+        font-size: 10px;
+    }
+
+    .order-total strong {
+        font-size: 13px;
+    }
+}
+
+@media print {
+
+    @page {
+        size: A4;
+        margin: 8mm;
+    }
+
+    .print-actions {
+        display: none !important;
+    }
+
+    .lab-order-summary {
+        width: 100%;
+        max-width: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .summary-header {
+        margin-bottom: 12px;
+    }
+
+    .patient-info,
+    .doctor-info {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .lab-orders-card,
+    .additional-notes {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .doctor-signature {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .lab-table {
+        page-break-inside: auto;
+    }
+
+    .lab-table tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+
+    .lab-table thead {
+        display: table-header-group;
+    }
+}
+.summary-header {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #ddd;
+    box-sizing: border-box;
+}
+
+.header-icon {
+    flex-shrink: 0;
+    margin-right: 1px;
+}
+
+.header-icon img {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+}
+
+.hospital-details {
+    flex: 1;
+}
+
+.hospital-details h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.hospital-details p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #666;
+}
+
+.hospital-contact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    margin-left: 20px;
+    flex-shrink: 0;
+}
+
+.hospital-contact div {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.hospital-contact gho-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.doctor-signature {
+    width: 220px;
+    margin-left: auto;
+    margin-top: 30px;
+    text-align: center;
+}
+
+.signature-image {
+    display: block;
+    width: 180px;
+    height: 60px;
+    object-fit: contain;
+    margin: 0 auto 5px;
+}
+
+.signature-line {
+    width: 180px;
+    border-top: 1px solid #222;
+    margin: 0 auto 8px;
+}
+
+.doctor-signature strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.doctor-signature span {
+    display: block;
+    font-size: 12px;
+    margin-top: 3px;
+    color: #555;
+}
+
+
+.lab-orders-card {
+    break-inside: auto;
+    page-break-inside: auto;
+}
+
+.card-header,
+.order-total {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.lab-table thead {
+    display: table-header-group;
+}
+
+.lab-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+
+.additional-notes,
+.doctor-signature {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}

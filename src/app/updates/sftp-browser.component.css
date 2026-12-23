@@ -1,0 +1,138 @@
+.sftp-browser {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 6px;
+  overflow: hidden;
+  max-width: 900px;
+}
+
+.connection-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px 24px;
+  max-width: 420px;
+}
+
+.connection-form h3 {
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+
+.connection-form .field {
+  width: 100%;
+}
+
+.connection-form .field-port {
+  max-width: 120px;
+}
+
+.connection-form button[type="submit"] {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.sftp-toolbar {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 12px;
+  gap: 8px;
+  background: #fafafa;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.server-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.6);
+  margin-right: 8px;
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.crumb {
+  cursor: pointer;
+  color: #1976d2;
+}
+
+.crumb:hover {
+  text-decoration: underline;
+}
+
+.crumb-sep {
+  color: rgba(0, 0, 0, 0.4);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.state-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.state-row.error {
+  color: #c62828;
+}
+
+.entry-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.entry-table thead th {
+  text-align: left;
+  padding: 10px 12px;
+  color: rgba(0, 0, 0, 0.6);
+  font-weight: 500;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.entry-table tbody tr {
+  cursor: pointer;
+}
+
+.entry-table tbody tr:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.entry-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.col-check {
+  width: 40px;
+}
+
+.col-size,
+.col-modified {
+  color: rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+
+.entry-icon {
+  vertical-align: middle;
+  margin-right: 8px;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+tr.is-dir .entry-icon {
+  color: #f9a825;
+}

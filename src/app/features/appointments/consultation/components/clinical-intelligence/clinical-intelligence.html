@@ -1,0 +1,60 @@
+<div class="clinical-intelligence-card">
+    <div class="clinical-intelligence-body">
+        <div class="date-range-container">
+            <span class="date-range-label">Time period</span>
+            <div class="date-range-buttons">
+                @for (range of dateRanges; track range.value) {
+                <button class="gho-btn gho-btn-outline" type="button" [class.active-range]="selectedRange === range.value"
+                    [disabled]="loading" (click)="selectDateRange(range.value)">
+                    {{ range.label }}
+                </button>
+                }
+            </div>
+            <button class="action-btn" type="button" [disabled]="loading || diagnosisLoading || !clinicalReport.trim()"
+                (click)="runClinicalDiagnosis()">
+                @if (diagnosisLoading) {
+                <gho-icon class="spinning-icon">sync</gho-icon>
+                Analyzing...
+                } @else {
+                <gho-icon>troubleshoot</gho-icon>
+                Run Clinical Diagnosis
+                }
+            </button>
+        </div>
+
+        @if (loading) {
+        <div class="clinical-loading">
+            <div class="loading-spinner"></div>
+            <p>Fetching longitudinal clinical intelligence...</p>
+        </div>
+        } @else if (errorMessage) {
+        <div class="clinical-error">
+            <gho-icon>info</gho-icon>
+            <p>{{ errorMessage }}</p>
+
+            <button class="gho-btn gho-btn-outline" type="button" (click)="retry()">
+                <gho-icon>refresh</gho-icon>
+                Retry
+            </button>
+        </div>
+        } @else {
+        <div class="clinical-report-section">
+            <div class="report-heading">
+                <gho-icon>description</gho-icon>
+
+                <h3>Clinical Intelligence Report</h3>
+
+                <span class="report-period">{{ selectedRange === 365 ? '1 Year' : selectedRange + ' Days' }}</span>
+            </div>
+
+            <div class="clinical-report-content">
+                @if (clinicalReport) {
+                <pre>{{ clinicalReport }}</pre>
+                } @else {
+                <p class="empty-report">No report available.</p>
+                }
+            </div>
+        </div>
+        }
+    </div>
+</div>

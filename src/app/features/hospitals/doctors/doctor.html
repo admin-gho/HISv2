@@ -1,0 +1,89 @@
+<div class="p10">
+    <gho-tabs class="azure-tabs" [(selectedIndex)]="idx">
+        <gho-tab>
+            <ng-template ghoTabLabel> <gho-icon>people</gho-icon>Employees </ng-template>
+            <div class="main-layout">
+                <aside class="left-panel">
+                    <div class="side-card">
+                        <div class="title-block pb10">
+                            <div class="orange">
+                                <gho-icon>sports_kabaddi</gho-icon>
+                            </div>
+                            <div>
+                                <h3>Doctors </h3>
+                                <p></p>
+                            </div>
+                        </div>
+
+                        <div class="side-title">
+                            <gho-icon>neurology</gho-icon>
+                            <span>Specialties</span>
+                        </div>
+
+                        @if(summary())
+                        {
+                        @for (st of summary(); track st.t) {
+                        <button type="button" class="summary-item" (click)="setfilter('',st['t'])">
+                            <span class="summary-icon  all">
+                                <gho-icon>arrow_right</gho-icon>
+                            </span>
+                            <span>{{ st['t'] }}</span>
+                            <strong>{{st['v']}}</strong>
+                        </button>
+                        }
+                        }
+                    </div>
+
+                    @for (group of filter(); track group.column) {
+                    <div class="side-card">
+                        <div class="side-title">
+                            <span>{{group.column }}</span>
+                        </div>
+                        @for (item of group.items; track item.value) {
+                        <button type="button" class="quick-filter">
+                            <span>{{ item.value }}</span>
+                            <strong>{{item.count}}</strong>
+                        </button>
+                        }
+                    </div>
+                    }
+                </aside>
+                <main class="content-panel">
+                    <div class="azure-card p10">
+                        <gho-table id="drs" name="doctor" tag="doctors" title="Doctors" [allowadd]="true"
+                            [isdetail]="true" [allowadd]="true" [filtertext]="filtertext()" [detailkey]="tenantId"
+                            [handle]="employeehandle" summarycolumn="Specialty" (addnew)="openEmployeeEdit('xx')"
+                            (rowclicked)="onEmployeeSelected($event)" (onsummary)="summary.set($event)"
+                            (onfilter)="filter.set($event)" [filtersummarycolumns]="filtersummarycolumns">
+                        </gho-table>
+                    </div>
+                </main>
+            </div>
+        </gho-tab>
+        <gho-tab>
+            <ng-template ghoTabLabel> <gho-icon>people</gho-icon>Detail </ng-template>
+            <app-employee-details [employeeId]="employeeId" [showCameraIcon]="true" [showKeyButton]="false"
+                [tenantId]="tenantId" [employeeData]="dsemp" (addRequested)="openEmployeeEdit('xx')"
+                (editRequested)="openEmployeeEdit($event)">
+            </app-employee-details>
+
+            <app-employee-side-tabs [employeeId]="employeeId" [isDoctor]="isDoctor" [leavehandle]="leavehandle"
+                [shifthandle]="shifthandle" [experiencehandle]="experiencehandle" [educationhandle]="educationhandle"
+                [specialityhandle]="specialityhandle" [(sideTabIndex)]="sideTabIndex"
+                (edit)="openeditchild($event.tag, $event.title, $event.key)">
+            </app-employee-side-tabs>
+        </gho-tab>
+    </gho-tabs>
+</div>
+<div class="azure-blade" [class.open]="isLeave">
+    <div class="azure-header edit-header">
+        <span class="gho-label">{{ edittitle }}</span>
+        <gho-icon (click)="closeBlade()">
+            close
+        </gho-icon>
+    </div>
+    <div class="blade-content">
+        <gho-dw #leaveedit (closeedit)="closeBlade()" (saveSuccess)="onSaveSuccess($event)">
+        </gho-dw>
+    </div>
+</div>

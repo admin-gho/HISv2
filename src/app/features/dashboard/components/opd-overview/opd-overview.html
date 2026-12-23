@@ -1,0 +1,46 @@
+<div class="overview-card">
+    <div class="card-header">
+        <div class="card-title">
+            OPD Overview
+        </div>
+        <!-- <select class="today-select">
+            <option>Today</option>
+            <option>Yesterday</option>
+            <option>This Week</option>
+        </select> -->
+    </div>
+    <!-- <div class="stats-row">
+        <div class="stat-item">
+            <span class="stat-label checked">
+                Checked-in
+            </span>
+            <span class="stat-value">
+                86
+            </span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label completed">
+                Completed
+            </span>
+            <span class="stat-value">
+                12
+            </span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label cancelled">
+                Cancelled
+            </span>
+            <span class="stat-value">
+                2
+            </span>
+        </div>
+    </div> -->
+
+
+    <div class="chart-container">
+        <apx-chart [series]="series" [chart]="chart" [stroke]="stroke" [fill]="fill" [dataLabels]="dataLabels"
+            [xaxis]="xaxis" [yaxis]="yaxis" [grid]="grid" [tooltip]="tooltip">
+        </apx-chart>
+    </div>
+
+</div>

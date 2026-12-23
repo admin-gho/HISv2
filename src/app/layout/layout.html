@@ -1,0 +1,57 @@
+<header class="topbar">
+  @if (menuMode() === 'popup') {
+  <button type="button" class="gho-btn gho-btn-icon menu-button" popovertarget="main-nav" aria-label="Main menu" title="Main menu">
+    <gho-icon>menu</gho-icon>
+  </button>
+  }
+
+  <div class="header-brand" [title]="tenantName()">
+    @if (logoUrl()) {
+    <img [src]="logoUrl()" class="header-logo" alt="">
+    } @else {
+    <gho-icon class="header-logo-icon">local_hospital</gho-icon>
+    }
+    <span>{{ tenantName() }}</span>
+  </div>
+
+  <div class="search-container" role="search">
+    <gho-search-input />
+  </div>
+
+  <div class="header-actions">
+    <span class="user-name">{{ user().name }}</span>
+    @if (showMessages()) {
+    <app-message-center />
+    }
+    <gho-menu label="Profile" align="end">
+      <button trigger type="button" class="profile-button" [attr.aria-label]="'Profile menu, ' + user().name">
+        <span class="profile-avatar"><gho-icon>person</gho-icon></span>
+        <span class="profile-label">Profile</span>
+        <gho-icon class="dropdown-icon">arrow_drop_down</gho-icon>
+      </button>
+      <div class="profile-name">{{ user().name }}</div>
+      <button type="button" role="menuitem" class="gho-menu-item" (click)="openProfile()"><gho-icon>account_circle</gho-icon>My Profile</button>
+      <button type="button" role="menuitem" class="gho-menu-item" (click)="logout()"><gho-icon>logout</gho-icon>Logout</button>
+    </gho-menu>
+  </div>
+</header>
+
+<div class="shell-body">
+  <!-- on demand it is a native popover: Esc and a click outside close it, focus returns to the menu button -->
+  <div #drawer id="main-nav" class="nav-drawer" [class]="menuMode()" [attr.popover]="menuMode() === 'popup' ? 'auto' : null">
+    @if (menuMode() === 'popup') {
+    <div class="nav-head">
+      <b>Menu</b>
+      <button type="button" class="gho-btn gho-btn-icon" popovertarget="main-nav" popovertargetaction="hide" aria-label="Close menu"><gho-icon>close</gho-icon></button>
+    </div>
+    }
+    <app-side-menu [rail]="menuMode() === 'rail'" [activePath]="activePath()" (menuclicked)="onMenuItem($event, drawer)" />
+  </div>
+
+  <div class="shell-page">
+    <app-tab-bar [tabs]="tabs.tabs()" [activeId]="tabs.activeTabId()" (tabClick)="onTabClick($event)" (tabClose)="onTabClose($event)" />
+    <main class="tab-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

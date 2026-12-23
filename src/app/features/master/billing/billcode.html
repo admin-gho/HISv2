@@ -1,0 +1,28 @@
+<div class="page">
+  <div class="azure-card">
+    <header class="gho-card-header page-header">
+      <span>Inventory / Products</span>
+    </header>
+    <div class="p10">
+     <gho-table
+        id="pats"
+        tag="billcode"
+        title="billcodes"
+        [isdetail]="false"
+        (addnew)="billcodeid='0'; openedit('billcode', 'Bill Code', 'xx')"
+        (rowclicked)="billcodelistclicked($event)"
+      >
+      </gho-table>
+    </div>
+  </div>
+</div>
+
+<div class="azure-blade" [class.open]="isEdit">
+  <div class="azure-header edit-header">
+    <span class="gho-label">{{ edittitle }}</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isEdit = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-dw #editoj (closeedit)="isEdit = false" (saveSuccess)="onSaveSuccess($event)"> </gho-dw>
+  </div>
+</div>

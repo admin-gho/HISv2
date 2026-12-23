@@ -1,0 +1,181 @@
+<div class="cc">
+
+  <!-- ===== sticky header: patient, status, scribe (same as ward round) ===== -->
+  <header class="cc-head">
+    <div class="cc-patient">
+      <span class="cc-avatar" aria-hidden="true">{{ initials() }}</span>
+      <div class="cc-id">
+        <div class="cc-name">{{ patientName() || patientId() }}</div>
+        <div class="cc-meta">
+          @if (ageSex()) { <span>{{ ageSex() }}</span> }
+          <span><gho-icon>badge</gho-icon>{{ patientId() }}</span>
+          @if (doctorName()) { <span><gho-icon>person</gho-icon>Dr. {{ doctorName() }}</span> }
+          <span><gho-icon>stethoscope</gho-icon>Clinic consultation</span>
+        </div>
+      </div>
+
+      <span class="cc-status" [class]="'cc-status cc-st-' + status().cls">
+        <gho-icon>{{ status().icon }}</gho-icon>{{ status().text }}
+        @if (status().cls === 'saved' && lastSaved()) { <small>{{ lastSaved() | date: 'h:mm a' }}</small> }
+      </span>
+
+      <gs-scribe-menu class="cc-scribe" [(encounterId)]="encounterId" [mode]="ClinicConsultation" [mrn]="patientId()"
+        [isvoiceexists]="isScribe()" [disabled]="locked()" (encounterCreated)="refresh($event)" (completed)="refresh($event)" />
+    </div>
+
+    @if (busy()) { <progress class="gho-bar" aria-label="Loading"></progress> }
+  </header>
+
+  <!-- ===== messages ===== -->
+  @if (!encounterId() || encounterId() === '0') {
+    <div class="cc-note cc-info"><gho-icon>info</gho-icon>New consultation — record with the scribe, or type the note and save.</div>
+  }
+  @if (signOff(); as so) {
+    <div class="cc-note cc-info"><gho-icon>verified</gho-icon>
+      Signed off@if (so.by) { by <strong>{{ so.by }}</strong> }@if (so.at) { on {{ toLocal(so.at) | date: 'MMM d, y · h:mm a' }} } — the consultation is read-only.</div>
+  } @else if (done()) {
+    <div class="cc-note cc-info"><gho-icon>lock</gho-icon>This encounter is completed — the consultation is read-only.</div>
+  }
+  @if (error()) {
+    <div class="cc-note cc-error" role="alert"><gho-icon>error</gho-icon><span>{{ error() }}</span>
+      <button class="gho-btn gho-btn-icon" type="button" (click)="error.set('')" aria-label="Dismiss"><gho-icon>close</gho-icon></button></div>
+  }
+  @if (message()) {
+    <div class="cc-note cc-ok" role="status"><gho-icon>check_circle</gho-icon><span>{{ message() }}</span></div>
+  }
+
+  <!-- ===== vitals (gs-vitals-menu) ===== -->
+  <section class="cc-card cc-vitals">
+    <gs-vitals-menu [patientId]="patientId()" [encounterId]="encounterId()" (postsave)="setvitalid($event)" />
+  </section>
+
+  <!-- ===== AI review + transcript ===== -->
+  @if (scribeCount() || transcript() || soap() || warnings().length || missingInfo().length) {
+    <section class="cc-ai">
+      @if (scribeCount()) {
+        <div class="cc-ai-row">
+          <gho-icon>auto_awesome</gho-icon>
+          <span><strong>{{ scribeCount() }}</strong> field(s) have scribe notes — shown in blue in each field title.</span>
+        </div>
+      }
+      @if (warnings().length) {
+        <details class="cc-details cc-warn">
+          <summary><gho-icon>report</gho-icon>Clinical warnings ({{ warnings().length }})<gho-icon class="cc-arrow" aria-hidden="true">expand_more</gho-icon></summary>
+          <ul>@for (w of warnings(); track $index) { <li>{{ w }}</li> }</ul>
+        </details>
+      }
+      @if (missingInfo().length) {
+        <details class="cc-details">
+          <summary><gho-icon>help_outline</gho-icon>Missing information ({{ missingInfo().length }})<gho-icon class="cc-arrow" aria-hidden="true">expand_more</gho-icon></summary>
+          <ul>@for (m of missingInfo(); track $index) { <li>{{ m }}</li> }</ul>
+        </details>
+      }
+      @if (transcript() || soap()) {
+        <details class="cc-details">
+          <summary><gho-icon>subject</gho-icon>Transcript and SOAP<gho-icon class="cc-arrow" aria-hidden="true">expand_more</gho-icon></summary>
+          @if (transcript()) {
+            <p>{{ transcript() }}</p>
+            <button class="gho-btn gho-btn-text" type="button" (click)="copyTranscript()"><gho-icon>content_copy</gho-icon>Copy transcript</button>
+          }
+          @if (soap()) { <p class="cc-soap">{{ soap() }}</p> }
+        </details>
+      }
+    </section>
+  }
+
+  <div class="cc-body">
+    <!-- ===== sections ===== -->
+    <div class="cc-sections">
+      @for (g of groups; track g.name) {
+        @let p = progress()[g.name];
+        <section class="cc-card" [class.cc-two]="g.name === 'Plan'">
+          <h3 class="cc-card-title">
+            <gho-icon>{{ g.icon }}</gho-icon>{{ g.name }}
+            <span class="cc-count" [class.complete]="p.filled === p.total">{{ p.filled }}/{{ p.total }}</span>
+          </h3>
+
+          <div class="cc-grid">
+            @for (f of fieldsOf(g.name); track f.key) {
+              @let v = data()[f.key];
+              @let src = sources()[f.key];
+              @let sc = scribe()[f.key];
+              <div class="cc-field" [class.wide]="g.name !== 'Plan' && (f.type === 'area' || f.type === 'choice' || !!sc)">
+
+                <!-- title: label + scribed text in colour -->
+                <div class="cc-title">
+                  <span class="cc-label">{{ f.label }}@if (f.suffix) { <small>({{ f.suffix }})</small> }</span>
+                  @if (src) { <span class="cc-src" title="Entered manually">M</span> }
+                  @if (sc) {
+                    <span class="cc-scribed" title="From scribe (read-only)">
+                      <gho-icon aria-hidden="true">auto_awesome</gho-icon>{{ sc }}@if (f.suffix) { {{ ' ' + f.suffix }} }
+                    </span>
+                  }
+                </div>
+
+                @if (f.type === 'choice') {
+                  <div class="cc-choices" role="radiogroup" [attr.aria-label]="f.label">
+                    @for (o of f.options; track o) {
+                      <button type="button" role="radio" class="cc-choice" [class.on]="v === o"
+                        [attr.aria-checked]="v === o" [disabled]="locked()" (click)="pick(f, o)">
+                        @if (v === o) { <gho-icon>check</gho-icon> }{{ o }}
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <div class="gho-field">
+                    @switch (f.type) {
+                      @case ('area') {
+                        <textarea class="gho-autosize gho-control"
+                          [placeholder]="f.placeholder ?? ''" [disabled]="locked()" [attr.aria-label]="f.label"
+                          [value]="v" (input)="setField(f.key, $any($event.target).value)" rows="3" style="--min-rows: 3"></textarea>
+                      }
+                      @case ('number') {
+                        <input class="gho-control" type="number" inputmode="numeric" min="0" [placeholder]="f.placeholder ?? ''"
+                          [disabled]="locked()" [attr.aria-label]="f.label" [value]="v" (input)="setField(f.key, $any($event.target).value)">
+                      }
+                      @default {
+                        <input class="gho-control" [placeholder]="f.placeholder ?? ''" [disabled]="locked()" [attr.aria-label]="f.label"
+                          [value]="v" (input)="setField(f.key, $any($event.target).value)">
+                      }
+                    }
+                    @if (f.suffix) { <span class="gho-suffix">{{ f.suffix }}</span> }
+                    @if (v && !locked()) {
+                      <button type="button" class="gho-suffix gho-btn gho-btn-icon cc-clear" (click)="clearField(f.key)"
+                        [attr.aria-label]="'Clear ' + f.label"><gho-icon>close</gho-icon></button>
+                    }
+                  </div>
+
+                  @if (f.quick && !locked()) {
+                    <div class="cc-quick">
+                      @for (q of f.quick; track q) {
+                        <button type="button" class="cc-chip" [class.on]="v.split(', ').includes(q)" (click)="pick(f, q)">{{ q }}</button>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </div>
+
+  <!-- ===== sticky footer ===== -->
+  <footer class="cc-foot">
+    <span class="cc-foot-info">
+      {{ totalFilled() }} field(s) filled
+      @if (scribeCount()) { · <span class="cc-ai-text">{{ scribeCount() }} from scribe</span> }
+      @if (dirty() && !locked()) { · <strong>unsaved changes</strong> }
+    </span>
+    <span class="cc-hint">Ctrl + S</span>
+    @if (!locked()) {
+      <button class="gho-btn gho-btn-outline" type="button" (click)="save()" [disabled]="!canSave()">
+        <gho-icon>save</gho-icon>Save draft
+      </button>
+      <button class="gho-btn gho-btn-filled" type="button" (click)="signOffNow()" [disabled]="busy()">
+        <gho-icon>verified</gho-icon>Sign off
+      </button>
+    }
+  </footer>
+</div>

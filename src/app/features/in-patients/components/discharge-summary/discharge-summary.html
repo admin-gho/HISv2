@@ -1,0 +1,316 @@
+<div class=" discharge-summary-card">
+    <div class="azure-header">
+        <div class="header-content">
+            <div class="header-title">
+                <gho-icon>description</gho-icon>
+                <span class="subtitle">Discharge Summary</span>
+            </div>
+            @if (userRole === 'R' && summaryMode !== 'empty') {
+            <div class="discharge-header-actions">
+                <button type="button" class="discharge-action-btn" (click)="openDischargeBlade()">
+                    <gho-icon>logout</gho-icon>
+                    <span>Discharge</span>
+                </button>
+
+                <button type="button" class="print-action-btn">
+                    <gho-icon>print</gho-icon>
+                    <span>Print</span>
+                </button>
+            </div>
+            }
+
+        </div>
+        <div class="header-actions">
+            @if (userRole === 'D' && summaryMode === 'empty') {
+            <button class="gho-btn gho-btn-filled primary-btn" (click)="addSummary()" [disabled]="loading">
+                Add Summary
+            </button>
+            }
+            @if (userRole === 'D' && hasSummary && summaryMode === 'view') {
+            <button class="gho-btn gho-btn-filled" (click)="editSummary()">
+                <gho-icon>edit</gho-icon>
+                Edit
+            </button>
+            }
+            @if (summaryMode === 'edit') {
+            <button class="gho-btn gho-btn-outline cancel-header-btn" (click)="cancelEdit()" [disabled]="saving">
+                Cancel
+            </button>
+            }
+        </div>
+    </div>
+    @if (loading) {
+    <div class="loading-state">
+        <span class="loader"></span>
+        <span>Loading discharge summary...</span>
+    </div>
+    } @else if (summaryMode === 'empty') {
+    <div class="empty-state">
+        <div class="empty-icon">
+            <gho-icon>description</gho-icon>
+        </div>
+        <h3>Discharge Summary Not Added</h3>
+        <p>
+            No discharge summary has been created for this admission yet.
+            Click Add Summary to create one.
+        </p>
+        @if (userRole === 'D' && !hasSummary && summaryMode === 'empty') {
+        <button class="gho-btn gho-btn-filled" (click)="addSummary()">
+            <gho-icon>add</gho-icon>
+            Add Discharge Summary
+        </button>
+        }
+    </div>
+    } @else if (summaryMode === 'view' && summaryData) {
+    <div class="summary-view">
+        <div class="form-section">
+            <div class="discharge-details-grid">
+                <div class="view-fact">
+                    <div class="view-label">Discharge Date</div>
+                    <div class="view-value">
+                        {{ summaryData.DischargeDate ? (summaryData.DischargeDate | date: 'dd MMM yyyy') : '—' }}
+                    </div>
+                </div>
+                <div class="view-fact">
+                    <div class="view-label">Discharge Type</div>
+                    <div class="view-value">
+                        {{ getDischargeTypeLabel(summaryData.DischargeType) || '—' }}
+                    </div>
+                </div>
+                <div class="view-fact">
+                    <div class="view-label">Discharge Condition</div>
+                    <div class="view-value">
+                        @if (summaryData.DischargeCondition) {
+                        <span class="view-chip" [class]="conditionClass(summaryData.DischargeCondition)">
+                            {{ summaryData.DischargeCondition }}
+                        </span>
+                        } @else {
+                        —
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="form-section">
+            <div class="section-heading">
+                <gho-icon>medical_information</gho-icon>
+                <span>Clinical Information</span>
+            </div>
+            <div class="clinical-layout">
+                <div class="clinical-main">
+
+                    <div class="view-card">
+                        <div class="view-label">Discharge Summary</div>
+                        <p class="view-text">{{ summaryData.Summary || '—' }}</p>
+                    </div>
+                    <div class="view-card">
+                        <div class="view-label">Hospital Course</div>
+                        <p class="view-text">{{ summaryData.HospitalCourse || '—' }}</p>
+                    </div>
+                    <div class="view-card">
+                        <div class="view-label">Treatment Given</div>
+                        <p class="view-text">{{ summaryData.TreatmentGiven || '—' }}</p>
+                    </div>
+                </div>
+                <div class="clinical-side">
+                    <div class="view-card">
+                        <div class="view-label">Discharge Diagnosis</div>
+                        <p class="view-text">{{ summaryData.DischargeDiagnosis || '—' }}</p>
+                    </div>
+                    <div class="view-card">
+                        <div class="view-label">Procedures</div>
+                        @if (toList(summaryData.Procedures).length) {
+                        <ul class="view-list">
+                            @for (item of toList(summaryData.Procedures); track $index) {
+                            <li>{{ item }}</li>
+                            }
+                        </ul>
+                        } @else {
+                        <p class="view-text">—</p>
+                        }
+                    </div>
+                    <div class="view-card">
+                        <div class="view-label">Discharge Medications</div>
+                        @if (toList(summaryData.DischargeMedications).length) {
+                        <ul class="view-list">
+                            @for (item of toList(summaryData.DischargeMedications); track $index) {
+                            <li>{{ item }}</li>
+                            }
+                        </ul>
+                        } @else {
+                        <p class="view-text">—</p>
+                        }
+                    </div>
+                    <div class="view-card">
+                        <div class="view-label">Follow-up Instructions</div>
+                        @if (toList(summaryData.FollowUpInstructions).length) {
+                        <ul class="view-list">
+                            @for (item of toList(summaryData.FollowUpInstructions); track $index) {
+                            <li>{{ item }}</li>
+                            }
+                        </ul>
+                        } @else {
+                        <p class="view-text">—</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    } @else {
+    <form [formGroup]="summaryForm" class="summary-form">
+        <div class="form-section">
+            <div class="section-heading">
+                <gho-icon>event_available</gho-icon>
+                <span>Discharge Details</span>
+            </div>
+            <div class="discharge-details-grid">
+                <div class="gho-field">
+                    <span class="gho-field-label">Discharge Date</span>
+                    <gho-date-input label="Discharge date" placeholder="Select discharge date" formControlName="dischargeDate" />
+                </div>
+                <label class="gho-field">
+                    <span class="gho-field-label">Discharge Type</span>
+                    <select class="gho-control" formControlName="dischargeType"><option [ngValue]="null" disabled hidden>Select discharge type</option>
+                        @for (type of dischargeTypeOptions; track type.id) {
+                        <option [ngValue]="type.id">
+                            {{ type.label }}
+                        </option>
+                        }
+                    </select>
+                </label>
+                <label class="gho-field">
+                    <span class="gho-field-label">Discharge Condition</span>
+                    <select class="gho-control" formControlName="dischargeCondition"><option [ngValue]="null" disabled hidden>Select patient's condition</option>
+                        @for (
+                        condition of dischargeConditionOptions;
+                        track condition.value
+                        ) {
+                        <option [ngValue]="condition.value">
+                            {{ condition.label }}
+                        </option>
+                        }
+                    </select>
+                </label>
+            </div>
+        </div>
+        <div class="form-section">
+            <div class="section-heading">
+                <gho-icon>medical_information</gho-icon>
+                <span>Clinical Information</span>
+            </div>
+            <div class="clinical-layout">
+                <div class="clinical-main">
+                    <label class="gho-field full-width">
+                        <span class="gho-field-label">Discharge Summary</span>
+                        <textarea class="gho-control" rows="5" formControlName="summary"
+                            placeholder="Enter the overall discharge summary">
+              </textarea>
+                        @if (
+                        summaryForm.get('summary')?.hasError('required') &&
+                        summaryForm.get('summary')?.touched
+                        ) {
+                        <span class="gho-error">
+                            Discharge summary is required
+                        </span>
+                        }
+                    </label>
+                    <label class="gho-field full-width">
+                        <span class="gho-field-label">Hospital Course</span>
+                        <textarea class="gho-control" rows="4" formControlName="hospitalCourse"
+                            placeholder="Describe the patient's progress during hospitalization">
+              </textarea>
+                    </label>
+                    <label class="gho-field full-width">
+                        <span class="gho-field-label">Treatment Given</span>
+                        <textarea class="gho-control" rows="4" formControlName="treatmentGiven"
+                            placeholder="Describe the treatment provided">
+              </textarea>
+                    </label>
+                </div>
+                <div class="clinical-side">
+                    <label class="gho-field full-width">
+                        <span class="gho-field-label">Discharge Diagnosis</span>
+                        <textarea class="gho-control" rows="3" formControlName="dischargeDiagnosis"
+                            placeholder="Enter final diagnosis">
+              </textarea>
+                    </label>
+                    <label class="gho-field full-width">
+                        <span class="gho-field-label">Procedures</span>
+                        <textarea class="gho-control" rows="3" formControlName="procedures"
+                            placeholder="Enter procedures performed (one per line)">
+              </textarea>
+                    </label>
+                    <label class="gho-field full-width">
+                        <span class="gho-field-label">Discharge Medications</span>
+                        <textarea class="gho-control" rows="4" formControlName="dischargeMedications"
+                            placeholder="Enter prescribed medications (one per line)">
+              </textarea>
+                    </label>
+                    <label class="gho-field full-width">
+                        <span class="gho-field-label">Follow-up Instructions</span>
+
+                        <textarea class="gho-control" rows="3" formControlName="followUpInstructions"
+                            placeholder="Enter follow-up instructions (one per line)">
+              </textarea>
+                    </label>
+                </div>
+            </div>
+        </div>
+        @if (summaryMode === 'edit') {
+        <div class="form-footer">
+            <button class="gho-btn gho-btn-outline cancel-btn" type="button" (click)="cancelEdit()" [disabled]="saving">
+                Cancel
+            </button>
+            <button class="gho-btn gho-btn-filled primary-btn save-btn" type="button" (click)="saveSummary()"
+                [disabled]="saving || loading">
+                @if (saving) {
+                <span class="button-loader"></span>
+                Saving...
+                } @else {
+                {{ hasSummary ? 'Update Summary' : 'Save Summary' }}
+                }
+            </button>
+        </div>
+        }
+    </form>
+    }
+</div>
+
+
+
+<div class="azure-blade-xl" [class.open]="isDischargeBladeOpen">
+
+    <div class="azure-header edit-header">
+        <div class="header-title">
+            <gho-icon>logout</gho-icon>
+            <span class="gho-label">Discharge Patient</span>
+        </div>
+
+        <div class="header-actions">
+
+            <button type="button" class="discharge-action-btn" (click)="confirmDischarge()"
+                [disabled]="loading || saving">
+                <gho-icon>logout</gho-icon>
+                Discharge
+            </button>
+
+            <button type="button" class="print-header-btn" (click)="dischargePrint.print()">
+                <gho-icon>print</gho-icon>
+                Print
+            </button>
+
+            <button type="button" class="blade-close-btn" (click)="closeDischargeBlade()">
+                <gho-icon>close</gho-icon>
+            </button>
+
+        </div>
+    </div>
+
+    <div class="azure-blade-content">
+        <app-patient-discharge-print #dischargePrint [patientDetails]="patientDetails"
+            [admissionDetails]="admissionDetails" [summaryData]="summaryData">
+        </app-patient-discharge-print>
+    </div>
+
+</div>

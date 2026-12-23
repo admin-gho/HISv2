@@ -1,0 +1,87 @@
+<div class="day">
+
+  @if (loading) {
+  <!-- Loading -->
+  <div class="day-state" role="status">
+    <gho-spinner [diameter]="40"></gho-spinner>
+    <span>{{ loadingmsg }}</span>
+  </div>
+  }
+
+  @else if (slots.length && drs.length) {
+  <div class="day-scroll">
+    <table class="day-table">
+
+      <!-- Doctor header -->
+      <thead>
+        <tr>
+          <th scope="col" class="day-corner" [title]="selecteddate">
+            <span class="visually-hidden">Time</span>
+          </th>
+
+          @for (doc of drs; track doc['dr']) {
+          <th scope="col" class="day-doc">
+            <span class="day-doc__inner">
+              <span class="day-doc__avatar" [style.background]="doc['color'] || null" [class.has-color]="!!doc['color']"
+                aria-hidden="true">
+                {{ (doc['drname'] || '?').charAt(0) }}
+              </span>
+              <span class="day-doc__name">{{ doc['drname'] }}</span>
+            </span>
+          </th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (slot of slots; track slot['slot']) {
+        <tr>
+
+          <!-- Time column -->
+          <th scope="row" class="day-time">{{ slot['slot'] }}</th>
+
+          @for (doc of drs; track doc['dr']) {
+
+          @let apptsForDoc = filterByDrAndScheduleId(doc['dr'], slot['Tfrom'], slot['Tto']);
+          @let isAvailable = existsInSchedule(doc['dr'], slot['Tfrom']) === 1;
+
+          <td class="day-cell" [class.is-available]="isAvailable">
+            <div class="day-cell__stack">
+
+              <!-- Booked appointments -->
+              @for (apts of apptsForDoc; track apts['ID']) {
+              <button type="button" class="day-appt" title="Open appointment" (click)="onAppointmentRowClick(apts)">
+                <i class="day-appt__dot" [style.background]="doc['color'] || null" aria-hidden="true"></i>
+                <span class="day-appt__name">{{ apts['Patient'] }}</span>
+              </button>
+              }
+
+              @if (apptsForDoc.length === 0 && isAvailable) {
+              <span class="day-free">Available</span>
+              }
+
+            </div>
+          </td>
+          }
+
+        </tr>
+        }
+      </tbody>
+
+    </table>
+  </div>
+
+  <div class="day-legend">
+    <span><i class="day-legend__swatch day-legend__swatch--booked"></i>Booked</span>
+    <span><i class="day-legend__swatch day-legend__swatch--free"></i>Available</span>
+  </div>
+  }
+
+  @else {
+  <div class="day-state">
+    <gho-icon>event_busy</gho-icon>
+    <span>No doctors to display.</span>
+  </div>
+  }
+
+</div>

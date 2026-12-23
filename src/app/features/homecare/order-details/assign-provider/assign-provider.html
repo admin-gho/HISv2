@@ -1,0 +1,132 @@
+
+<div class="assign-provider">
+
+  <div class="assign-provider__header">
+    <div class="header-text">
+      <h3 class="title">
+        Assign Provider
+      </h3>
+
+      <p class="subtitle">
+        Select an available provider for this booking
+      </p>
+    </div>
+  </div>
+
+  <!-- Provider List -->
+  <div class="provider-list">
+
+    @for (provider of providers; track provider.id) {
+
+      <button
+        type="button"
+        class="provider-card"
+        [class.selected]="selectedProviderId === provider.id"
+        (click)="selectProvider(provider)">
+        <div
+          class="provider-radio"
+          [class.active]="selectedProviderId === provider.id">
+          <span class="provider-radio__inner"></span>
+        </div>
+        <div class="avatar-wrapper">
+          @if (provider.image) {
+            <img
+              class="provider-avatar"
+              [src]="provider.image"
+              [alt]="provider.name"
+              loading="lazy">
+          } @else {
+            <div class="provider-avatar provider-avatar--initials">
+              {{ getInitials(provider.name) }}
+            </div>
+          }
+        </div>
+        <div class="provider-info">
+
+          <span
+            class="provider-name"
+            [title]="provider.name">
+
+            {{ provider.name }}
+
+          </span>
+
+          <span class="provider-id">
+            ID: {{ provider.id }}
+          </span>
+
+        </div>
+        @if (selectedProviderId === provider.id) {
+
+          <div class="selected-badge">
+
+            <gho-icon class="selected-icon">
+              check
+            </gho-icon>
+
+            <span class="selected-text">
+              Selected
+            </span>
+
+          </div>
+
+        }
+
+      </button>
+
+    } @empty {
+      <div class="empty-providers">
+        <div class="empty-icon-wrapper">
+          <gho-icon>
+            person_off
+          </gho-icon>
+
+        </div>
+
+        <div class="empty-text">
+
+          <p class="empty-title">
+            No providers available
+          </p>
+
+          <p class="empty-subtitle">
+            Check back later or refresh the list
+          </p>
+
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+  <div class="assign-provider__actions">
+    <button
+      type="button"
+      class="action-btn action-btn-danger"
+      (click)="onDecline()">
+      <gho-icon>
+        close
+      </gho-icon>
+      Decline
+    </button>
+
+    <button
+      type="button"
+      class="action-btn "
+      [disabled]="!selectedProviderId"
+      (click)="onAssign()">
+
+      <gho-icon>
+        check
+      </gho-icon>
+
+      Assign & Confirm
+
+    </button>
+
+  </div>
+
+</div>
+

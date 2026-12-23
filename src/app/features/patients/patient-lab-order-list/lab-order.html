@@ -1,0 +1,63 @@
+
+
+
+<div class="gridmd">
+  @for (order of pagedItems; track order.ID) {
+  <section class="gho-card" style="
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+      ">
+    <div>
+      <div>
+        <table class="full-width">
+          <tr>
+            <td><gho-icon class="iconsm"> calendar_month </gho-icon></td>
+            <td class="nowrap tiledata">{{ order.Date }}</td>
+            <td class="nowrap tilelabel right">{{ order.Tests.length }} Tests</td>
+          </tr>
+          <tr>
+            <td colspan="3" class="bb">{{ order.Doctor }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    <div style="padding-bottom: 10px">
+      @for (test of order.expanded ? order.Tests : order.Tests.slice(0, 3); track test.Name) {
+      <button type="button" class="gho-menu-item" (click)="open(test)">
+        <span style="flex: 1">{{ test.Name }}</span>
+        <gho-icon>chevron_right</gho-icon>
+      </button>
+      }
+    </div>
+    <!-- Expand Button -->
+    @if (order.Tests.length > 3) {
+    <div (click)="toggleExpand(order)" style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            border-top: 1px solid #ececec;
+            color: #2563eb;
+            font-size: 12px;
+            cursor: pointer;
+          ">
+      <span>
+        {{ order.expanded ? 'Show Less' : 'View All ' + order.Tests.length + ' Tests' }}
+      </span>
+
+      <gho-icon style="font-size: 16px; width: 16px; height: 16px">
+        {{ order.expanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
+      </gho-icon>
+    </div>
+    }
+  </section>
+  }
+</div>
+
+<gho-pager [length]="ds.length" [pageIndex]="pageIndex" [pageSize]="pageSize" [pageSizeOptions]="[5, 10, 25, 50]"
+  (page)="pageChanged($event)" />

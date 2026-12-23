@@ -1,0 +1,144 @@
+@if (data?.length) {
+
+<div class="print-actions">
+
+  <button class="print-btn" type="button" (click)="downloadPdf()" [disabled]="isPdfLoading">
+
+    <gho-icon [class.loading-icon]="isPdfLoading">
+      {{ isPdfLoading ? 'sync' : 'download' }}
+    </gho-icon>
+
+    {{ isPdfLoading ? 'Generating PDF...' : 'Download PDF' }}
+
+  </button>
+
+  <button class="print-btn secondary" type="button" (click)="printSummary()">
+    <gho-icon>print</gho-icon>
+    Print
+  </button>
+  <button class="print-btn secondary" type="button" (click)="openShare()">
+    <gho-icon>share</gho-icon>
+  </button>
+
+</div>
+
+<div class="report-container">
+  <div class="report-card lab-report-card">
+    <div class="report-header">
+      <div class="info-item">
+        <div class="label">Patient</div>
+        <div class="value">
+          {{ data[0]?.Patient || '-' }}
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Doctor</div>
+        <div class="value">
+          {{ data[0]?.Doctor || '-' }}
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Report Date</div>
+        <div class="value">
+          {{ data[0]?.CreatedAt | date:'dd MMM yyyy hh:mm a' }}
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Report Number</div>
+        <div class="value">
+          {{ data[0]?.ID || '-' }}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Lab Results -->
+
+    <div class="table-wrapper">
+
+      <table class="report-table">
+
+        <thead>
+          <tr>
+            <th class="left">Test Name</th>
+            <th class="center">Result</th>
+            <th class="center">Unit</th>
+            <th class="left">Normal Range</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (
+          category of data[0]?.Categories || [];
+          track $index
+          ) {
+
+          <tr class="category-row">
+            <td colspan="4">
+              {{ category.Test }}
+            </td>
+          </tr>
+
+          @for (
+          result of category.Results || [];
+          track $index
+          ) {
+
+          <tr>
+
+            <td>
+              {{ result.TestName }}
+            </td>
+
+            <td class="result-value">
+              {{ result.Result }}
+            </td>
+
+            <td class="center">
+              {{ result.Unit }}
+            </td>
+
+            <td class="normal-value">
+              {{ result.NormalValues }}
+            </td>
+
+          </tr>
+
+          }
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
+
+} @else {
+
+<div class="empty-report">
+  No lab report details available.
+</div>
+
+}
+@if (isShareLabOrder) {
+<div class="azure-blade-xl open">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Share Lab Order</span>
+
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isShareLabOrder = false"><gho-icon>close</gho-icon></button>
+  </div>
+
+  <div class="blade-content">
+    <share></share>
+  </div>
+</div>
+}

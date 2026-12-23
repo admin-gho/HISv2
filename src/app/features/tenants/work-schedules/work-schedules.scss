@@ -1,0 +1,66 @@
+.ws { display: flex; flex-direction: column; gap: 16px; color: #14263a; }
+
+/* ---------- weekly total ---------- */
+.ws-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.ws-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.ws-total strong { font-size: 20px; }
+.ws-total span { color: #44586d; }
+.ws-head .g-btn.primary { background: #0b5cad; border-color: #0b5cad; color: #fff; }
+.ws-head .g-btn.primary:hover { background: #0b4f96; }
+
+/* ---------- overlap warning ---------- */
+.ws-alert {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8px 8px 16px;
+  border: 1px solid #efc983; border-radius: 10px; background: #fff4e0; color: #5c3a00;
+
+  p { flex: 1 1 320px; margin: 0; }
+  button { height: 38px; padding: 0 14px; border: 1px solid #c99a45; border-radius: 8px; background: #fff; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { background: #fffaf0; }
+}
+
+/* ---------- week: days off are narrower ---------- */
+.ws-week { display: flex; gap: 10px; overflow-x: auto; }
+.ws-day { flex: 1 1 188px; min-width: 188px; min-height: 320px; box-sizing: border-box; padding: 8px; border: 1px solid #e3e9ef; border-radius: 12px; background: #f4f7fa; }
+.ws-day.off { flex: 0.4 1 96px; min-width: 96px; background: #fafbfc; }
+.ws-day.today { border: 2px solid #0b5cad; padding: 7px; }
+
+.ws-day-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 6px 6px; }
+.ws-day-name { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.ws-day-name em { padding: 1px 8px; border-radius: 99px; background: #0b5cad; color: #fff; font-size: 11px; font-style: normal; }
+.ws-day-hours { font-size: 13px; color: #52667a; }
+
+.ws-add { display: grid; place-items: center; width: 36px; height: 36px; flex: none; padding: 0; border: 0; border-radius: 8px; background: none; color: #0b4f96; cursor: pointer; }
+.ws-add:hover:not(:disabled) { background: #e6f0fa; }
+.ws-add:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------- shift cards ---------- */
+.ws-shifts { display: flex; flex-direction: column; gap: 8px; }
+.ws-shift { position: relative; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); }
+.ws-shift[data-tone='grey']   { --bg: #ffffff; --line: #ccd6e0; --ink: #44586d; }
+.ws-shift[data-tone='teal']   { --bg: #e2f4f6; --line: #b3dce1; --ink: #0b5b66; }
+.ws-shift[data-tone='green']  { --bg: #e5f5ec; --line: #b9dfca; --ink: #0d6039; }
+.ws-shift[data-tone='pink']   { --bg: #fcebef; --line: #f0c6d1; --ink: #98234a; }
+.ws-shift[data-tone='blue']   { --bg: #e8effc; --line: #c3d4f5; --ink: #1f49a3; }
+.ws-shift[data-tone='purple'] { --bg: #f1ecfb; --line: #d8cbf3; --ink: #55309c; }
+.ws-shift[data-tone='warn']   { --bg: #fff4e0; --line: #d99a2b; --ink: #5c3a00; }
+
+.ws-shift-main { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 9px 11px; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.ws-cat { display: flex; justify-content: space-between; gap: 8px; color: #44586d; }
+.ws-cat strong { font-weight: 600; color: var(--ink); }
+.ws-time { font-variant-numeric: tabular-nums; }
+.ws-warn { font-weight: 600; color: #7a4a00; }
+
+/* delete: appears on hover or keyboard focus, second click confirms */
+.ws-del { position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: var(--bg); color: #52667a; cursor: pointer; opacity: 0; }
+.ws-del gho-icon { width: 16px; height: 16px; font-size: 16px; }
+.ws-shift:hover .ws-del, .ws-del:focus-visible, .ws-shift.confirm .ws-del { opacity: 1; }
+.ws-del:hover { background: #fee4e2; color: #b42318; }
+.ws-shift.confirm .ws-del { padding: 0 8px; background: #d92d20; color: #fff; font-size: 12px; font-weight: 600; }
+@media (hover: none) { .ws-del { opacity: 1; } }
+
+/* ---------- narrow: days as rows ---------- */
+@media (max-width: 1100px) {
+  .ws-week { flex-direction: column; }
+  .ws-day, .ws-day.off { flex: none; min-width: 0; min-height: 0; }
+  .ws-shifts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+}

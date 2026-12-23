@@ -1,0 +1,14 @@
+@for (order of pagedItems; track order.ID) {
+  <details class="azure-card" name="lab-orders">
+    <summary>
+      <span class="date-text">{{ order.Date | date: 'dd/MM/yy' }}</span>
+      <span class="info-title">{{ order.Doctor }}</span>
+    </summary>
+    @for (test of order.Tests; track test.ID) {
+      <button type="button" class="test-item" (click)="open(test)">
+        <span class="test-name">{{ test.Name }}</span>
+        <gho-icon class="arrow">chevron_right</gho-icon>
+      </button>
+    }
+  </details>
+}

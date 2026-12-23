@@ -1,0 +1,39 @@
+:host { display: block; }
+
+.mb {
+  --tone: #0078d4; --soft: #e5f2fc;
+  display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-height: calc(100dvh - 32px); overflow: hidden;
+  border-radius: 14px; background: #fff; color: #17324d; box-shadow: 0 24px 60px rgba(0, 40, 80, .3); font: 14px/1.5 'Inter', system-ui, sans-serif;
+  &[data-type='success'] { --tone: #15803d; --soft: #dcfce7; }
+  &[data-type='warning'] { --tone: #b45309; --soft: #fef3c7; }
+  &[data-type='error'] { --tone: #b42318; --soft: #fee4e2; }
+}
+
+.mb-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; padding: 10px 10px 10px 20px; background: #f0f8ff; border-bottom: 1px solid #d5e8f8; }
+.mb-logo { display: block; width: auto; height: 44px; max-width: 200px; object-fit: contain; object-position: left; }
+.mb-x {
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #47617a; cursor: pointer;
+  &:hover { background: #dbeeff; }
+}
+
+.mb-body { display: flex; gap: 16px; flex: 1 1 auto; min-height: 0; padding: 22px 20px; overflow: auto; }
+.mb-ic {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--soft); color: var(--tone);
+  gho-icon { font-size: 26px; }
+}
+.mb-text { flex: 1; min-width: 0; overflow-wrap: anywhere;
+  h2 { margin: 0 0 4px; font-size: 17px; font-weight: 650; line-height: 1.35; color: #0f3650; } }
+.mb-msg { color: #3b5268; }
+.mb-msg.plain { white-space: pre-line; }
+
+.mb-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; flex: none; padding: 12px 20px 18px; }
+.mb-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 104px; min-height: 44px; padding: 0 20px;
+  border: 1px solid transparent; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer;
+  &:disabled { opacity: .65; cursor: default; }
+  &.ok { background: #005a9e; color: #fff; &:hover:not(:disabled) { background: #003b73; } }
+  &.cancel { background: #fff; border-color: #b9cfe2; color: #17324d; &:hover:not(:disabled) { background: #f0f8ff; } }
+}
+.mb-x:focus-visible, .mb-btn:focus-visible { outline: 3px solid #53a9e8; outline-offset: 2px; }
+
+@media (max-width: 480px) { .mb-btn { flex: 1 1 120px; } }

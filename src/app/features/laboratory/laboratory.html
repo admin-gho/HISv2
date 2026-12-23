@@ -1,0 +1,84 @@
+<div class="page">
+  <gho-tabs class="azure-tabsx" [(selectedIndex)]="idx">
+    <gho-tab label="Orders">
+      <lab-schedule (rowclicked)="vieworderDetails($event)" (addlaborder)="addLaborder()"
+        (addradiologyorder)="addRadiologyOrder()">
+      </lab-schedule>
+    </gho-tab>
+    <gho-tab label="Detail" [disabled]="laborderid=='0'">
+      <laboratory-order-details [labOrderID]="laborderid"></laboratory-order-details>
+    </gho-tab>
+  </gho-tabs>
+</div>
+
+<div class="azure-blade-xl" [class.open]="islaborder">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Lab Order</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="islaborder = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <div class="azure-card"></div>
+  </div>
+</div>
+
+@if (islabtest) {
+<div class="azure-blade-xl" [class.open]="islabtest">
+  <div class="azure-header edit-header">
+    <span class="gho-label"> Lab Order Details </span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="islabtest = false"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+
+    <laboratory-order-details [labOrderID]="laborderid"></laboratory-order-details>
+  </div>
+</div>
+}
+
+@if (isaddorder) {
+<div class="azure-blade-xl" [class.open]="isaddorder">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Lab Order</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeAddOrder()"><gho-icon>close</gho-icon></button>
+  </div>
+
+  <div class="blade-content">
+    <lab-order [handle]="handle" [showOrderTabs]="true" (close)="closeAddOrder()">
+    </lab-order>
+  </div>
+</div>
+}
+
+@if (isaddRadiologyorder) {
+<div class="azure-blade-xl" [class.open]="isaddRadiologyorder">
+  <div class="azure-header edit-header">
+    <span class="gho-label">Radiology Order</span>
+    <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closeRadiologyOrder()"><gho-icon>close</gho-icon></button>
+  </div>
+  <div class="blade-content">
+    <gho-tabs>
+      <gho-tab>
+        <ng-template ghoTabLabel>
+          <gho-icon>local_hospital</gho-icon>
+          &nbsp;Hospital Radiology
+        </ng-template>
+
+        <div class="tab-body">
+          <radiology-booking [handle]="radiologyOrderHandle" [showOrderTabs]="false" (close)="closeRadiologyOrder()">
+          </radiology-booking>
+        </div>
+      </gho-tab>
+
+      <gho-tab>
+        <ng-template ghoTabLabel>
+          <gho-icon>science</gho-icon>
+          &nbsp;Referral Radiology
+        </ng-template>
+        <div class="tab-body">
+          <external-radiology-test (closeOrder)="closeRadiologyOrder()">
+          </external-radiology-test>
+        </div>
+      </gho-tab>
+    </gho-tabs>
+  </div>
+</div>
+}

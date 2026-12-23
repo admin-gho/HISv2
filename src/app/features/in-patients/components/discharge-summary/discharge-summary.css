@@ -1,0 +1,708 @@
+/* =========================================
+   DISCHARGE SUMMARY CARD
+========================================= */
+
+.discharge-summary-card {
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* =========================================
+   COMMON HEADER
+========================================= */
+
+.azure-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e8edf2;
+  background: #fff;
+  width: 100%;
+  gap: 12px;
+}
+
+.header-content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.header-title,
+.header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.header-title {
+  gap: 10px;
+}
+
+.header-title gho-icon {
+  color: #2D4680;
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.subtitle {
+  color: #263746;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.header-actions {
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* =========================================
+   PRIMARY BUTTON
+========================================= */
+
+.primary-btn {
+  background: #2D4680 !important;
+  color: #fff !important;
+  border-radius: 6px !important;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 38px;
+  box-shadow: none !important;
+}
+
+.primary-btn gho-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
+}
+
+/* =========================================
+   CANCEL BUTTON
+========================================= */
+
+.cancel-header-btn,
+.cancel-btn {
+  color: #526273 !important;
+  border-color: #d8e0e8 !important;
+  border-radius: 6px !important;
+  font-size: 13px;
+  min-height: 38px;
+}
+
+/* =========================================
+   SUMMARY FORM
+========================================= */
+
+.summary-form {
+  padding: 20px;
+}
+
+.form-section {
+  margin-bottom: 24px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 12px;
+  margin-bottom: 17px;
+  border-bottom: 1px solid #edf0f3;
+  color: #344657;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.section-heading gho-icon {
+  color: #2D4680;
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+}
+
+/* =========================================
+   DISCHARGE DETAILS GRID
+========================================= */
+
+.discharge-details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gho-field {
+  width: 100%;
+}
+
+.full-width {
+  width: 100%;
+}
+
+/* =========================================
+   CLINICAL INFORMATION - 60 / 40
+========================================= */
+
+.clinical-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.clinical-main,
+.clinical-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.clinical-main .gho-field,
+.clinical-side .gho-field {
+  margin-top: 10px;
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+/* =========================================
+   FORM FOOTER
+========================================= */
+
+.form-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding-top: 18px;
+  margin-top: 8px;
+  border-top: 1px solid #e8edf2;
+}
+
+.save-btn {
+  min-width: 145px;
+}
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.empty-state {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 20px;
+  text-align: center;
+}
+
+.empty-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #eef2fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.empty-icon gho-icon {
+  color: #2D4680;
+  font-size: 30px;
+  width: 30px;
+  height: 30px;
+}
+
+.empty-state h3 {
+  margin: 0 0 8px;
+  color: #263746;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.empty-state p {
+  max-width: 420px;
+  margin: 0 0 20px;
+  color: #84919e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   LOADING STATE
+========================================= */
+
+.loading-state {
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #748394;
+  font-size: 13px;
+}
+
+.loader,
+.button-loader {
+  display: inline-block;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.loader {
+  width: 17px;
+  height: 17px;
+  border: 2px solid #dce3f1;
+  border-top-color: #2D4680;
+}
+
+.button-loader {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #ffffff70;
+  border-top-color: #fff;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   ANGULAR MATERIAL STYLING
+========================================= */
+
+:host ::ng-deep .summary-form .gho-field {
+  font-size: 13px;
+}
+
+:host ::ng-deep .summary-form .gho-control:disabled {
+  color: #475569;
+  -webkit-text-fill-color: #475569;
+}
+
+/* =========================================
+   SUMMARY VIEW
+========================================= */
+
+.summary-view {
+  display: block;
+}
+
+.view-fact,
+.view-card {
+  margin-top: 6px;
+  border: 1px solid #dbe6f3;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.view-fact {
+  padding: 12px 18px;
+}
+
+.view-card {
+  padding: 16px 20px;
+}
+
+.view-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7686;
+  margin-bottom: 6px;
+}
+
+.view-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1f2a3a;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.view-text {
+  margin: 0;
+  font-size: 14px;
+  color: #1f2a3a;
+  line-height: 1.55;
+  white-space: pre-line;
+  max-width: 70ch;
+}
+
+.view-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #1f2a3a;
+  line-height: 1.55;
+  font-size: 14px;
+}
+
+.view-list li+li {
+  margin-top: 4px;
+}
+
+/* =========================================
+   DISCHARGE CONDITION CHIPS
+========================================= */
+
+.view-chip {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.chip-good {
+  background: #e8f5ee;
+  color: #17683f;
+}
+
+.chip-warn {
+  background: #fff4e0;
+  color: #8a5400;
+}
+
+.chip-critical {
+  background: #fde8e8;
+  color: #a12020;
+}
+
+.chip-neutral {
+  background: #eef1f6;
+  color: #4a5568;
+}
+
+/* =========================================
+   SUMMARY HEADER ACTIONS
+========================================= */
+
+.discharge-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    gho-icon {
+      width: 17px;
+      height: 17px;
+      font-size: 17px;
+      line-height: 17px;
+    }
+  }
+}
+
+/* Discharge button */
+.discharge-action-btn {
+  color: #fff;
+  background: #c62828;
+  border: 1px solid #c62828;
+
+  &:hover {
+    background: #a91f1f;
+    border-color: #a91f1f;
+    box-shadow: 0 2px 6px rgba(198, 40, 40, 0.2);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Print button in summary header */
+.print-action-btn {
+  color: #005a9e;
+  background: #fff;
+  border: 1px solid #b8d5ec;
+
+  &:hover {
+    background: #eaf5ff;
+    border-color: #0078d4;
+  }
+}
+
+/* =========================================
+   DISCHARGE PATIENT BLADE
+========================================= */
+
+.azure-header.edit-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e8edf2;
+  background: #fff;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.azure-header.edit-header .header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.azure-header.edit-header .header-title .gho-label {
+  color: #263746;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Blade header buttons alignment */
+.azure-header.edit-header .header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Common blade button styling */
+.azure-header.edit-header .header-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  gho-icon {
+    width: 17px;
+    height: 17px;
+    font-size: 17px;
+    line-height: 17px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+
+/* =========================================
+   BLADE DISCHARGE BUTTON
+========================================= */
+
+.azure-header.edit-header .discharge-action-btn {
+  color: #fff;
+  background: #c62828;
+  border: 1px solid #c62828;
+
+  &:hover:not(:disabled) {
+    background: #a91f1f;
+    border-color: #a91f1f;
+    box-shadow: 0 2px 6px rgba(198, 40, 40, 0.18);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #c62828;
+    outline-offset: 2px;
+  }
+}
+
+/* =========================================
+   BLADE PRINT BUTTON
+========================================= */
+
+.azure-header.edit-header .print-header-btn {
+  color: #2D4680;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+
+  &:hover:not(:disabled) {
+    background: #eef2fa;
+    border-color: #2D4680;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #2D4680;
+    outline-offset: 2px;
+  }
+}
+
+/* =========================================
+   BLADE CLOSE BUTTON
+========================================= */
+
+/* BLADE CLOSE BUTTON */
+.azure-header.edit-header .header-actions .blade-close-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
+
+  padding: 0 !important;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+
+  background: #fff !important;
+  color: #475569 !important;
+
+  cursor: pointer;
+
+  gho-icon {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px;
+
+    font-family: 'Material Icons' !important;
+    font-size: 20px !important;
+    font-weight: normal !important;
+    line-height: 20px !important;
+
+    color: #475569 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  &:hover {
+    background: #feecec !important;
+    border-color: #f3b6b2;
+
+    gho-icon {
+      color: #c62828 !important;
+    }
+  }
+}
+
+/* =========================================
+   BLADE CONTENT SCROLLING
+========================================= */
+
+.azure-blade-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #c3cfdd transparent;
+}
+
+.azure-blade-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.azure-blade-content::-webkit-scrollbar-thumb {
+  background: #c3cfdd;
+  border-radius: 10px;
+}
+
+.azure-blade-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 900px) {
+  .clinical-layout {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 700px) {
+  .azure-header:not(.edit-header) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .summary-form {
+    padding: 15px;
+  }
+
+  .discharge-details-grid {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 600px) {
+  .discharge-header-actions {
+    gap: 6px;
+
+    button {
+      padding: 0 9px;
+      font-size: 11px;
+    }
+  }
+
+  .azure-header.edit-header {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+
+  .azure-header.edit-header .header-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .azure-header.edit-header .header-actions button {
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .view-card {
+    padding: 13px 14px;
+  }
+
+  .view-fact {
+    padding: 10px 14px;
+  }
+}

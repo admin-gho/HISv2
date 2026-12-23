@@ -1,0 +1,1135 @@
+.telemedicine-container {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  background: #0f172a;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow:
+    0 4px 15px rgba(0, 0, 0, 0.12);
+}
+
+.telemedicine-call {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  background: #000000;
+  overflow: hidden;
+}
+
+.remote-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #111827;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.remote-video video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+.remote-video-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 14px;
+  background: #111827;
+  text-align: center;
+}
+
+.local-video {
+  position: absolute;
+  right: 20px;
+  bottom: 95px;
+  width: 210px;
+  height: 145px;
+  background: #1f2937;
+  border: 2px solid #ffffff;
+  border-radius: 10px;
+  overflow: hidden;
+  z-index: 50;
+  box-shadow:
+    0 4px 15px rgba(0, 0, 0, 0.35);
+}
+
+.local-video video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+.remote-label,
+.local-label {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 60;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.local-label {
+  left: 8px;
+  bottom: 8px;
+}
+
+.telemedicine-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  box-sizing: border-box;
+
+  background: linear-gradient(to bottom,
+      rgba(0, 0, 0, 0.75),
+      rgba(0, 0, 0, 0.25),
+      transparent);
+  color: #ffffff;
+}
+
+
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.connection-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+
+.connection-indicator span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow:
+    0 0 0 4px rgba(34, 197, 94, 0.18);
+}
+
+.header-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.header-title strong {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.header-title small {
+  color: #86efac;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.consultation-end-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+
+.consultation-end-info span {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.consultation-end-info strong {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.consultation-countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+}
+
+.consultation-countdown span {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.consultation-countdown strong {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.consultation-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow:
+    0 0 0 4px rgba(34, 197, 94, 0.2);
+}
+
+.connection-status {
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: rgba(34, 197, 94, 0.15);
+  color: #86efac;
+  font-size: 12px;
+}
+
+.live-consultation-timer {
+  position: absolute;
+  top: 60px;
+  right: 20px;
+  z-index: 75;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 12px;
+}
+
+.live-consultation-timer strong {
+  font-size: 14px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.live-timer-icon {
+  font-size: 14px;
+}
+
+.telemedicine-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 70px;
+  padding: 14px 20px;
+  box-sizing: border-box;
+  background: linear-gradient(to top,
+      rgba(0, 0, 0, 0.92),
+      rgba(0, 0, 0, 0.65),
+      transparent);
+}
+
+.call-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 80px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.9);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.call-control:hover {
+  background: rgba(51, 65, 85, 0.95);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.call-control:active {
+  transform: translateY(0);
+}
+
+.call-control.active {
+  background: rgba(127, 29, 29, 0.9);
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+.control-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.control-label {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.call-control.end-call {
+  margin-left: 8px;
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.call-control.end-call:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  transform: translateY(-1px);
+}
+
+.call-control.end-call:active {
+  transform: translateY(0);
+}
+
+.end-call-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.telemedicine-loading {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 30px;
+  color: #ffffff;
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 18px;
+  border: 4px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: telemedicine-spin 0.8s linear infinite;
+}
+
+@keyframes telemedicine-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.telemedicine-loading h3 {
+  margin: 0 0 5px;
+  color: #ffffff;
+  font-size: 17px;
+}
+
+.telemedicine-loading p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.joining-end-time,
+.joining-remaining-time {
+  margin-top: 10px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.joining-end-time strong,
+.joining-remaining-time strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.telemedicine-error {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 30px;
+  color: #ffffff;
+  text-align: center;
+}
+
+.error-icon {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 15px;
+  border-radius: 50%;
+  background: #7f1d1d;
+  color: #fecaca;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.telemedicine-error h3 {
+  margin: 0 0 7px;
+  color: #ffffff;
+  font-size: 17px;
+}
+
+.telemedicine-error p {
+  margin: 0 0 18px;
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.error-end-time {
+  margin-top: 8px !important;
+  color: #94a3b8 !important;
+}
+
+.error-end-time strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.retry-button {
+  padding: 9px 20px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: #ffffff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.retry-button:hover {
+  background: #1d4ed8;
+}
+
+
+.telemedicine-ready {
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 40px 24px;
+  background:
+    radial-gradient(circle at 50% 35%,
+      rgba(37, 99, 235, 0.12),
+      transparent 35%),
+    #0f172a;
+  color: #ffffff;
+  text-align: center;
+}
+
+
+.ready-icon {
+  width: 70px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.15);
+  border: 1px solid rgba(96, 165, 250, 0.25);
+  font-size: 30px;
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+
+.telemedicine-ready h2 {
+  margin: 0 0 10px;
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.telemedicine-ready>p {
+  margin: 0 0 24px;
+  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.appointment-time-info,
+.appointment-end-info,
+.appointment-remaining-info {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  text-align: left;
+}
+
+.appointment-time-info span,
+.appointment-end-info span,
+.appointment-remaining-info span {
+  color: #94a3b8;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.appointment-time-info strong,
+.appointment-end-info strong,
+.appointment-remaining-info strong {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+}
+
+
+.join-call-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  margin-top: 18px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    0 4px 12px rgba(37, 99, 235, 0.25);
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.join-call-button:hover {
+  background: #1d4ed8;
+  box-shadow:
+    0 6px 16px rgba(37, 99, 235, 0.35);
+  transform: translateY(-1px);
+}
+
+.join-call-button:active {
+  transform: translateY(0);
+}
+
+.join-call-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.button-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+
+.telemedicine-ready .minimize-button {
+  height: 44px;
+  margin-top: 10px;
+  padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.telemedicine-ready .minimize-button:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+.minimize-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.minimize-button:hover {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.minimize-button:active {
+  transform: scale(0.97);
+}
+
+.join-button span,
+.join-call-button span,
+.minimize-button span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.join-button:disabled,
+.join-call-button:disabled,
+.minimize-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.consultation-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 72px;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.footer-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(5px);
+}
+
+.footer-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 10px;
+}
+
+.footer-item strong {
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.telemedicine-ended {
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at 50% 35%,
+      rgba(255, 255, 255, 0.06),
+      transparent 35%),
+    #111827;
+  color: #ffffff;
+  text-align: center;
+  border-radius: 16px;
+}
+
+.telemedicine-ended .ended-icon {
+  width: 82px;
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.telemedicine-ended .ended-icon span {
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.telemedicine-ended h2 {
+  margin: 0 0 12px;
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.telemedicine-ended>p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.telemedicine-ended .ended-time {
+  margin-top: 10px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.telemedicine-ended .ended-time strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+
+.telemedicine-ended .minimize-button {
+  margin-top: 28px;
+  min-width: 120px;
+  height: 42px;
+  padding: 0 20px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.telemedicine-ended .minimize-button:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+.telemedicine-ended .minimize-button:active {
+  transform: translateY(0);
+}
+
+
+@media (max-width: 768px) {
+
+  .telemedicine-container {
+    height: 450px;
+  }
+
+  .telemedicine-call {
+    min-height: 450px;
+  }
+
+  .telemedicine-ready {
+    min-height: 450px;
+    padding: 30px 20px;
+  }
+
+  .local-video {
+    width: 150px;
+    height: 105px;
+    right: 12px;
+    bottom: 85px;
+  }
+
+  .telemedicine-controls {
+    gap: 6px;
+    padding: 10px;
+  }
+
+  .call-control {
+    min-width: auto;
+    padding: 8px 10px;
+  }
+
+  .control-label {
+    display: none;
+  }
+
+  .call-control.end-call {
+    margin-left: 4px;
+    padding: 9px 12px;
+  }
+
+  .live-consultation-timer {
+    right: 12px;
+    top: 55px;
+  }
+
+  .header-right {
+    gap: 6px;
+  }
+
+  .consultation-end-info {
+    padding: 6px 9px;
+  }
+
+  .consultation-countdown {
+    padding: 6px 9px;
+  }
+
+  .consultation-footer {
+    bottom: 70px;
+  }
+}
+
+@media (max-width: 600px) {
+  .telemedicine-container {
+    height: 420px;
+    border-radius: 10px;
+  }
+
+  .telemedicine-call {
+    min-height: 420px;
+  }
+
+  .telemedicine-ready {
+    min-height: 420px;
+    padding: 25px 16px;
+  }
+
+  .ready-icon {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 14px;
+    font-size: 26px;
+  }
+
+  .telemedicine-ready h2 {
+    font-size: 22px;
+  }
+
+  .telemedicine-ready>p {
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+
+  .appointment-time-info,
+  .appointment-end-info,
+  .appointment-remaining-info {
+    max-width: 340px;
+    padding: 10px 12px;
+  }
+
+  .appointment-time-info span,
+  .appointment-end-info span,
+  .appointment-remaining-info span {
+    font-size: 11px;
+  }
+
+  .appointment-time-info strong,
+  .appointment-end-info strong,
+  .appointment-remaining-info strong {
+    font-size: 11px;
+  }
+
+  .join-call-button {
+    width: 100%;
+    max-width: 340px;
+    margin-top: 12px;
+  }
+
+  .telemedicine-header {
+    padding: 12px 14px;
+  }
+
+  .header-left {
+    gap: 8px;
+  }
+
+  .header-title strong {
+    font-size: 13px;
+  }
+
+  .header-title small {
+    font-size: 10px;
+  }
+
+  .header-right {
+    gap: 5px;
+  }
+
+  .consultation-end-info {
+    display: none;
+  }
+
+  .consultation-countdown {
+    padding: 5px 8px;
+  }
+
+  .consultation-countdown span {
+    font-size: 9px;
+  }
+
+  .consultation-countdown strong {
+    font-size: 11px;
+  }
+
+  .local-video {
+    width: 125px;
+    height: 88px;
+    right: 10px;
+    bottom: 78px;
+    border-radius: 8px;
+  }
+
+  .local-label,
+  .remote-label {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  .telemedicine-controls {
+    min-height: 65px;
+    gap: 5px;
+    padding: 8px;
+  }
+
+  .call-control {
+    min-width: 42px;
+    min-height: 40px;
+    padding: 8px;
+  }
+
+  .control-label {
+    display: none;
+  }
+
+  .control-icon {
+    font-size: 16px;
+  }
+
+  .call-control.end-call {
+    margin-left: 3px;
+
+    min-width: 42px;
+
+    padding: 8px;
+  }
+
+  .end-call-icon {
+    font-size: 16px;
+  }
+
+  .live-consultation-timer {
+    top: 50px;
+    right: 10px;
+    padding: 6px 9px;
+  }
+
+  .live-consultation-timer strong {
+    font-size: 12px;
+  }
+
+  .consultation-footer {
+    bottom: 65px;
+
+    gap: 5px;
+  }
+
+  .footer-item {
+    padding: 5px 7px;
+
+    gap: 4px;
+  }
+
+  .footer-label {
+    font-size: 9px;
+  }
+
+  .footer-item strong {
+    font-size: 10px;
+  }
+
+  .telemedicine-ended {
+    min-height: 420px;
+
+    padding: 32px 20px;
+
+    border-radius: 12px;
+  }
+
+  .telemedicine-ended .ended-icon {
+    width: 70px;
+    height: 70px;
+
+    margin-bottom: 20px;
+  }
+
+  .telemedicine-ended .ended-icon span {
+    width: 46px;
+    height: 46px;
+
+    font-size: 24px;
+  }
+
+  .telemedicine-ended h2 {
+    font-size: 22px;
+  }
+
+  .telemedicine-ended>p {
+    font-size: 14px;
+  }
+}
+
+
+.telemedicine-info-loading {
+    width: 100%;
+    height: 100%;
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 30px;
+    background: #0f172a;
+    color: #ffffff;
+    text-align: center;
+}
+
+.telemedicine-info-loading .loading-spinner {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 20px;
+    border: 4px solid rgba(255, 255, 255, 0.15);
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: telemedicine-spin 0.8s linear infinite;
+}
+
+.telemedicine-info-loading h3 {
+    margin: 0 0 8px;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.telemedicine-info-loading p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    .telemedicine-info-loading {
+        min-height: 450px;
+    }
+}
+
+@media (max-width: 600px) {
+    .telemedicine-info-loading {
+        min-height: 420px;
+        padding: 20px;
+    }
+}

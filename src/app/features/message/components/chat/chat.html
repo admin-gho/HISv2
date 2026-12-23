@@ -1,0 +1,51 @@
+<div class="chat-window">
+
+  <div class="chat-patient">
+
+    <div class="chat-avatar">
+      {{ message?.name?.charAt(0) | uppercase }}
+
+      @if (message?.online) {
+        <span class="online-indicator"></span>
+      }
+    </div>
+
+    <div class="chat-patient-info">
+      <h3>{{ message?.name }}</h3>
+      <span>{{ message?.online ? 'Online' : 'Patient' }}</span>
+    </div>
+
+  </div>
+
+  <div class="chat-body">
+
+    <div class="chat-date">
+      <span>Today</span>
+    </div>
+
+    <div class="chat-message received">
+      <div class="chat-bubble">
+        {{ message?.message }}
+      </div>
+
+      <span class="chat-time">
+        {{ message?.time }}
+      </span>
+    </div>
+
+  </div>
+
+  <div class="chat-input-area">
+
+    <input
+      type="text"
+      placeholder="Messaging will be enabled soon..."
+      disabled>
+
+    <button type="button" disabled>
+      <gho-icon>send</gho-icon>
+    </button>
+
+  </div>
+
+</div>

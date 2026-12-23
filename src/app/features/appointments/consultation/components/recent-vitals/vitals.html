@@ -1,0 +1,36 @@
+<div class="azure-card p10">
+
+  <div class="vitals-header">
+    <div class="title">
+      <gho-icon>favorite</gho-icon>
+      <span>Recent Vitals</span>
+    </div>
+
+    <span class="time">
+      Today, {{ currentTime }}
+    </span>
+  </div>
+
+
+  <div class="vital-list">
+
+    @for(item of vitals; track item.label) {
+
+    <div class="vital-row">
+
+      <div class="vital-name">
+        <gho-icon>{{ item.icon }}</gho-icon>
+        <span>{{ item.label }}</span>
+      </div>
+
+      <div class="vital-value">
+        {{ item.value }} {{ item.unit }}
+      </div>
+
+    </div>
+
+    }
+
+  </div>
+
+</div>

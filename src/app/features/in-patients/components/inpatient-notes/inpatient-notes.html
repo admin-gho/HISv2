@@ -1,0 +1,171 @@
+
+<div class="notes-list">
+    <div class="notes-list-header">
+        <span class="subtitle">Previous Notes & Summaries</span>
+    </div>
+
+    @if (loading) {
+        <p class="empty-message">Loading notes...</p>
+    } @else {
+        <gho-table
+            id="inpatient-notes"
+            [ds]="notes"
+            [allowadd]="true"
+            [showtitle]="true"
+            [dataoninit]="false"
+            [perpagecount]="5"
+            [externaldata]="true"
+            (rowclicked)="viewNote($event)"
+            (addnew)="openAddNote()"
+            (refreshrequested)="getNotes()">
+        </gho-table>
+
+        @if (notes.length === 0) {
+            <p class="empty-message">No progress notes/summaries added.</p>
+        }
+    }
+</div>
+
+<ng-template #viewNoteDialog>
+    <div class="note-dialog">
+        <div class="dialog-header">
+            <div>
+                <h2>Inpatient Note</h2>
+                <span>{{ selectedNote?.NoteType }}</span>
+            </div>
+
+            <button class="gho-btn gho-btn-icon"
+                aria-label="Close dialog"
+                (click)="closeNoteDialog()"
+                [disabled]="deletingNoteId !== null">
+                <gho-icon>close</gho-icon>
+            </button>
+        </div>
+
+        <div class="dialog-body">
+            <div class="note-info">
+                <div>
+                    <label>Note Date</label>
+                    <p>{{ selectedNote?.CreatedAt | date:'dd MMM yyyy, hh:mm a' }}</p>
+                </div>
+
+                <div>
+                    <label>Entered By</label>
+                    <p>{{ selectedNote?.CreatedBy }}</p>
+                </div>
+            </div>
+
+            <div class="note-content">
+                <label>Summary / Findings</label>
+                <p>{{ selectedNote?.Notes }}</p>
+            </div>
+        </div>
+
+        <div class="dialog-footer">
+            <button class="gho-btn gho-btn-outline"
+                (click)="editSelectedNote()"
+                [disabled]="deletingNoteId !== null">
+                <gho-icon>edit</gho-icon>
+                <span>Edit</span>
+            </button>
+
+            <button
+                class="gho-btn gho-btn-filled gho-btn-danger dialog-action-btn"
+                (click)="deleteNote(selectedNote)"
+                [disabled]="deletingNoteId !== null">
+
+                <span class="button-content">
+                    @if (isDeletingSelectedNote()) {
+                        <gho-spinner [diameter]="18" class="button-spinner"></gho-spinner>
+                        <span>Deleting...</span>
+                    } @else {
+                        <gho-icon>delete</gho-icon>
+                        <span>Delete</span>
+                    }
+                </span>
+            </button>
+
+            <button class="gho-btn gho-btn-text"
+                (click)="closeNoteDialog()"
+                [disabled]="deletingNoteId !== null">
+                Close
+            </button>
+        </div>
+    </div>
+</ng-template>
+
+<div class="azure-blade" [class.open]="isEditMode">
+    <div class="azure-header edit-header">
+        <span class="gho-label">
+            {{ selectedEditNote ? 'Edit Inpatient Note' : 'Add Inpatient Note' }}
+        </span>
+
+        <gho-icon (click)="closeEditSheet()">close</gho-icon>
+    </div>
+
+    <form [formGroup]="editForm" class="edit-form">
+        <div class="form-row">
+            <label class="gho-field form-field">
+                <span class="gho-field-label">Note Type</span>
+
+                <select class="gho-control" formControlName="noteType">
+                    <option [ngValue]="0">Progress Notes</option>
+                    <option [ngValue]="1">Summary</option>
+                </select>
+            </label>
+
+            <div class="gho-field form-field">
+                <span class="gho-field-label">Note Date</span>
+
+                <gho-date-input label="Note date" placeholder="Select date" formControlName="createdAt" />
+            </div>
+        </div>
+
+        <label class="gho-field notes-field">
+            <span class="gho-field-label">Clinical Notes / Description</span>
+
+            <textarea class="gho-control"
+                formControlName="notes"
+                rows="8"
+                placeholder="Enter clinical notes...">
+            </textarea>
+
+            @if (
+                editForm.controls.notes.hasError('required') &&
+                editForm.controls.notes.touched
+            ) {
+                <span class="gho-error">Please enter notes</span>
+            }
+        </label>
+
+        <div class="edit-actions">
+            <button class="gho-btn gho-btn-filled gho-btn-danger"
+                type="button"
+                (click)="closeEditSheet()"
+                [disabled]="saving || updating">
+                Cancel
+            </button>
+
+            <button
+                class="gho-btn gho-btn-filled dialog-action-btn"
+                type="button"
+                (click)="selectedEditNote ? updateNote() : onSave()"
+                [disabled]="saving || updating">
+
+                <span class="button-content">
+                    @if (saving || updating) {
+                        <gho-spinner [diameter]="18" class="button-spinner"></gho-spinner>
+
+                        <span>
+                            {{ updating ? 'Updating...' : 'Saving...' }}
+                        </span>
+                    } @else {
+                        <span>
+                            {{ selectedEditNote ? 'Update Note' : 'Save Note' }}
+                        </span>
+                    }
+                </span>
+            </button>
+        </div>
+    </form>
+</div>

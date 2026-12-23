@@ -1,0 +1,100 @@
+@if (data) {
+<div class="appointment-card">
+
+  <!-- Header -->
+  <div class="appointment-header">
+    <div class="booking-id">
+      Booking ID: <span>{{ data['ID'] }}</span>
+    </div>
+
+    <div class="status-badge">
+      {{ data['Status'] }}
+    </div>
+  </div>
+
+  <!-- Details -->
+  <div class="info-grid">
+    <div class="info-item">
+      <label class="label">Patient</label>
+      <span class="value">{{ data['Patient'] || '-' }}</span>
+    </div>
+
+    <div class="info-item">
+      <label class="label">Gender / Age</label>
+      <span class="value">{{ data['Gender'] }} / {{ data['Age'] }}</span>
+    </div>
+
+    <div class="info-item">
+      <label class="label">Phone</label>
+      <span class="value">{{ data['Patient Phone'] || '-' }}</span>
+    </div>
+
+    <div class="info-item">
+      <label class="label">DOB</label>
+      <span class="value">{{ data['Patient DOB'] || '-' }}</span>
+    </div>
+
+    <div class="info-item">
+      <label class="label">Doctor</label>
+      <span class="value">{{ data['Doctor'] || '-' }}</span>
+    </div>
+
+    <div class="info-item">
+      <label class="label">Specialty</label>
+      <span class="value">{{ data['Specialty'] || '-' }}</span>
+    </div>
+
+    <div class="info-item">
+      <label class="label">Visit Type</label>
+      <span class="value">{{ data['Visit'] || '-' }}</span>
+    </div>
+
+    <div class="info-item">
+      <label class="label">Appointment</label>
+      <span class="value">
+        {{ data['Date'] | date:'dd MMM yyyy, hh:mm a' }}
+      </span>
+    </div>
+  </div>
+
+  <div class="details-section">
+
+    @if (data['Present Complaints']) {
+    <div class="detail-card">
+      <h4 class="subtitle">Present Complaints</h4>
+      <p>{{ data['Present Complaints'] }}</p>
+    </div>
+    }
+
+    @if (data['Diagnosis']) {
+    <div class="detail-card">
+      <h4 class="subtitle">Diagnosis</h4>
+      <p>{{ data['Diagnosis'] }}</p>
+    </div>
+    }
+
+    @if (data['Summary']) {
+    <div class="detail-card">
+      <h4 class="subtitle">Treatment Summary</h4>
+      <p>{{ data['Summary'] }}</p>
+    </div>
+    }
+
+    @if (data['Lab Summary']) {
+    <div class="detail-card">
+      <h4 class="subtitle">Lab Summary</h4>
+      <p>{{ data['Lab Summary'] }}</p>
+    </div>
+    }
+
+    @if (data['Follow Up Info']) {
+    <div class="detail-card">
+      <h4 class="subtitle">Follow Up</h4>
+      <p>{{ data['Follow Up Info'] }}</p>
+    </div>
+    }
+
+  </div>
+
+</div>
+}

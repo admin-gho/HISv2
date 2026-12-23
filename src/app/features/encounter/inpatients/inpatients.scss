@@ -1,0 +1,175 @@
+:host {
+  display: block;
+  --ip-line: #e4e7ec;
+  --ip-text: #101828;
+  --ip-text-2: #344054;
+  --ip-primary: #2f5d8a;
+  color: var(--ip-text);
+  font-size: 14px;
+}
+
+.ip-tab-count { margin-left: 6px; font-size: 11px; font-weight: 700; background: #eef2f6; color: #344054; border-radius: 999px; padding: 1px 7px; }
+
+/* ================= tiles ================= */
+
+/* ---------- top bar: admission overview options ---------- */
+.ip-views {
+  display: flex; gap: 8px; margin-bottom: 14px; padding-bottom: 4px; overflow-x: auto;
+  scrollbar-width: thin;
+  &::-webkit-scrollbar { height: 6px; }
+  &::-webkit-scrollbar-thumb { background: #c4cad3; border-radius: 999px; }
+}
+.ip-view {
+  --acc: #11756b; --acc-bg: #e6f3f1;            /* selected colour (teal, as in the side panel) */
+  flex: none; display: flex; align-items: center; gap: 6px;
+  border: 1px solid var(--ip-line); border-radius: 12px; background: #fff; padding-right: 6px;
+  transition: background .12s, border-color .12s;
+  > button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 9px 6px 9px 14px; min-height: 22px;   /* the option itself, not the date picker buttons */
+    gho-icon { font-size: 20px; width: 20px; height: 20px; color: #475467; }
+    &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 10px; } }
+  .ip-view-text { display: flex; flex-direction: column; font-size: 13.5px; font-weight: 600; color: var(--ip-text-2); white-space: nowrap;
+    small { font-size: 11.5px; font-weight: 500; color: #667085; } }
+  &:hover:not(.on) { border-color: #c4cad3; background: #fafbfc; }
+  &.on { background: var(--acc-bg); border-color: color-mix(in srgb, var(--acc) 30%, #fff);
+    gho-icon, .ip-view-text { color: var(--acc); } }
+}
+/* ---------- Admission Date picker (its own control, next to the options) ---------- */
+.ip-views-sep { flex: none; width: 1px; align-self: stretch; margin: 6px 4px; background: var(--ip-line); }
+.ip-date {
+  flex: none; display: flex; align-items: center; gap: 2px; padding: 4px 6px;
+  background: #fff; border: 1px solid var(--ip-line); border-radius: 12px;
+}
+.ip-date-step {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 30px; height: 30px; border-radius: 8px;
+  display: grid; place-items: center; color: #11756b;
+  gho-icon { font-size: 20px; width: 20px; height: 20px; }
+  &:hover:not(:disabled) { background: #e6f3f1; }
+  &:focus-visible { outline: 2px solid #11756b; }
+  &:disabled { color: #c4cad3; cursor: default; }
+}
+.ip-date-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; position: relative;
+  display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 10px; border-radius: 8px;
+  &:hover { background: #f2f8f7; }
+  &:focus-visible { outline: 2px solid #11756b; }
+  .ip-date-cal { font-size: 18px; width: 18px; height: 18px; color: #11756b; }
+  .ip-date-more { font-size: 18px; width: 18px; height: 18px; color: #475467; }
+}
+.ip-date-text { display: flex; flex-direction: column; line-height: 1.15; white-space: nowrap;
+  b { font-size: 13.5px; font-weight: 650; color: var(--ip-text); font-variant-numeric: tabular-nums; }
+  small { font-size: 11px; font-weight: 600; color: #11756b; } }
+.ip-date-today {
+  all: unset; box-sizing: border-box; cursor: pointer; height: 28px; padding: 0 10px; margin-left: 4px; border-radius: 999px;
+  font-size: 12px; font-weight: 650; color: #11756b; background: #e6f3f1;
+  &:hover { background: #d3ebe7; }
+  &:focus-visible { outline: 2px solid #11756b; outline-offset: 1px; }
+}
+.ip-title h2 small { font-size: 13px; font-weight: 500; color: var(--ip-text-2); }
+.ip { padding: 14px 20px; }                     /* 20px left and right */
+.ip-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.ip-title h2 { margin: 0; font-size: 16px; font-weight: 650; }
+.ip-sub { font-size: 12.5px; color: var(--ip-text-2); }
+.ip-spacer { flex: 1; }
+
+.ip-search {
+  display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--ip-line); border-radius: 999px;
+  width: 260px; max-width: 100%; box-sizing: border-box; background: #fff;
+  gho-icon { font-size: 18px; width: 18px; height: 18px; color: var(--ip-text-2); }
+  input { border: 0; outline: 0; font: inherit; flex: 1; min-width: 0; background: transparent; color: inherit; }
+  &:focus-within { border-color: var(--ip-primary); box-shadow: 0 0 0 3px #eaf1f8; }
+}
+.ip-sort { display: inline-flex; background: #f2f4f7; border-radius: 999px; padding: 3px;
+  button { all: unset; cursor: pointer; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--ip-text-2);
+    &.on { background: #fff; color: var(--ip-text); box-shadow: 0 1px 2px rgba(16, 24, 40, .12); }
+    &:focus-visible { outline: 2px solid var(--ip-primary); } } }
+
+.ip-bar { margin-bottom: 10px; border-radius: 4px; }
+.ip-error { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 8px 12px; border-radius: 10px;
+  background: #fef3f2; color: #b42318; border: 1px solid #fecdca; }
+
+.ip-tiles {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px;
+}
+.ip-tile {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 100%;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 10px;
+  align-items: center; padding: 14px; border-radius: 14px; background: #fff; border: 1px solid var(--ip-line);
+  transition: box-shadow .12s, transform .12s, border-color .12s;
+  &:hover { box-shadow: 0 4px 14px rgba(16, 24, 40, .08); transform: translateY(-1px); border-color: #cfd6e0; }
+  &:focus-visible { outline: 2px solid var(--ip-primary); outline-offset: 2px; }
+  &.sel { border-color: var(--ip-primary); box-shadow: 0 0 0 1px var(--ip-primary); }
+}
+.ip-avatar { width: 44px; height: 44px; border-radius: 50%; background: #e7ecf2; color: #344054;
+  display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+
+/* initials background by gender (from ageSex) */
+.ip-avatar.g-male    { background: #dbe8f6; color: #1f4b78; }
+.ip-avatar.g-female  { background: #fbe3ee; color: #8c2457; }
+.ip-avatar.g-unknown { background: #e7ecf2; color: #344054; }
+.ip-main { display: flex; flex-direction: column; min-width: 0;
+  b { font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  small { font-size: 12.5px; font-weight: 500; color: var(--ip-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+
+/* days badge */
+.ip-days {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 52px; padding: 6px 8px; border-radius: 12px;
+  background: var(--stay-bg); color: var(--stay);
+  b { font-size: 18px; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; }
+  small { font-size: 11px; font-weight: 600; margin-top: 2px; }
+}
+.stay-new    { --stay: #2f5d8a; --stay-bg: #eaf1f8; }   /* admitted today */
+.stay-normal { --stay: #344054; --stay-bg: #f2f4f7; }   /* 1–6 days */
+.stay-long   { --stay: #b54708; --stay-bg: #fffaeb; }   /* 7–13 days */
+.stay-vlong  { --stay: #b42318; --stay-bg: #fef3f2; }   /* 14+ days */
+
+.ip-foot {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding-top: 10px; border-top: 1px solid #f2f4f7;
+  font-size: 12.5px; color: var(--ip-text-2); min-width: 0; white-space: nowrap;
+  gho-icon { font-size: 16px; width: 16px; height: 16px; flex: none; }
+}
+
+.ip-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 48px 12px; color: var(--ip-text-2);
+  gho-icon { font-size: 34px; width: 34px; height: 34px; color: #98a2b3; } }
+
+/* ================= admission detail ================= */
+.ip-adm-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 20px; }
+.ip-adm-days { font-size: 12.5px; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: var(--stay-bg); color: var(--stay); }
+
+/* column 1: patient info, column 2: consultation */
+.ip-adm { padding: 0 20px 20px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+.ip-col-info { position: sticky; top: 8px; min-width: 0; }
+.ip-col-main { min-width: 0; }
+
+@media (max-width: 1024px) {
+  .ip-adm { grid-template-columns: minmax(0, 1fr); }
+  .ip-col-info { position: static; }
+}
+@media (max-width: 600px) {
+  .ip-search { flex: 1 1 100%; width: auto; }
+  .ip-tiles { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- calendar dropdown (rendered in the overlay, outside the component) ---------- */
+::ng-deep .ip-cal-panel {
+  display: flex; background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; overflow: hidden;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, .16);
+  font-family: inherit;
+}
+::ng-deep .ip-cal-quick {
+  display: flex; flex-direction: column; gap: 4px; padding: 14px 10px; min-width: 128px;
+  background: #f8faf9; border-right: 1px solid #eef0f3;
+  .ip-cal-quick-title { font-size: 11px; font-weight: 700; color: #667085; text-transform: uppercase; letter-spacing: .04em; padding: 0 8px 6px; }
+  button {
+    all: unset; box-sizing: border-box; cursor: pointer; padding: 8px 10px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; color: #344054;
+    &:hover { background: #e6f3f1; color: #11756b; }
+    &:focus-visible { outline: 2px solid #11756b; }
+    &.on { background: #11756b; color: #fff; }
+  }
+}
+::ng-deep .ip-cal { width: 296px; }
+@media (max-width: 600px) {
+  ::ng-deep .ip-cal-panel { flex-direction: column; }
+  ::ng-deep .ip-cal-quick { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid #eef0f3; .ip-cal-quick-title { display: none; } }
+}

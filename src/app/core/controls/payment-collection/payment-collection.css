@@ -1,0 +1,690 @@
+.payment-page {
+    max-width: 1000px;
+    margin: auto;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 10px;
+    box-sizing: border-box;
+}
+.payment-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.header-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: #eef4ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2563eb;
+    font-size: 20px;
+}
+
+.payment-header h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.payment-header p {
+    margin: 1px 0 0;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.payment-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.card {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 5px;
+    background: #fff;
+}
+
+.card h3 {
+    margin: 0 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.summary-row span {
+    font-size: 13px;
+    color: #111827;
+}
+
+.summary-row strong {
+    font-size: 13px;
+}
+
+.summary-row input {
+    width: 120px;
+    height: 40px;
+}
+
+.inline {
+    display: flex;
+    gap: 6px;
+}
+
+.inline input {
+    width: 80px;
+}
+
+.inline select {
+    width: 55px;
+}
+
+.discount-link {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #2563eb;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 18px 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.total-row strong {
+    color: #16a34a;
+}
+
+.due-card {
+    margin-top: 15px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.due-card small {
+    color: #9a3412;
+    font-size: 12px;
+}
+
+.due-card h2 {
+    margin: 6px 0 0;
+    font-size: 20px;
+    color: #ea580c;
+}
+
+input,
+select {
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    height: 40px;
+    padding: 0 10px;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+.method-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+    margin-bottom: 16px;
+}
+
+.method {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: .25s;
+    min-height: 48px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.method:hover {
+    border-color: #3b82f6;
+}
+
+.method.active {
+    background: #eff6ff;
+    border-color: #3b82f6;
+}
+
+.method input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+.field {
+    margin-bottom: 10px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: #374151;
+}
+
+.field input {
+    width: 100%;
+}
+
+.receive-box {
+    margin-top: 10px;
+    background: #edfdf3;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 16px;
+}
+
+.receive-box small {
+    color: #4b5563;
+}
+
+.receive-box h2 {
+    margin: 1px 0 0;
+    color: #16a34a;
+    font-size: 20px;
+}
+
+.pay-btn {
+    width: 100%;
+    height: 40px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #16a34a;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pay-btn:hover {
+    background: #15803d;
+}
+
+@media (max-width: 768px) {
+
+    .payment-page {
+        padding: 14px;
+    }
+
+    .payment-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .card {
+        padding: 14px;
+    }
+
+    .payment-header {
+        margin-bottom: 16px;
+    }
+
+    .payment-header h2 {
+        font-size: 24px;
+    }
+
+    .payment-header p {
+        font-size: 13px;
+    }
+
+    .card h3 {
+        font-size: 18px;
+    }
+
+    .summary-row {
+        margin-bottom: 10px;
+    }
+
+    .summary-row span,
+    .summary-row strong {
+        font-size: 14px;
+    }
+
+    .summary-row input {
+        width: 100px;
+        height: 36px;
+    }
+
+    .method-grid {
+        gap: 8px;
+    }
+
+    .method {
+        padding: 10px;
+        min-height: 42px;
+        gap: 6px;
+        font-size: 14px;
+    }
+
+    .method input[type="radio"] {
+        width: 15px;
+        height: 15px;
+    }
+
+    .field {
+        margin-bottom: 10px;
+    }
+
+    .field label {
+        font-size: 13px;
+    }
+
+    .field input {
+        height: 36px;
+        font-size: 13px;
+    }
+
+    .receive-box {
+        padding: 12px;
+    }
+
+    .receive-box h2 {
+        font-size: 22px;
+    }
+
+    .pay-btn {
+        height: 46px;
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .payment-page {
+        padding: 10px;
+    }
+
+    .payment-header {
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .header-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+    }
+
+    .payment-header h2 {
+        font-size: 20px;
+    }
+
+    .payment-header p {
+        font-size: 12px;
+    }
+
+    .card {
+        padding: 10px;
+    }
+
+    .card h3 {
+        font-size: 17px;
+        margin-bottom: 10px;
+    }
+
+    .summary-row {
+        margin-bottom: 8px;
+    }
+
+    .summary-row span,
+    .summary-row strong {
+        font-size: 13px;
+    }
+
+    .summary-row input {
+        width: 85px;
+        height: 34px;
+        font-size: 13px;
+    }
+
+    .inline {
+        gap: 4px;
+    }
+
+    .inline input {
+        width: 60px;
+    }
+
+    .inline select {
+        width: 46px;
+        height: 34px;
+    }
+
+    .discount-link {
+        font-size: 13px;
+    }
+
+    .total-row {
+        font-size: 16px;
+    }
+
+    .due-card {
+        padding: 12px;
+    }
+
+    .due-card h2 {
+        font-size: 22px;
+    }
+
+    .method-grid {
+        gap: 6px;
+    }
+
+    .method {
+        padding: 8px;
+        gap: 5px;
+        min-height: 38px;
+        font-size: 12px;
+    }
+
+    .method input[type="radio"] {
+        width: 13px;
+        height: 13px;
+    }
+
+    .field {
+        margin-bottom: 8px;
+    }
+
+    .field label {
+        font-size: 12px;
+    }
+
+    .field input {
+        height: 34px;
+        padding: 0 8px;
+        font-size: 12px;
+    }
+
+    .receive-box {
+        padding: 10px;
+    }
+
+    .receive-box h2 {
+        font-size: 20px;
+    }
+
+    .pay-btn {
+        height: 42px;
+        font-size: 14px;
+    }
+}
+
+.discount-section {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.discount-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.discount-header:hover {
+    background: #fafafa;
+}
+
+.discount-body {
+    padding: 5px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.discount-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #dbeafe;
+    background: #f8fffb;
+    border-radius: 10px;
+    padding: 8px 10px;
+}
+
+.discount-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #d1fae5;
+    color: #059669;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.discount-icon gho-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+}
+
+.discount-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.discount-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 3px;
+}
+
+.discount-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.discount-percent {
+    font-size: 11px;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.discount-amount {
+    font-size: 12px;
+    font-weight: 600;
+    color: #16a34a;
+}
+
+.discount-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    
+}
+
+.edit-btn,
+.delete-btn {
+    width: 32px !important;
+    height: 26px !important;
+    padding: 0 !important;
+    border-radius: 4px ;
+}
+
+.edit-btn gho-icon,
+.delete-btn gho-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    line-height: 23px;
+}
+
+.edit-btn {
+    color: #6b7280;
+}
+
+.edit-btn:hover {
+    color: #2563eb;
+}
+
+.delete-btn {
+    color: #ef4444;
+}
+
+.delete-btn:hover {
+    background: #fef2f2;
+}
+
+.add-discount-btn {
+    margin-top: 10px;
+    width: 100%;
+    height: 40px;
+    border: 1px dashed #93c5fd;
+    border-radius: 8px;
+    background: #fff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.add-discount-btn gho-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+}
+
+.discount-form{
+    margin-top:12px;
+    border:1px solid #dbeafe;
+    border-radius:10px;
+    padding:16px;
+    background:#f8fbff;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+}
+
+.form-group label{
+    font-size:12px;
+    font-weight:600;
+    color:#4b5563;
+    margin-bottom:6px;
+}
+
+.form-group input,
+.form-group select{
+    width:100%;
+    height:42px;
+    border:1px solid #d1d5db;
+    border-radius:8px;
+    padding:0 12px;
+    font-size:13px;
+    background:#fff;
+    box-sizing:border-box;
+}
+
+.value-input{
+    position:relative;
+}
+
+.value-input input{
+    padding-right:38px;
+}
+
+.suffix{
+    position:absolute;
+    right:12px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#6b7280;
+    font-weight:600;
+}
+
+.discount-form-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:16px;
+}
+
+.cancel-btn{
+    height:40px;
+    padding:0 18px;
+    border:1px solid #d1d5db;
+    background:#fff;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.apply-btn{
+    height:40px;
+    padding:0 20px;
+    border:none;
+    background:#2563eb;
+    color:#fff;
+    border-radius:8px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.apply-btn:hover{
+    background:#1d4ed8;
+}
+.field {
+    margin-bottom: 10px;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: #374151;
+}
+
+.field input,
+.field select {
+    width: 100%;
+}

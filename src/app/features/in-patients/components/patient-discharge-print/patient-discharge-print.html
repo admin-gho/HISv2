@@ -1,0 +1,67 @@
+
+<main>
+    <header class="header">
+        <img src="logo.png" alt="AABIND Hospital" class="logo">
+        <div class="hospital">
+            <h1>{{ hospital.name }}</h1>
+            <p>{{ hospital.address }}</p>
+        </div>
+        <div class="phones">
+            @for (phone of hospital.phones; track phone) {
+            <div>{{ phone }}</div>
+            }
+        </div>
+    </header>
+    <section class="details">
+        @for (item of patient; track item.label) {
+        <div class="row">
+            <span class="label">{{ item.label }}</span>
+            <span class="value">{{ item.value }}</span>
+        </div>
+        }
+    </section>
+    <h2 class="bar">Doctor / Admission Details</h2>
+    <section class="details">
+        @for (item of admission; track item.label) {
+        <div class="row">
+            <span class="label">{{ item.label }}</span>
+            <span class="value">
+                @if (item.label === 'Condition') {
+                <span class="tag">{{ item.value }}</span>
+                } @else {
+                {{ item.value }}
+                }
+            </span>
+        </div>
+        }
+    </section>
+    <section class="card">
+        <h2 class="card-title">Discharge Summary</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Section</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (section of sections; track section.title) {
+                <tr>
+                    <td>{{ section.title }}</td>
+                    <td>
+                        @if (section.items) {
+                        <ul>
+                            @for (item of section.items; track item) {
+                            <li>{{ item }}</li>
+                            }
+                        </ul>
+                        } @else {
+                        {{ section.text }}
+                        }
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+</main>

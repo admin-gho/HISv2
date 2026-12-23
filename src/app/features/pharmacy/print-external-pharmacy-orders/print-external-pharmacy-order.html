@@ -1,0 +1,210 @@
+<div class="print-actions">
+    <button class="print-btn" type="button" [disabled]="isPdfLoading" (click)="downloadPdf()">
+        @if (isPdfLoading) {
+        <gho-icon class="loading-icon">sync</gho-icon>
+        <span>Generating PDF...</span>
+        } @else {
+        <gho-icon>picture_as_pdf</gho-icon>
+        <span>Download PDF</span>
+        }
+    </button>
+
+    <button class="print-btn secondary" type="button" [disabled]="isPdfLoading" (click)="printSummary()">
+        <gho-icon>print</gho-icon>
+        <span>Print</span>
+    </button>
+</div>
+
+<div class="pharmacy-order-summary external-pharmacy-order-summary">
+
+    <!-- Hospital Header -->
+    <div class="summary-header">
+        <div class="header-icon">
+            <img src="logo.png" alt="AABIND Hospital">
+        </div>
+
+        <div class="hospital-details">
+            <h1>AABIND HOSPITAL</h1>
+            <p>Pollachi Road, Kollengode, Kerala 678506</p>
+        </div>
+
+        <div class="hospital-contact">
+            <div>
+                <gho-icon>call</gho-icon>
+                <span>+91 49232 62662</span>
+            </div>
+            <div>
+                <gho-icon>call</gho-icon>
+                <span>+91 96333 70456</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prescription Order Reference -->
+    <div class="order-reference">
+        <div class="reference-item">
+            <gho-icon>receipt_long</gho-icon>
+            <div class="reference-details">
+                <span class="reference-label">PRESCRIPTION ORDER ID</span>
+                <strong>{{ ord['PrescriptionOrderID'] || '-' }}</strong>
+            </div>
+        </div>
+
+        <div class="reference-status">
+            <gho-icon>local_pharmacy</gho-icon>
+            <span>EXTERNAL PHARMACY ORDER</span>
+        </div>
+    </div>
+
+    <!-- Patient Information -->
+    <div class="patient-info">
+
+        <div class="info-item">
+            <gho-icon>person</gho-icon>
+            <div>
+                <span class="info-label">Patient Name</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ ord['PatientName'] || '-' }}</span>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <gho-icon>badge</gho-icon>
+            <div>
+                <span class="info-label">Patient ID</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ ord['MIDNumber'] || '-' }}</span>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <gho-icon>wc</gho-icon>
+            <div>
+                <span class="info-label">Age / Gender</span>
+                <span class="separator">:</span>
+                <span class="info-value">
+                    {{ ord['Age'] || '-' }} / {{ ord['Gender'] || '-' }}
+                </span>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <gho-icon>calendar_today</gho-icon>
+            <div>
+                <span class="info-label">Birth Date</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ ord['BirthDate'] || '-' }}</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- External Doctor Details -->
+    <div class="section-title">
+        <gho-icon>medical_services</gho-icon>
+        <span>EXTERNAL DOCTOR DETAILS</span>
+    </div>
+
+    <div class="doctor-info">
+
+        <div class="info-item">
+            <gho-icon>person</gho-icon>
+            <div>
+                <span class="info-label">Doctor</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ ord['ExtDoctorName'] || '-' }}</span>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <gho-icon>call</gho-icon>
+            <div>
+                <span class="info-label">Phone</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ ord['ExtDoctorPhone'] || '-' }}</span>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <gho-icon>local_hospital</gho-icon>
+            <div>
+                <span class="info-label">Clinic Name</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ ord['ExtClinicName'] || '-' }}</span>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <gho-icon>calendar_today</gho-icon>
+            <div>
+                <span class="info-label">Order Date</span>
+                <span class="separator">:</span>
+                <span class="info-value">{{ ord['OrderDate'] || '-' }}</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Pharmacy Orders -->
+    <div class="pharmacy-orders-card">
+
+        <div class="card-header">
+            <div class="card-title">
+                <gho-icon>medication</gho-icon>
+                <span>EXTERNAL PHARMACY ORDERS</span>
+            </div>
+
+            <div class="order-count">
+                {{ medicineCount }} Medicines
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="pharmacy-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Medicine</th>
+                        <th>Dosage</th>
+                        <th>Frequency</th>
+                        <th>Duration</th>
+                        <th>Qty</th>
+                        <th>Rate</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (medicine of orddtl; track $index) {
+                    <tr>
+                        <td>{{ $index + 1 }}</td>
+                        <td>
+                            <div class="medicine-name">
+                                {{ medicine['MedicineName'] || '-' }}
+                            </div>
+                        </td>
+                        <td>{{ medicine['Dosage'] || '-' }}</td>
+                        <td>{{ medicine['MedicineRoute'] || '-' }}</td>
+                        <td>
+                            {{ medicine['DurationDays'] != null
+                            ? medicine['DurationDays'] + ' Days'
+                            : '-' }}
+                        </td>
+                        <td>{{ medicine['Quantity'] ?? 0 }}</td>
+                        <td>{{ formatCurrency(getItemRate(medicine)) }}</td>
+                        <td>{{ formatCurrency(getItemAmount(medicine)) }}</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="order-total">
+            <span>Total Amount</span>
+            <strong>{{ formatCurrency(totalAmount) }}</strong>
+        </div>
+
+    </div>
+
+
+</div>

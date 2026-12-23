@@ -1,0 +1,726 @@
+/* =========================================================
+   Data table – v2: compact, minimal enterprise dashboard look
+   Styling only. Same class names as before:
+   no HTML or TS changes required.
+   ========================================================= */
+
+:host {
+    /* Palette – aligned with the patient card tokens */
+    --dt-primary: #1570ef;
+    --dt-primary-strong: #175cd3;
+    --dt-primary-light: #eff8ff;
+    --dt-ink: #101828;
+    /* strong text (names, key values) */
+    --dt-text: #344054;
+    /* body cell text */
+    --dt-muted: #667085;
+    /* secondary text, header labels */
+    --dt-faint: #98a2b3;
+    /* placeholders, idle icons */
+    --dt-border: #eaecf0;
+    /* outer border, header rule */
+    --dt-divider: #f2f4f7;
+    /* row dividers (lighter than border) */
+    --dt-surface: #ffffff;
+    --dt-header: #f9fafb;
+    --dt-hover: #f9fafb;
+    --dt-radius: 12px;
+
+    /* Density – change these two to make the whole table tighter/looser */
+    --dt-cell-x: 14px;
+    --dt-row-h: 44px;
+
+    display: block;
+    width: 100%;
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--dt-text);
+}
+
+/* ---------- Card shell: solid, no shadow ---------- */
+.table-card {
+    width: 100%;
+    background: var(--dt-surface);
+    border: 1px solid var(--dt-border);
+    border-radius: var(--dt-radius);
+    overflow: hidden;
+
+    &.flat {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+}
+
+/* ---------- Toolbar ---------- */
+.table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 12px 16px;
+}
+
+.table-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+
+    h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: -0.005em;
+        line-height: 1.3;
+        color: var(--dt-ink);
+    }
+}
+
+.result-count {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--dt-header);
+    border: 1px solid var(--dt-border);
+    color: var(--dt-muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+}
+
+.table-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    min-width: 0;
+}
+
+/* ---------- Search ---------- */
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 240px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--dt-border);
+    border-radius: 8px;
+    background: var(--dt-surface);
+    color: var(--dt-faint);
+    transition: border-color .15s, box-shadow .15s;
+
+    svg {
+        width: 15px;
+        height: 15px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+    }
+
+    input {
+        width: 100%;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--dt-ink);
+        font: inherit;
+        font-size: 13px;
+
+        &::placeholder {
+            color: var(--dt-faint);
+        }
+    }
+
+    &:hover {
+        border-color: #d0d5dd;
+    }
+
+    &:focus-within {
+        border-color: var(--dt-primary);
+        box-shadow: 0 0 0 3px rgb(21 102 214 / 10%);
+        color: var(--dt-primary);
+    }
+}
+
+/* ---------- Filter chips: compact segmented look ---------- */
+.table-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 16px 10px;
+}
+
+/* No toolbar above → give the chips their own top spacing */
+.table-filters:first-child {
+    padding-top: 12px;
+}
+
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--dt-border);
+    border-radius: 999px;
+    background: var(--dt-surface);
+    color: var(--dt-text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 550;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+
+    /* count */
+    span {
+        min-width: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: var(--dt-header);
+        color: var(--dt-muted);
+        font-size: 10.5px;
+        font-weight: 600;
+        line-height: 16px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &:hover {
+        border-color: #d0d5dd;
+        background: var(--dt-header);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--dt-primary);
+        outline-offset: 1px;
+    }
+
+    &.active {
+        background: var(--dt-primary-light);
+        border-color: #c7dafa;
+        color: var(--dt-primary-strong);
+
+        span {
+            background: var(--dt-surface);
+            color: var(--dt-primary);
+        }
+    }
+}
+
+/* ---------- Table ---------- */
+.table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #d0d5dd transparent;
+
+    &::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: #d0d5dd;
+        border-radius: 99px;
+    }
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+    /* numbers & dates line up */
+
+    /* ----- Header ----- */
+    th {
+        height: 36px;
+        padding: 0 var(--dt-cell-x);
+        background: var(--dt-header);
+        border-bottom: 1px solid var(--dt-border);
+        color: var(--dt-muted);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .05em;
+        line-height: 1.2;
+        text-transform: uppercase;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    /* ----- Body cells ----- */
+    td {
+        height: var(--dt-row-h);
+        padding: 6px var(--dt-cell-x);
+        border-bottom: 1px solid var(--dt-divider);
+        color: var(--dt-text);
+        font-size: 13px;
+        line-height: 1.4;
+        vertical-align: middle;
+        transition: background .12s;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    /* ----- Row hover (on cells so it also works with a sticky column) ----- */
+    tbody tr.clickable {
+        cursor: pointer;
+
+        &:hover td {
+            background: var(--dt-hover);
+        }
+
+        /* thin accent on the left edge of the hovered row */
+        &:hover td:first-child {
+            box-shadow: inset 2px 0 0 var(--dt-primary);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--dt-primary);
+            outline-offset: -2px;
+        }
+    }
+
+    /* Non-clickable tables still get a quiet hover for readability */
+    tbody tr:not(.clickable):not(.empty-row):hover td {
+        background: #fafbfd;
+    }
+}
+
+/* Header gets a top rule only when something sits above it */
+.table-toolbar~.table-scroll th,
+.table-filters~.table-scroll th {
+    border-top: 1px solid var(--dt-border);
+}
+
+/* ---------- Alignment ---------- */
+.right {
+    text-align: right;
+}
+
+.center {
+    text-align: center;
+}
+
+/* ---------- Sorting ---------- */
+.sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color .15s;
+
+    &:hover {
+        color: var(--dt-ink);
+
+        .sort-icon {
+            opacity: .8;
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--dt-primary);
+        outline-offset: 2px;
+        border-radius: 3px;
+    }
+}
+
+/* Right-aligned sortable header: arrow sits before the label so the label lines up with the numbers */
+th.right .sort-button {
+    flex-direction: row-reverse;
+}
+
+/* Header of the currently sorted column */
+th[aria-sort='ascending'],
+th[aria-sort='descending'] {
+    color: var(--dt-ink);
+}
+
+.sort-icon {
+    font-size: 15px;
+    line-height: 1;
+    opacity: .4;
+    transition: opacity .15s, color .15s;
+
+    &.active {
+        color: var(--dt-primary);
+        opacity: 1;
+    }
+}
+
+/* ---------- Cell content ---------- */
+.cell-text {
+    color: var(--dt-text);
+    font-size: 13px;
+    width: max-content;
+    /* report true text width to the table layout */
+    max-width: 240px;
+    /* long values can't steal width from other columns */
+
+    /* Long text: wraps up to 2 lines, then ellipsis – never breaks the layout */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: break-word;
+    /* only breaks very long words; columns keep sensible widths */
+}
+
+/* keep right/centre alignment working on the clamped text */
+.right .cell-text {
+    margin-left: auto;
+    text-align: right;
+}
+
+.center .cell-text {
+    margin-inline: auto;
+    text-align: center;
+}
+
+.strong {
+    color: var(--dt-ink);
+    font-weight: 600;
+}
+
+.struck {
+    text-decoration: line-through;
+    text-decoration-color: var(--dt-faint);
+    color: var(--dt-faint);
+}
+
+.avatar-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+
+    /* Names stay on one line; the column sizes to fit them (capped by .cell-text max-width) */
+    .cell-text {
+        display: block;
+        min-width: 0;
+        color: var(--dt-ink);
+        font-weight: 550;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+}
+
+.avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--dt-primary-light);
+    color: var(--dt-primary-strong);
+    font-size: 10.5px;
+    font-weight: 650;
+    letter-spacing: .02em;
+}
+
+/* ---------- Status badges: soft pill + dot + hairline ---------- */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
+
+    &::before {
+        content: '';
+        flex: none;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+}
+
+.badge--success {
+    background: #effaf3;
+    border-color: #cdeedb;
+    color: #177443;
+}
+
+.badge--danger {
+    background: #fef3f2;
+    border-color: #fbd5d1;
+    color: #b42318;
+}
+
+.badge--warning {
+    background: #fffaeb;
+    border-color: #fbe3b3;
+    color: #a75d05;
+}
+
+.badge--info {
+    background: var(--dt-primary-light);
+    border-color: #cfe0fa;
+    color: var(--dt-primary-strong);
+}
+
+.badge--purple {
+    background: #f5f3ff;
+    border-color: #e2dcfd;
+    color: #6d28d9;
+}
+
+.badge--neutral {
+    background: #f4f6fa;
+    border-color: var(--dt-border);
+    color: var(--dt-muted);
+}
+
+/* ---------- Row action (chevron) ---------- */
+.action-column {
+    width: 36px;
+    padding-left: 0 !important;
+    padding-right: 12px !important;
+    text-align: right;
+
+    svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: #c2cad8;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vertical-align: middle;
+        transition: stroke .15s, transform .15s;
+    }
+}
+
+tr.clickable:hover .action-column svg,
+tr.clickable:focus-visible .action-column svg {
+    stroke: var(--dt-primary);
+    transform: translateX(2px);
+}
+
+/* ---------- Empty state: compact ---------- */
+.empty-row td {
+    height: auto;
+    border: 0;
+}
+
+.empty-state {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 8px;
+    padding: 28px 16px;
+    color: var(--dt-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.empty-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+
+    svg {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: var(--dt-faint);
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+}
+
+/* ---------- Footer / pagination ---------- */
+.table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 8px 16px;
+    border-top: 1px solid var(--dt-border);
+    background: var(--dt-surface);
+}
+
+.pagination-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--dt-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+
+    select {
+        height: 28px;
+        padding: 0 6px;
+        border: 1px solid var(--dt-border);
+        border-radius: 6px;
+        background: var(--dt-surface);
+        color: var(--dt-ink);
+        font: inherit;
+        cursor: pointer;
+        outline: none;
+
+        &:focus-visible {
+            border-color: var(--dt-primary);
+            box-shadow: 0 0 0 3px rgb(21 102 214 / 10%);
+        }
+    }
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.page-button gho-icon { font-size: 18px; }
+
+.page-button {
+    display: grid;
+    place-items: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--dt-text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+
+    &:hover:not(:disabled):not(.current) {
+        background: var(--dt-header);
+        color: var(--dt-ink);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--dt-primary);
+        outline-offset: 1px;
+    }
+
+    &.current {
+        background: var(--dt-primary-light);
+        border-color: #c7dafa;
+        color: var(--dt-primary-strong);
+    }
+
+    &:disabled:not(.current) {
+        opacity: .35;
+        cursor: default;
+    }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+    :host {
+        --dt-cell-x: 10px;
+        --dt-row-h: 42px;
+    }
+
+    .table-toolbar {
+        align-items: stretch;
+        padding: 10px 12px;
+    }
+
+    .table-actions {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .search-box {
+        flex: 1;
+        width: auto;
+    }
+
+    .table-filters {
+        flex-wrap: nowrap;
+        /* one swipeable row of chips */
+        overflow-x: auto;
+        padding-inline: 12px;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .data-table {
+        min-width: 520px;
+
+        /* Keep the first column visible while scrolling sideways */
+        th:first-child,
+        td:first-child {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            box-shadow: 1px 0 0 var(--dt-border);
+        }
+
+        td:first-child {
+            background: var(--dt-surface);
+        }
+
+        tbody tr.clickable:hover td:first-child {
+            box-shadow: inset 2px 0 0 var(--dt-primary), 1px 0 0 var(--dt-border);
+        }
+
+        .cell-text {
+            display: block;
+            max-width: 200px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+    }
+
+    .table-footer {
+        padding: 8px 12px;
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .data-table td,
+    .action-column svg,
+    .filter-chip,
+    .page-button,
+    .search-box {
+        transition: none;
+    }
+}

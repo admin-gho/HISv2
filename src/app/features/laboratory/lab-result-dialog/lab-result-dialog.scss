@@ -1,0 +1,511 @@
+:host {
+  display: block;
+  width: 100%;
+  color: #374151;
+  font-family: 'Poppins', Arial, sans-serif;
+}
+
+.lab-report {
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #f3f6fa;
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.print-btn,
+.download-btn,
+.close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.print-btn:disabled,
+.download-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.print-btn {
+  background: #1976d2;
+}
+
+.download-btn {
+  background: #0e7c86;
+}
+
+.close-btn {
+  background: #6b7280;
+}
+
+.print-btn:hover:not(:disabled) {
+  background: #1565c0;
+}
+
+.download-btn:hover:not(:disabled) {
+  background: #09656d;
+}
+
+.close-btn:hover {
+  background: #4b5563;
+}
+
+.lab-order-summary {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+}
+
+/* PDF viewer: full width, fills the dialog height */
+.pdf-frame {
+  display: block;
+  width: 100%;
+  height: calc(85vh - 80px); /* 85vh = .lab-report max-height; 80px = button bar */
+  border: 0;
+}
+
+.loading,
+.error-message {
+  padding: 40px 16px;
+  text-align: center;
+}
+
+.error-message {
+  color: #b91c1c;
+}
+
+.summary-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 2px solid #1680ed;
+}
+
+.header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 90px;
+  flex-shrink: 0;
+}
+
+.header-icon img {
+  display: block;
+  max-width: 82px;
+  max-height: 82px;
+  object-fit: contain;
+}
+
+.hospital-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.hospital-details h1 {
+  margin: 0;
+  color: #1976d2;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.hospital-details p {
+  margin: 10px 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.hospital-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #555;
+  font-size: 13px;
+}
+
+.hospital-contact div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.hospital-contact gho-icon {
+  color: #555;
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+}
+
+.patient-info,
+.doctor-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 34px;
+  padding: 24px 0;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.info-item > gho-icon {
+  flex-shrink: 0;
+  color: #1680ed;
+  font-size: 21px;
+  width: 21px;
+  height: 21px;
+}
+
+.info-content {
+  display: grid;
+  grid-template-columns: minmax(95px, 125px) 12px minmax(0, 1fr);
+  align-items: start;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.info-label {
+  color: #555;
+  font-weight: 600;
+}
+
+.separator {
+  color: #777;
+}
+
+.info-value {
+  color: #374151;
+  overflow-wrap: anywhere;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 18px;
+  background: #eff6ff;
+  border-left: 5px solid #1976d2;
+  color: #1976d2;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.doctor-info {
+  padding-top: 26px;
+  padding-bottom: 26px;
+}
+
+.lab-results-card {
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid #d7dce2;
+  border-radius: 10px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 20px;
+  background: #f3f7fb;
+  border-bottom: 1px solid #d7dce2;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #1976d2;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.card-title gho-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+}
+
+.result-count {
+  padding: 8px 13px;
+  border-radius: 20px;
+  background: #e0f2fe;
+  color: #1680ed;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.lab-result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.lab-result-table th {
+  padding: 13px 12px;
+  background: #fff;
+  color: #4b5563;
+  font-weight: 700;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.lab-result-table td {
+  padding: 13px 12px;
+  color: #374151;
+  vertical-align: top;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.lab-result-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.category-row td {
+  background: #f1f7fd;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.abnormal-value {
+  color: #dc2626 !important;
+  font-weight: 700;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-pill.normal {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-pill.abnormal {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.no-results {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 16px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.external-details {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.external-details h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.external-details p {
+  margin: 7px 0;
+  font-size: 12px;
+}
+
+.report-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
+  color: #6b7280;
+  font-size: 10px;
+}
+
+@media (max-width: 650px) {
+  .summary-header {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .hospital-details h1 {
+    font-size: 21px;
+  }
+
+  .hospital-contact {
+    width: 100%;
+  }
+
+  .patient-info,
+  .doctor-info {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .info-content {
+    grid-template-columns: minmax(85px, 115px) 10px minmax(0, 1fr);
+  }
+
+  .report-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* Print and PDF layout */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  /* Hide the rest of the application */
+  body * {
+    visibility: hidden !important;
+  }
+
+  /* Show only the laboratory report */
+  .lab-report,
+  .lab-report * {
+    visibility: visible !important;
+  }
+
+  .lab-report {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .lab-order-summary {
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+
+  .pdf-frame {
+    height: 100vh !important;
+  }
+
+  /* Hide action buttons in the printed report */
+  .report-actions,
+  .print-btn,
+  .download-btn,
+  .close-btn,
+  .close-button,
+  .dialog-footer {
+    display: none !important;
+  }
+
+  /* Preserve hospital branding and section headings */
+  .summary-header,
+  .section-title,
+  .card-header,
+  .category-row td,
+  .result-count {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .summary-header {
+    break-inside: avoid;
+  }
+
+  .patient-info,
+  .doctor-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px 20px !important;
+  }
+
+  .lab-results-card {
+    overflow: visible !important;
+    border-radius: 0 !important;
+    break-inside: auto;
+  }
+
+  .table-wrapper {
+    overflow: visible !important;
+  }
+
+  .lab-result-table {
+    width: 100% !important;
+    table-layout: auto;
+    border-collapse: collapse !important;
+    font-size: 9pt !important;
+  }
+
+  .lab-result-table thead {
+    display: table-header-group;
+  }
+
+  .lab-result-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lab-result-table th,
+  .lab-result-table td {
+    padding: 7px !important;
+    border: 1px solid #d1d5db !important;
+    overflow-wrap: anywhere;
+  }
+
+  .report-footer {
+    break-inside: avoid;
+  }
+}

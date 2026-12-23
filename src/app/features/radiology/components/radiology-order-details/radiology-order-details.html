@@ -1,0 +1,149 @@
+<div class="main">
+    <div class="order">
+        <div>
+            <p class="orderId"> Order Details <span class="orderNumber">984721</span> </p>
+        </div>
+        <div>
+            <span class="status pending">Pending</span>
+        </div>
+    </div>
+    <div class="info-section">
+        <div class="clinical-card">
+            <div class="clinical-header">
+                <div class="clinical-avatar">
+                    <img [src]="'male.png'" alt="doctor" />
+                </div>
+                <div class="clinical-content">
+                    <label class="label">
+                        Patient Info
+                    </label>
+                    <h3 class="clinical-name">
+                        John Doe
+                    </h3>
+                    <div class="clinical-sub-info">
+                        <span>Male</span>
+                        <span>39 Years</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="clinical-details">
+                <div class="clinical-item">
+                    <label class="label">Patient ID</label>
+                    <span class="value">0888332</span>
+                </div>
+                <div class="clinical-item">
+                    <label class="label">MID </label>
+                    <span class="value">M-0100202</span>
+                </div>
+                <div class="clinical-item">
+                    <label class="label">Mobile Number</label>
+                    <span class="value">+91 98765 43210</span>
+                </div>
+            </div>
+        </div>
+        <div class="clinical-card">
+            <div class="clinical-header">
+                <div class="clinical-avatar">
+                    <img [src]="'doctor-icon.png'" alt="doctor" />
+                </div>
+                <div class="clinical-content">
+                    <label class="label">
+                        Prescriber
+                    </label>
+                    <h3 class="clinical-name">
+                        Dr. Arjun Nair
+                    </h3>
+                    <div class="clinical-sub-info">
+                        <span>Cardiologist</span>
+                    </div>
+                </div>
+            </div>
+            <div class="clinical-details">
+                <div class="clinical-item">
+                    <label class="label">Mobile Number</label>
+                    <span class="value">+91 98765 43210</span>
+                </div>
+
+                <div class="clinical-item">
+                    <label class="label">Order Date</label>
+                    <span class="value">29 July 2026</span>
+                </div>
+
+                <div class="clinical-item">
+                    <label class="label">Visit Type</label>
+                    <span class="value">Consultation</span>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+    <div class="action-card">
+        <h3 class="subtitle">Lab Order Actions</h3>
+        <div class="action-buttons">
+            <button class="action-btn print">
+                <gho-icon>print</gho-icon>
+                <span>Print Sample Labels</span>
+            </button>
+            <button class="action-btn results">
+                <gho-icon>edit_note</gho-icon>
+                <span>Enter Results</span>
+            </button>
+            <button class="action-btn complete">
+                <gho-icon>task_alt</gho-icon>
+                <span>Mark as Complete</span>
+            </button>
+        </div>
+    </div>
+    <gho-tabs class="azure-tabs" [(selectedIndex)]="idx">
+        <gho-tab>
+            <ng-template ghoTabLabel> <gho-icon>fact_check</gho-icon> Lab Tests </ng-template>
+            <div class="medication-section">
+                <div class="table-container">
+                    <table class="medication-table">
+                        <thead>
+                            <tr>
+                                <th>Test Name</th>
+                                <th>Category</th>
+                                <th>Sample</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Complete Blood Count (CBC)</td>
+                                <td>Hematology</td>
+                                <td>Blood</td>
+                                <td>Completed</td>
+                            </tr>
+                            <tr>
+                                <td>Lipid Profile</td>
+                                <td>Biochemistry</td>
+                                <td>Blood</td>
+                                <td>Pending</td>
+                            </tr>
+
+                            <tr>
+                                <td>Urine Routine Examination</td>
+                                <td>Pathology</td>
+                                <td>Urine</td>
+                                <td>Completed</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="doctor-notes">
+                    <p class="notes-title">Notes from Doctor</p>
+                    <p class="notes-content">
+                        Please complete the recommended lab investigations.
+                        Review the results during the next consultation.
+                    </p>
+                </div>
+            </div>
+        </gho-tab>
+        <gho-tab>
+            <ng-template ghoTabLabel> <gho-icon>payments</gho-icon>Payments </ng-template>
+            <payment></payment>
+        </gho-tab>
+    </gho-tabs>

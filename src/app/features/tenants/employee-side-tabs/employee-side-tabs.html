@@ -1,0 +1,22 @@
+<section class="g-card st">
+  <nav class="st-tabs" role="tablist" aria-label="Employee sections">
+    <button type="button" role="tab" class="st-tab" [class.on]="sideTabIndex === 0" [attr.aria-selected]="sideTabIndex === 0" (click)="onIndexChange(0)">Schedule</button>
+    @for (l of visibleLists; track l.tag; let i = $index) {
+      <button type="button" role="tab" class="st-tab" [class.on]="sideTabIndex === i + 1" [attr.aria-selected]="sideTabIndex === i + 1" (click)="onIndexChange(i + 1)">{{ l.label }}</button>
+    }
+  </nav>
+
+  <div class="st-body">
+    @if (!employeeId) {
+      <div class="g-empty sm"><gho-icon>person_search</gho-icon><span>Select a person to see their details.</span></div>
+    } @else if (sideTabIndex === 0 || !current) {
+      <app-work-schedules [employeeId]="employeeId" [handle]="shifthandle"></app-work-schedules>
+    } @else {
+      @let l = current!;
+      <gho-record-list [tag]="l.tag" [detailKey]="employeeId" [handle]="handleOf(l.tag)" [title]="l.label" [icon]="l.icon"
+                       [addLabel]="'Add ' + l.title.toLowerCase()" [emptyText]="l.empty"
+                       (add)="onAddNew(l.tag, l.title)" (open)="onRowClicked(l.tag, l.title, $event)">
+      </gho-record-list>
+    }
+  </div>
+</section>

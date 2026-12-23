@@ -1,0 +1,165 @@
+.leave-history {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+
+.filter-card {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    background: #ffffff;
+}
+
+.filter-row {
+    display: grid;
+    align-items: end;
+    gap: 15px;
+}
+
+.first-row {
+    grid-template-columns: 320px 320px minmax(40px, 1fr);
+}
+
+.second-row {
+    grid-template-columns: 220px 220px 1fr;
+    margin-top: 20px;
+}
+
+.filter-item {
+    min-width: 0;
+}
+
+.filter-item label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+}
+
+
+.filter-item .gho-field {
+    width: 100%;
+}
+
+.search-item {
+    min-width: 200px;
+}
+
+.date-item {
+    min-width: 200px;
+}
+
+.filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    height: 56px;
+}
+
+.search-btn,
+.clear-btn {
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.search-btn gho-icon,
+.clear-btn gho-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.search-btn {
+    border: none;
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.search-btn:hover {
+    background: #1d4ed8;
+}
+
+.clear-btn {
+    background: #ffffff;
+    color: #4b5563;
+    border: 1px solid #d1d5db;
+}
+
+.clear-btn:hover {
+    background: #f9fafb;
+    border-color: #9ca3af;
+}
+
+.table-container {
+    margin-top: 3px;
+    width: 100%;
+}
+
+@media (max-width: 900px) {
+    .first-row {
+        grid-template-columns: 1fr 1fr;
+    }
+    .search-item {
+        grid-column: 1 / -1;
+    }
+    .second-row {
+        grid-template-columns: 1fr 1fr;
+    }
+    .filter-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .leave-history {
+        padding: 12px;
+    }
+
+    .filter-card {
+        padding: 15px;
+    }
+
+    .filter-row {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .first-row,
+    .second-row {
+        margin-top: 0;
+    }
+
+    .search-item,
+    .date-item,
+    .filter-item {
+        width: 100%;
+        min-width: 100%;
+    }
+
+    .filter-actions {
+        width: 100%;
+        height: auto;
+        margin-top: 4px;
+    }
+
+    .search-btn,
+    .clear-btn {
+        flex: 1;
+    }
+}
