@@ -7,25 +7,25 @@
         <div class="readonly-field">
             <label class="label">Employee Name</label>
             <p class="value">
-                {{ leaveRequest?.EmployeeName || '-' }}
+                {{ leaveRequest()?.EmployeeName || '-' }}
             </p>
         </div>
         <div class="readonly-field">
             <label class="label">Role</label>
             <p class="value">
-                {{ leaveRequest?.EmpRole || '-' }}
+                {{ leaveRequest()?.EmpRole || '-' }}
             </p>
         </div>
         <div class="readonly-field">
             <label class="label">Start Date</label>
             <p class="value">
-                {{ leaveRequest?.StartDate || '-' }}
+                {{ leaveRequest()?.StartDate || '-' }}
             </p>
         </div>
         <div class="readonly-field">
             <label class="label">End Date</label>
             <p class="value">
-                {{ leaveRequest?.EndDate || '-' }}
+                {{ leaveRequest()?.EndDate || '-' }}
             </p>
         </div>
 
@@ -33,7 +33,7 @@
         <div class="readonly-field full-width">
             <label class="label">Reason</label>
             <p class="value reason-text">
-                {{ leaveRequest?.Reason || '-' }}
+                {{ leaveRequest()?.Reason || '-' }}
             </p>
         </div>
 

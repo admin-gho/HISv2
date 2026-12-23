@@ -82,8 +82,8 @@
             <div class="bk-name">{{ dspat?.['pat'] || 'Loading…' }}</div>
             <div class="bk-tags">
               @if (dspat?.['Gender']) { <span class="bk-tag">{{ dspat?.['Gender'] }}</span> }
-              <span class="bk-tag muted">ID {{ dspat?.['i'] || patientid }}</span>
-              @if (paxds?.['MID Number']) { <span class="bk-tag muted">MID {{ paxds?.['MID Number'] }}</span> }
+              <span class="bk-tag muted">ID {{ dspat?.['i'] || patientid() }}</span>
+              @if (paxds()?.['MID Number']) { <span class="bk-tag muted">MID {{ paxds()?.['MID Number'] }}</span> }
             </div>
             <div class="bk-line"><gho-icon>call</gho-icon>{{ dspat?.['pph'] || '–' }}</div>
           </div>
@@ -179,7 +179,7 @@
     @if (!isNew) {
       <section class="bk-card">
         <div class="bk-card-head"><gho-icon>payments</gho-icon><h3>Payment</h3></div>
-        <div class="bk-pay"><payment [apptid]="apptid"></payment></div>
+        <div class="bk-pay"><payment [apptid]="apptid()"></payment></div>
       </section>
     }
 
@@ -216,7 +216,7 @@
         <button type="button" class="gho-icon-btn" aria-label="Close" (click)="istimeslots = false"><gho-icon>close</gho-icon></button>
       </div>
       <div class="blade-content">
-        <timeslots [doctors]="dsdr" [doctorId]="drid" [scheduleDate]="hasSlot ? apptdate : null" (scheduleselected)="getdrinfo($event)"></timeslots>
+        <timeslots [doctors]="dsdr" [doctorId]="drid()" [scheduleDate]="hasSlot ? apptdate : null" (scheduleselected)="getdrinfo($event)"></timeslots>
       </div>
     </div>
   }

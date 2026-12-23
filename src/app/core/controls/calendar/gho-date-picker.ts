@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, Output, ElementRef, inject } from '@angular/core';
+import { Component, EventEmitter, HostListener, Output, ElementRef, inject, input, model } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GhoIcon } from '../ui/icon';
 import { GhoCalendar } from '../ui/calendar';
@@ -13,7 +13,7 @@ import { GhoCalendar } from '../ui/calendar';
 })
 export class GhoDatePickerComponent {
   private el = inject(ElementRef<HTMLElement>);
-  @Input() selectedDate: Date = new Date();
+  readonly selectedDate = model<Date>(new Date());
   @Output() dateChange = new EventEmitter<string>();
 
   isOpen = false;
@@ -21,26 +21,26 @@ export class GhoDatePickerComponent {
   weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
   get displayDate() {
-    return this.formatDisplayDate(this.selectedDate);
+    return this.formatDisplayDate(this.selectedDate());
   }
 
   get isToday(): boolean {
-    return new Date().toDateString() === new Date(this.selectedDate).toDateString();
+    return new Date().toDateString() === new Date(this.selectedDate()).toDateString();
   }
 
   toggleCalendar() {
     this.isOpen = !this.isOpen;
-    this.currentMonth = new Date(this.selectedDate);
+    this.currentMonth = new Date(this.selectedDate());
   }
 
   previousDay() {
-    const date = new Date(this.selectedDate);
+    const date = new Date(this.selectedDate());
     date.setDate(date.getDate() - 1);
     this.selectDate(date);
   }
 
   nextDay() {
-    const date = new Date(this.selectedDate);
+    const date = new Date(this.selectedDate());
     date.setDate(date.getDate() + 1);
     this.selectDate(date);
   }
@@ -67,13 +67,13 @@ export class GhoDatePickerComponent {
   }
 
   selectDate(date: Date) {
-    this.selectedDate = date;
+    this.selectedDate.set(date);
     this.dateChange.emit(this.formatApiDate(date));
     this.isOpen = false;
   }
 
   isSelected(date: Date) {
-    return date && date.toDateString() === this.selectedDate.toDateString();
+    return date && date.toDateString() === this.selectedDate().toDateString();
   }
 
   formatDisplayDate(date: Date): string {

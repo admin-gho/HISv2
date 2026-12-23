@@ -11,18 +11,18 @@
     <!-- Summary -->
     <section class="pc-card">
       <h3>Summary</h3>
-      <div class="pc-line"><span>Subtotal</span><strong>{{ money(subtotal) }}</strong></div>
-      @if (num(discount) > 0) {
-        <div class="pc-line disc"><span>Discount</span><strong>−{{ money(discount) }}</strong></div>
+      <div class="pc-line"><span>Subtotal</span><strong>{{ money(subtotal()) }}</strong></div>
+      @if (num(discount()) > 0) {
+        <div class="pc-line disc"><span>Discount</span><strong>−{{ money(discount()) }}</strong></div>
       }
       <label class="pc-line">
         <span>Tax</span>
         <span class="pc-mini"><span>₹</span><input type="number" inputmode="decimal" aria-label="Tax" [(ngModel)]="tax" /></span>
       </label>
-      <div class="pc-line total"><span>Total</span><strong>{{ money(totalAmount) }}</strong></div>
+      <div class="pc-line total"><span>Total</span><strong>{{ money(totalAmount()) }}</strong></div>
       <div class="pc-due">
         <span>Amount due</span>
-        <strong>{{ money(dueAmount) }}</strong>
+        <strong>{{ money(dueAmount()) }}</strong>
       </div>
     </section>
 
@@ -42,7 +42,7 @@
         <span>Amount received</span>
         <span class="pc-money">
           <span>₹</span>
-          <input type="number" inputmode="decimal" [placeholder]="num(dueAmount).toFixed(2)" [(ngModel)]="receivedAmount" />
+          <input type="number" inputmode="decimal" [placeholder]="num(dueAmount()).toFixed(2)" [(ngModel)]="receivedAmount" />
           <button type="button" class="pc-chip" (click)="fillDue()">Full due</button>
         </span>
       </label>

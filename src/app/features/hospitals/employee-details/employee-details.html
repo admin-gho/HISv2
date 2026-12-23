@@ -1,8 +1,8 @@
 <div class="employee-card-wrapper">
     <div class="profile-header">
         <div class="user-identity">
-            <app-file-upload [detailKey]="employeeId" [imageUrl]="profileImageUrl" [showCameraIcon]="showCameraIcon"
-                [documentTypeId]="documentTypeId" [isMulti]="isMulti" (uploadCompleted)="onUploadCompleted($event)">
+            <app-file-upload [detailKey]="employeeId()" [imageUrl]="profileImageUrl" [showCameraIcon]="showCameraIcon()"
+                [documentTypeId]="documentTypeId()" [isMulti]="isMulti()" (uploadCompleted)="onUploadCompleted($event)">
             </app-file-upload>
 
             <div class="name-section">
@@ -13,17 +13,17 @@
                         {{ employee['Status'] || employee.status || 'Active' }}
                     </span>
                 </div>
-                <span class="employee-id-subtitle">ID: {{ employeeId || 'N/A' ||employee['ID'] }}</span>
+                <span class="employee-id-subtitle">ID: {{ employeeId() || 'N/A' ||employee['ID'] }}</span>
             </div>
         </div>
 
         <div class="action-buttons">
-            @if(showAddButton){
+            @if(showAddButton()){
             <button type="button" class="action-add-btn" (click)="onAdd()" title="Add New Employee">
                 <gho-icon>add</gho-icon>
             </button>
             }
-            @if(showKeyButton){
+            @if(showKeyButton()){
             <button type="button" class="action-add-btn" (click)="showChangePassword = true" title="Change Password">
                 <gho-icon>key</gho-icon>
             </button>
@@ -78,7 +78,7 @@
         </div>
     </div>
 </div>
-@if (employeeId && (employee['Designation ID'] || '').toLowerCase() === 'doctor') {
+@if (employeeId() && (employee['Designation ID'] || '').toLowerCase() === 'doctor') {
 
 <div class="doctor-signature-section">
 <div class="doctor-signature-header">
@@ -97,8 +97,8 @@
 
     <app-file-upload
         mode="document"
-        [detailKey]="employeeId"
-        [documentTypeId]="signatureDocumentTypeId"
+        [detailKey]="employeeId()"
+        [documentTypeId]="signatureDocumentTypeId()"
         [isMulti]="false"
         [showCameraIcon]="false"
         allowedTypes=".jpg,.jpeg,.png"

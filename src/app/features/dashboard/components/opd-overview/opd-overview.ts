@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnChanges, SimpleChanges, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   NgApexchartsModule
@@ -27,8 +27,8 @@ import {
   styleUrl: './opd-overview.css'
 })
 export class OpdOverview implements OnChanges {
-  @Input() ds: any[] = [];
-  @Input() handle: number = 0;
+  readonly ds = input<any[]>([]);
+  readonly handle = input<number>(0);
 
   series: ApexAxisChartSeries = [];
   xaxisCategories: string[] = [];
@@ -46,9 +46,10 @@ export class OpdOverview implements OnChanges {
   populateChart() {
     this.xaxisCategories = [];
     const counts: number[] = [];
-    for (let i = 0; i < this.ds.length; i++) {
-      counts.push(this.ds[i]["cnt"]);
-      this.xaxisCategories.push(this.ds[i]["hrs"]);
+    for (let i = 0; i < this.ds().length; i++) {
+      const ds = this.ds();
+      counts.push(ds[i]["cnt"]);
+      this.xaxisCategories.push(ds[i]["hrs"]);
     }
 
 

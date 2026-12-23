@@ -3,11 +3,11 @@ import {
   Component,
   EventEmitter,
   inject,
-  Input,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -229,9 +229,9 @@ export class ConsultationPrescriptionOrders implements OnChanges, OnInit {
   utl = inject(GHOUtitity);
   tv: tags[] = [];
   res: ghoresult = new ghoresult();
-  @Input() aptid: string = '0';
-  @Input() handle: number = 0;
-  @Input() orderType: 'appointment' | 'inpatient' | 'external' = 'appointment';
+  readonly aptid = input<string>('0');
+  readonly handle = input<number>(0);
+  readonly orderType = input<'appointment' | 'inpatient' | 'external'>('appointment');
   @Output() actionclicked = new EventEmitter<[string | null, any]>();
   loading = false;
   prescription: PrescriptionOrder[] = [];
@@ -242,7 +242,7 @@ export class ConsultationPrescriptionOrders implements OnChanges, OnInit {
   }
 
   private getOrderTypeCode(): string {
-    switch (this.orderType) {
+    switch (this.orderType()) {
       case 'appointment':
         return '1';
       case 'inpatient':
@@ -257,7 +257,7 @@ export class ConsultationPrescriptionOrders implements OnChanges, OnInit {
   get(): void {
     this.loading = true;
     this.tv = [];
-    this.tv.push({ T: 'dk1', V: this.aptid });
+    this.tv.push({ T: 'dk1', V: this.aptid() });
     this.tv.push({ T: 'c1', V: this.getOrderTypeCode() });
     this.tv.push({ T: 'c2', V: '4' });
     this.tv.push({ T: 'c10', V: '16' });
@@ -284,7 +284,8 @@ export class ConsultationPrescriptionOrders implements OnChanges, OnInit {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['aptid'] || changes['handle'] || changes['orderType']) {
-      if (this.aptid && this.aptid !== '0') {
+      const aptid = this.aptid();
+      if (aptid && aptid !== '0') {
         this.get();
       } else {
         this.prescription = [];

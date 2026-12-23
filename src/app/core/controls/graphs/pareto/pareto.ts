@@ -1,8 +1,8 @@
 import {
-    Component,
-    Input,
-    OnChanges,
-    SimpleChanges
+  Component,
+  OnChanges,
+  SimpleChanges,
+  input
 } from '@angular/core';
 
 import {
@@ -29,15 +29,15 @@ import {
     <section class="chart-card">
       <header class="chart-header">
         <div class="chart-titles">
-          <h3 class="chart-title">{{ title }}</h3>
-          @if (subtitle) { <p class="chart-subtitle">{{ subtitle }}</p> }
+          <h3 class="chart-title">{{ title() }}</h3>
+          @if (subtitle()) { <p class="chart-subtitle">{{ subtitle() }}</p> }
         </div>
         <div class="chart-key">
-          <span><i class="k-bar"></i>{{ xtitle }}</span>
+          <span><i class="k-bar"></i>{{ xtitle() }}</span>
           <span><i class="k-line"></i>Cumulative %</span>
         </div>
       </header>
-      @if (ds && ds.length) {
+      @if (ds() && ds().length) {
         <apx-chart [series]="series" [chart]="chart" [xaxis]="xaxis" [yaxis]="yaxis" [stroke]="stroke" [dataLabels]="dataLabels"
           [plotOptions]="plotOptions" [markers]="markers" [tooltip]="tooltip" [colors]="colors" [grid]="grid" [legend]="legend" />
       } @else {
@@ -50,10 +50,10 @@ import {
 })
 export class ChartPareto implements OnChanges {
 
-    @Input() ds: any[] = [];
-     @Input() title = '';
-    @Input() xtitle = 'Amount';
-    @Input() subtitle = '';
+    readonly ds = input<any[]>([]);
+     readonly title = input('');
+    readonly xtitle = input('Amount');
+    readonly subtitle = input('');
 
     series: ApexAxisChartSeries = [];
 
@@ -183,12 +183,13 @@ export class ChartPareto implements OnChanges {
 
     loadChart(): void {
 
-        if (!this.ds?.length) {
+        const ds = this.ds();
+        if (!ds?.length) {
             this.series = [];
             return;
         }
 
-        const sorted = [...this.ds]
+        const sorted = [...ds]
             .sort(
                 (a, b) =>
                     Number(b.value) -

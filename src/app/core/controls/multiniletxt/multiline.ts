@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, OnInit, Output, viewChild, input, model } from '@angular/core';
 import { GhoIcon } from '../ui/icon';
 
 /**
@@ -14,17 +14,17 @@ import { GhoIcon } from '../ui/icon';
 export class PRXLookUpEdit implements OnInit, AfterViewInit {
   constructor(private cdr: ChangeDetectorRef) {}
   @Output() itemchanged = new EventEmitter<any[]>();
-  @Input() row: any = [];
-  @Input() standalone: boolean = false;
-  @Input() ds: any[] = [];
-  @Input() maxlength = 4000;
-  @Input() placeholder = '';
+  readonly row = model<any>([]);
+  readonly standalone = input<boolean>(false);
+  readonly ds = input<any[]>([]);
+  readonly maxlength = input(4000);
+  readonly placeholder = input('');
 
   private box = viewChild<ElementRef<HTMLTextAreaElement>>('box');
 
   ngOnInit() {
-    if (this.standalone) {
-      this.row = [{ d: '', i: '0', l: '0', n: '', r: '1', t: '1', txt: '', v: '' }];
+    if (this.standalone()) {
+      this.row.set([{ d: '', i: '0', l: '0', n: '', r: '1', t: '1', txt: '', v: '' }]);
     }
   }
 
@@ -33,7 +33,8 @@ export class PRXLookUpEdit implements OnInit, AfterViewInit {
   }
 
   get text(): string {
-    return this.row?.['v'] ?? this.row?.['d'] ?? '';
+    const row = this.row();
+    return row?.['v'] ?? row?.['d'] ?? '';
   }
 
   get count(): number {
@@ -41,19 +42,21 @@ export class PRXLookUpEdit implements OnInit, AfterViewInit {
   }
 
   get minRows(): number {
-    const s = Number(this.row?.['s']) || 3;
+    const s = Number(this.row()?.['s']) || 3;
     return Math.min(Math.max(s, 2), 6);
   }
 
   typed(v: string) {
-    this.row['v'] = v;
+    const row = this.row();
+    row['v'] = v;
     this.grow();
-    this.itemchanged.emit(this.row);
+    this.itemchanged.emit(row);
   }
 
   clear() {
-    this.row['v'] = null;
-    this.itemchanged.emit(this.row);
+    const row = this.row();
+    row['v'] = null;
+    this.itemchanged.emit(row);
     this.cdr.detectChanges();
     setTimeout(() => this.grow(), 0);
   }

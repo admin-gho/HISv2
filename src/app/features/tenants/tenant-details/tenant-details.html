@@ -57,11 +57,11 @@
   <!-- ================= details form ================= -->
   <section class="g-card">
     <header class="g-card-head"><h3><gho-icon>edit_note</gho-icon>Hospital details</h3></header>
-    <gho-dw #editoj [key]="tenantId" tag="tenant" (saveSuccess)="onSaveSuccess($event)"></gho-dw>
+    <gho-dw #editoj [key]="tenantId()" tag="tenant" (saveSuccess)="onSaveSuccess($event)"></gho-dw>
   </section>
 
   <!-- ================= doctors ================= -->
-  @if (showDoctors) {
-    <doctors [tenantId]="tenantId"></doctors>
+  @if (showDoctors()) {
+    <doctors [tenantId]="tenantId()"></doctors>
   }
 </div>

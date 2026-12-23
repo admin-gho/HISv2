@@ -75,7 +75,7 @@
       </div>
     </div>
   </div>
-  @if (showActions) {
+  @if (showActions()) {
   <div class="actions">
     <span class="gho-label action-btn" (click)="bookapt()">
       <gho-icon>event_available</gho-icon>
@@ -110,7 +110,7 @@
   </div>
   <!-- <appointment-booking [patientid]="patientid" [paxds]="patient"> </appointment-booking> -->
   <div class="blade-content">
-    <appointment-booking [patientid]="patientid" [paxds]="patient">
+    <appointment-booking [patientid]="patientid()" [paxds]="patient">
     </appointment-booking>
   </div>
 </div>

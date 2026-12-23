@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, ElementRef, Input, inject } from '@angular/core';
+import { Component, ElementRef, inject, input } from '@angular/core';
 
 interface Detail {
   label: string;
@@ -22,9 +22,9 @@ interface Section {
 export class PatientDischargePrint {
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  @Input() admissionDetails: any = null;
-  @Input() summaryData: any = null;
-  @Input() patientDetails: any = null;
+  readonly admissionDetails = input<any>(null);
+  readonly summaryData = input<any>(null);
+  readonly patientDetails = input<any>(null);
 
   readonly hospital = {
     name: 'AABIND HOSPITAL',
@@ -36,8 +36,8 @@ export class PatientDischargePrint {
   readonly printedOn = new Date();
 
   get patient(): Detail[] {
-    const p = this.patientDetails ?? {};
-    const d = this.admissionDetails ?? {};
+    const p = this.patientDetails() ?? {};
+    const d = this.admissionDetails() ?? {};
     const address = [p.Address1, p.Address2].filter(v => !!v).join(', ');
 
     return [
@@ -51,8 +51,8 @@ export class PatientDischargePrint {
   }
 
   get admission(): Detail[] {
-    const d = this.admissionDetails ?? {};
-    const s = this.summaryData ?? {};
+    const d = this.admissionDetails() ?? {};
+    const s = this.summaryData() ?? {};
 
     return [
       { label: 'Doctor', value: this.display(d.Doctor) },
@@ -67,7 +67,7 @@ export class PatientDischargePrint {
   }
 
   get sections(): Section[] {
-    const s = this.summaryData ?? {};
+    const s = this.summaryData() ?? {};
 
     return [
       { title: 'Discharge Diagnosis', text: this.display(s.DischargeDiagnosis) },

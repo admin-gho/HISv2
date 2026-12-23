@@ -3,10 +3,10 @@ import {
   Component,
   HostListener,
   inject,
-  Input,
   OnChanges,
   OnInit,
-  SimpleChanges
+  SimpleChanges,
+  input
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -78,10 +78,10 @@ export class WeekViewCalendarComponent implements OnInit, OnChanges {
   slots: SlotApiItem[] = [];
   drs: ApptApiRow[] = [];
 
-  @Input() selectedDate: Date = new Date();
-  @Input() dayStart = '07:00 AM';
-  @Input() dayEnd = '11:00 PM';
-  @Input() intervalMinutes = 60;
+  readonly selectedDate = input<Date>(new Date());
+  readonly dayStart = input('07:00 AM');
+  readonly dayEnd = input('11:00 PM');
+  readonly intervalMinutes = input(60);
 
   loading = false;
   appointmentLoading = false;
@@ -120,7 +120,7 @@ export class WeekViewCalendarComponent implements OnInit, OnChanges {
   }
 
   private buildWeekDays(): void {
-    const start = this.startOfWeek(this.selectedDate);
+    const start = this.startOfWeek(this.selectedDate());
     const today = new Date();
 
     this.weekDays = Array.from({ length: 7 }, (_, i) => {
@@ -144,7 +144,7 @@ export class WeekViewCalendarComponent implements OnInit, OnChanges {
   load(): void {
     this.loading = true;
     this.errorMessage = '';
-    const weekStart = this.startOfWeek(this.selectedDate);
+    const weekStart = this.startOfWeek(this.selectedDate());
     this.tv = [
       {
         T: 'dk1',
@@ -152,7 +152,7 @@ export class WeekViewCalendarComponent implements OnInit, OnChanges {
       },
       {
         T: 'dk2',
-        V: String(this.intervalMinutes)
+        V: String(this.intervalMinutes())
       },
       {
         T: 'c10',

@@ -14,7 +14,7 @@
       maxlength="500">
     </textarea>
     <div class="remarks-form__count">
-      {{ remark.length }}/500
+      {{ remark().length }}/500
     </div>
 
   </div>
@@ -34,7 +34,7 @@
     <button
       type="button"
       class="action-btn action-btn-save"
-      [disabled]="!remark.trim()"
+      [disabled]="!remark().trim()"
       (click)="onSave()">
 
       <gho-icon>save</gho-icon>

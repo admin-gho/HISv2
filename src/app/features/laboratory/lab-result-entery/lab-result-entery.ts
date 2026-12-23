@@ -2,7 +2,7 @@ import {
   ChangeDetectorRef,
   Component,
   inject,
-  Input
+  input
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -32,7 +32,7 @@ export class LabResultEntery {
     private cdr: ChangeDetectorRef
   ) {}
 
-  @Input() labOrderID!: string;
+  readonly labOrderID = input<string>();
   patientid: string = '0';
   srv = inject(GHOService);
   utl = inject(GHOUtitity);

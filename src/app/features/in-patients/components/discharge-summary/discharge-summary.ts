@@ -2,10 +2,10 @@
 import {
   ChangeDetectorRef,
   Component,
-  Input,
   OnChanges,
   OnInit,
-  SimpleChanges
+  SimpleChanges,
+  input
 } from '@angular/core';
 
 import { DatePipe } from '@angular/common';
@@ -32,9 +32,9 @@ type SummaryMode = 'empty' | 'view' | 'edit';
 })
 export class DischargeSummaryComponent implements OnChanges, OnInit {
 
-  @Input() admissionID: string | number = '0';
-  @Input() admissionDetails: any = null;
-  @Input() patientDetails: any = null;
+  readonly admissionID = input<string | number>('0');
+  readonly admissionDetails = input<any>(null);
+  readonly patientDetails = input<any>(null);
 
   userRole: string = (sessionStorage.getItem('rol') ?? '')
     .replace(/["'\s]/g, '')
@@ -154,7 +154,7 @@ export class DischargeSummaryComponent implements OnChanges, OnInit {
       });
   }
   confirmDischarge(): void {
-    const id = String(this.admissionID ?? '').trim();
+    const id = String(this.admissionID() ?? '').trim();
     if (!id || id === '0') {
       this.srv.openDialog(
         'Discharge Patient',
@@ -228,7 +228,7 @@ export class DischargeSummaryComponent implements OnChanges, OnInit {
 
 
   getDischargeSummary(): void {
-    const id = String(this.admissionID ?? '').trim();
+    const id = String(this.admissionID() ?? '').trim();
 
     if (!id || id === '0') {
       this.summaryData = null;
@@ -437,7 +437,7 @@ export class DischargeSummaryComponent implements OnChanges, OnInit {
       return;
     }
 
-    const id = String(this.admissionID ?? '').trim();
+    const id = String(this.admissionID() ?? '').trim();
 
     if (!id || id === '0') {
       this.srv.openDialog(

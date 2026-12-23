@@ -1,18 +1,18 @@
-<gho-tabs #sideTabs class="azure-tabs" [selectedIndex]="sideTabIndex"
+<gho-tabs #sideTabs class="azure-tabs" [selectedIndex]="sideTabIndex()"
   (selectedIndexChange)="onIndexChange($event)">
 
   <gho-tab>
     <ng-template ghoTabLabel> Actions </ng-template>
 
-    bookingid = {{id}} booking type = {{type}}
+    bookingid = {{id()}} booking type = {{type}}
     <gho-table id="bookingaction" name="bookingactio" tag="bookingaction" title="Actions" [allowadd]="false"
-      [isdetail]="true" [detailkey]="id" [handle]="handle" (rowclicked)="onRowClicked('bookinglog', 'Log', $event)">
+      [isdetail]="true" [detailkey]="id()" [handle]="handle()" (rowclicked)="onRowClicked('bookinglog', 'Log', $event)">
     </gho-table>
   </gho-tab>
   <gho-tab>
     <ng-template ghoTabLabel> Logs </ng-template>
     <gho-table id="bookinglog" name="bookinglog" tag="bookinglog" title="Booking Logs" [allowadd]="false"
-      [isdetail]="true" [detailkey]="id" [handle]="handle">
+      [isdetail]="true" [detailkey]="id()" [handle]="handle()">
     </gho-table>
   </gho-tab>
 </gho-tabs>

@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
+import { Component, OnChanges, OnInit, SimpleChanges, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GHOUtitity } from '../../../../../services/utilities';
 import { GhoIcon } from '../../../../../core/controls/ui/icon';
@@ -11,8 +11,8 @@ import { GhoIcon } from '../../../../../core/controls/ui/icon';
   styleUrls: ['./vitals.css']
 })
 export class VitalsComponent implements OnInit, OnChanges {
-  @Input() patientid: string = '';
-  @Input() data: any = [];
+  readonly patientid = input<string>('');
+  readonly data = input<any>([]);
 
   utl = inject(GHOUtitity);
 
@@ -24,34 +24,35 @@ export class VitalsComponent implements OnInit, OnChanges {
   vitals: any[] = [];
 
   ngOnInit(): void {
-    if (this.data?.length || (!Array.isArray(this.data) && this.data)) {
-      this.bindVitals(this.data);
-    } else if (this.patientid) {
+    const data = this.data();
+    if (data?.length || (!Array.isArray(data) && data)) {
+      this.bindVitals(data);
+    } else if (this.patientid()) {
       this.loadVitals();
     }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['data']) {
-      const data = this.data;
+      const data = this.data();
 
       if (data?.length || (!Array.isArray(data) && data)) {
         this.bindVitals(data);
-      } else if (this.patientid) {
+      } else if (this.patientid()) {
         this.loadVitals();
       }
     }
 
-    if (changes['patientid'] && this.patientid && !this.hasVitalsData()) {
+    if (changes['patientid'] && this.patientid() && !this.hasVitalsData()) {
       this.loadVitals();
     }
   }
 
   async loadVitals(): Promise<void> {
-    if (!this.patientid) return;
+    if (!this.patientid()) return;
 
     try {
-      const obs = await this.utl.view(this.patientid, 'vitals');
+      const obs = await this.utl.view(this.patientid(), 'vitals');
 
       obs.subscribe({
         next: (res: any) => {
@@ -75,9 +76,10 @@ export class VitalsComponent implements OnInit, OnChanges {
   }
 
   hasVitalsData(): boolean {
-    return Array.isArray(this.data)
-      ? this.data.length > 0
-      : !!this.data;
+    const data = this.data();
+    return Array.isArray(data)
+      ? data.length > 0
+      : !!data;
   }
 
   bindVitals(data: any): void {

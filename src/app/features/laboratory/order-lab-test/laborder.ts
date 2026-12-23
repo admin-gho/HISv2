@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, inject, OnChanges, OnInit, Output, SimpleChanges, input, model } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { tags } from '../../../model/ghomodel';
@@ -18,12 +18,12 @@ export class LabOrder implements OnInit, OnChanges {
   private cdr = inject(ChangeDetectorRef);
   srv = inject(GHOService);
 
-  @Input() ds: any = [];
-  @Input() apptid = '0';
-  @Input() orderid = '0';
-  @Input() handle = 0;
-  @Input() isInpatient = '0';
-  @Input() showOrderTabs = true;
+  readonly ds = input<any>([]);
+  readonly apptid = model('0');
+  readonly orderid = model('0');
+  readonly handle = input(0);
+  readonly isInpatient = input('0');
+  readonly showOrderTabs = input(true);
   @Output() saveSuccess = new EventEmitter<void>();
   @Output() close = new EventEmitter<void>();
 
@@ -100,15 +100,15 @@ export class LabOrder implements OnInit, OnChanges {
 
   get() {
     const tv = [
-      { T: 'dk1', V: this.orderid },
-      { T: 'dk2', V: this.apptid },
-      { T: 'c1', V: this.isInpatient },
+      { T: 'dk1', V: this.orderid() },
+      { T: 'dk2', V: this.apptid() },
+      { T: 'c1', V: this.isInpatient() },
       { T: 'c10', V: '1' },
     ];
     this.call('dworder', tv, 'Lab Order', (r) => {
       this.dept = r.Data[0] || [];
       this.orddtl = r.Data[1] || [];
-      if (this.apptid == '0') this.drs = r.Data[2] || [];
+      if (this.apptid() == '0') this.drs = r.Data[2] || [];
       else this.drpt = r.Data[2]?.[0] || {};
     });
   }
@@ -143,13 +143,13 @@ export class LabOrder implements OnInit, OnChanges {
     this.saving = true;
     const tv = [
       { T: 'dk1', V: test.ID },
-      { T: 'dk2', V: this.orderid },
-      { T: 'c1', V: this.apptid },
-      { T: 'c10', V: this.isInpatient === '1' ? '20' : '3' },
+      { T: 'dk2', V: this.orderid() },
+      { T: 'c1', V: this.apptid() },
+      { T: 'c10', V: this.isInpatient() === '1' ? '20' : '3' },
     ];
     this.call('dworder', tv, 'Lab Order', (r) => {
       this.orddtl = r.Data[0] || [];
-      if (this.orddtl.length) this.orderid = this.orddtl[0]['o'];
+      if (this.orddtl.length) this.orderid.set(this.orddtl[0]['o']);
       this.saveSuccess.emit();
     }, () => (this.saving = false));
   }
@@ -157,12 +157,12 @@ export class LabOrder implements OnInit, OnChanges {
   del(id: string) {
     if (this.saving) return;
     this.saving = true;
-    const tv = [{ T: 'dk1', V: id }, { T: 'dk2', V: this.orderid }, { T: 'c10', V: '4' }];
+    const tv = [{ T: 'dk1', V: id }, { T: 'dk2', V: this.orderid() }, { T: 'c10', V: '4' }];
     this.call('dworder', tv, 'Lab Order', (r) => {
       this.orddtl = r.Data[0] || [];
       this.saveSuccess.emit();
       if (!this.orddtl.length) {
-        this.orderid = '0';
+        this.orderid.set('0');
         this.ProviderNotes = '';
         this.close.emit();
       }
@@ -171,7 +171,7 @@ export class LabOrder implements OnInit, OnChanges {
 
   savenote() {
     const tv = [
-      { T: 'dk1', V: this.orderid },
+      { T: 'dk1', V: this.orderid() },
       { T: 'dk2', V: this.ProviderNotes },
       { T: 'c10', V: '7' }];
     this.call('dworder', tv, 'Lab Order', (r) => this.srv.openDialog('Lab Order', 's', r.Info));
@@ -209,7 +209,7 @@ export class LabOrder implements OnInit, OnChanges {
         return;
       }
       this.drpt = appt;
-      this.apptid = appt['id'];
+      this.apptid.set(appt['id']);
     });
   }
 

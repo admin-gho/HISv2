@@ -1,8 +1,8 @@
 import {
   Component,
   EventEmitter,
-  Input,
-  Output
+  Output,
+  input, model
 } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
@@ -17,14 +17,14 @@ import { GhoIcon } from '../../../../core/controls/ui/icon';
 })
 export class AddRemarks {
 
-  @Input() remark: string = '';
+  readonly remark = model<string>('');
 
   @Output() save = new EventEmitter<string>();
 
   @Output() cancel = new EventEmitter<void>();
 
   onSave(): void {
-    const value = this.remark.trim();
+    const value = this.remark().trim();
 
     if (!value) {
       return;

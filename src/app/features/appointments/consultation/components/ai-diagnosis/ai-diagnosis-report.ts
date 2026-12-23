@@ -1,11 +1,11 @@
 
 import {
-    ChangeDetectorRef,
-    Component,
-    Input,
-    OnChanges,
-    SimpleChanges,
-    inject
+  ChangeDetectorRef,
+  Component,
+  OnChanges,
+  SimpleChanges,
+  inject,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -24,8 +24,8 @@ import { GhoIcon } from '../../../../../core/controls/ui/icon';
 })
 export class GHOAiDiagnosisReportComponent implements OnChanges {
 
-    @Input() appointmentId = '0';
-    @Input() patientId = '0';
+    readonly appointmentId = input('0');
+    readonly patientId = input('0');
 
     prompt = '';
     editedPrompt = '';
@@ -43,11 +43,13 @@ export class GHOAiDiagnosisReportComponent implements OnChanges {
 
     ngOnChanges(changes: SimpleChanges) {
         if (changes['appointmentId'] || changes['patientId']) {
+            const appointmentId = this.appointmentId();
+            const patientId = this.patientId();
             if (
-                this.appointmentId &&
-                this.patientId &&
-                String(this.appointmentId) !== '0' &&
-                String(this.patientId) !== '0'
+                appointmentId &&
+                patientId &&
+                String(appointmentId) !== '0' &&
+                String(patientId) !== '0'
             ) {
                 this.getAiDiagnosisPrompt();
                 this.getReportList();
@@ -58,8 +60,8 @@ export class GHOAiDiagnosisReportComponent implements OnChanges {
     getAiDiagnosisPrompt() {
         const tv: tags[] = [
             { T: 'c10', V: '1' },
-            { T: 'dk1', V: String(this.appointmentId) },
-            { T: 'dk2', V: String(this.patientId) }
+            { T: 'dk1', V: String(this.appointmentId()) },
+            { T: 'dk2', V: String(this.patientId()) }
         ];
         this.srv.getdata('aiassist', tv).subscribe({
             next: (res: any) => {
@@ -166,8 +168,8 @@ export class GHOAiDiagnosisReportComponent implements OnChanges {
         this.saving = true;
         const tv: tags[] = [
             { T: 'c10', V: '30' },
-            { T: 'dk1', V: String(this.appointmentId) },
-            { T: 'dk2', V: String(this.patientId) },
+            { T: 'dk1', V: String(this.appointmentId()) },
+            { T: 'dk2', V: String(this.patientId()) },
             { T: 'c1', V: this.report }
         ];
 
@@ -192,8 +194,8 @@ export class GHOAiDiagnosisReportComponent implements OnChanges {
     getReportList() {
         const tv: tags[] = [
             { T: 'c10', V: '32' },
-            { T: 'dk1', V: String(this.appointmentId) },
-            { T: 'dk2', V: String(this.patientId) }
+            { T: 'dk1', V: String(this.appointmentId()) },
+            { T: 'dk2', V: String(this.patientId()) }
         ];
         this.srv.getdata('prxassist', tv).pipe(
             catchError((err) => {

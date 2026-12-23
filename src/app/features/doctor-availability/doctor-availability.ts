@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, inject } from '@angular/core';
+import { Component, OnChanges, SimpleChanges, ChangeDetectorRef, inject, input } from '@angular/core';
 
 import { GHOService } from '../../services/ghosrvs';
 import { tags } from '../../model/ghomodel';
@@ -14,7 +14,7 @@ import { Router } from '@angular/router';
 })
 export class DoctorAvailability implements OnChanges {
 
-  @Input() selectedDate: Date = new Date();
+  readonly selectedDate = input<Date>(new Date());
 
   private srv = inject(GHOService);
   private cdr = inject(ChangeDetectorRef);
@@ -30,7 +30,7 @@ export class DoctorAvailability implements OnChanges {
   loading = false;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['selectedDate'] && this.selectedDate) {
+    if (changes['selectedDate'] && this.selectedDate()) {
       this.getDoctorAvailability();
     }
   }
@@ -44,7 +44,7 @@ export class DoctorAvailability implements OnChanges {
 
   getDoctorAvailability(): void {
     const tv: tags[] = [
-      { T: 'dk1', V: this.formatDate(this.selectedDate) },
+      { T: 'dk1', V: this.formatDate(this.selectedDate()) },
       { T: 'c10', V: '1' },
       { T: 'c20', V: 'dashboard' }
     ];

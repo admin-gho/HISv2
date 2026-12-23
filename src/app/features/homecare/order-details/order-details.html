@@ -128,7 +128,7 @@
     @if (!showAssignProvider) {
       <app-tracker
         [events]="trackingEvents"
-        [requestId]="id ?? ''"
+        [requestId]="id() ?? ''"
         subtitle="Complete service activity"
         (reassign)="onReassign()">
       </app-tracker>

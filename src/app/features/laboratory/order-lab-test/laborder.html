@@ -365,7 +365,7 @@
   }
 </style>
 
-@if (showOrderTabs) {
+@if (showOrderTabs()) {
 <gho-tabs>
   <gho-tab>
     <ng-template ghoTabLabel><gho-icon>local_hospital</gho-icon>&nbsp;Hospital Lab</ng-template>
@@ -385,7 +385,7 @@
 }
 
 <ng-template #internalLab>
-  @if (apptid == '0') {
+  @if (apptid() == '0') {
   <div class="card finder">
     <label>Doctor
       <select class="control" [(ngModel)]="drid" (ngModelChange)="noApptMessage = ''">
@@ -525,8 +525,8 @@
       </div>
       <div class="total"><span>Total</span><span>₹{{ total | number: '1.2-2' }}</span></div>
       <div class="actions">
-        @if (orderid != '0') {
-        <textarea rows="2" placeholder="Provider notes" aria-label="Provider notes" [disabled]="ds?.['IsKey'] == '1'"
+        @if (orderid() != '0') {
+        <textarea rows="2" placeholder="Provider notes" aria-label="Provider notes" [disabled]="ds()?.['IsKey'] == '1'"
           [(ngModel)]="ProviderNotes"></textarea>
         <button type="button" class="btn" (click)="savenote()">Save notes</button>
         }

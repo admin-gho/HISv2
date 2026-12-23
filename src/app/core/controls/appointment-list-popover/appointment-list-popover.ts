@@ -1,11 +1,11 @@
 import {
   Component,
   EventEmitter,
-  Input,
   Output,
   OnChanges,
   SimpleChanges,
-  HostListener
+  HostListener,
+  input
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -42,15 +42,15 @@ export interface AppointmentRow {
 })
 export class AppointmentListPopover implements OnChanges {
 
-  @Input() open = false;
-  @Input() x = 0;
-  @Input() y = 0;
-  @Input() doctorId = '';
-  @Input() date = '';
-  @Input() time = '';
-  @Input() rows: AppointmentRow[] = [];
-  @Input() loading = false;
-  @Input() doctorName = '';
+  readonly open = input(false);
+  readonly x = input(0);
+  readonly y = input(0);
+  readonly doctorId = input('');
+  readonly date = input('');
+  readonly time = input('');
+  readonly rows = input<AppointmentRow[]>([]);
+  readonly loading = input(false);
+  readonly doctorName = input('');
 
   @Output() closed = new EventEmitter<void>();
   @Output() appointmentSelected =
@@ -63,7 +63,7 @@ export class AppointmentListPopover implements OnChanges {
   showBooking = false;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['open'] && this.open) {
+    if (changes['open'] && this.open()) {
       this.filterText = '';
       this.pageIndex = 0;
     }
@@ -85,10 +85,10 @@ export class AppointmentListPopover implements OnChanges {
     const search = this.filterText.trim().toLowerCase();
 
     if (!search) {
-      return this.rows;
+      return this.rows();
     }
 
-    return this.rows.filter(row => {
+    return this.rows().filter(row => {
       return (
         String(row.ID ?? '').toLowerCase().includes(search) ||
         String(row.Patient ?? '').toLowerCase().includes(search) ||
@@ -139,7 +139,7 @@ export class AppointmentListPopover implements OnChanges {
   @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.showBooking) this.closeBooking();
-    else if (this.open) this.close();
+    else if (this.open()) this.close();
   }
 
   stopPropagation(event: MouseEvent): void {

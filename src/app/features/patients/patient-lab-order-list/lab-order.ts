@@ -1,5 +1,5 @@
 
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, EventEmitter, OnChanges, OnInit, Output, SimpleChanges, inject, ChangeDetectorRef, input } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import type { GhoPageEvent } from '../../../core/controls/ui/pager';
@@ -18,12 +18,12 @@ export class GHOPatientLabOrderComponent implements OnInit, OnChanges {
 
   utl = inject(GHOUtitity);
   cdr = inject(ChangeDetectorRef);
-  @Input() title = '';
-  @Input() tag = '';
-  @Input() c10 = '2';
-  @Input() detailkey = '';
-  @Input() isdetail = false;
-  @Input() data: any[] = [];
+  readonly title = input('');
+  readonly tag = input('');
+  readonly c10 = input('2');
+  readonly detailkey = input('');
+  readonly isdetail = input(false);
+  readonly data = input<any[]>([]);
   @Output() rowclicked = new EventEmitter<any>();
   ds: any[] = [];
   pagedItems: any[] = [];
@@ -32,8 +32,9 @@ export class GHOPatientLabOrderComponent implements OnInit, OnChanges {
   loading = false;
 
   async ngOnInit() {
-    if (this.data && this.data.length > 0) {
-      this.ds = this.groupOrders(this.data);
+    const data = this.data();
+    if (data && data.length > 0) {
+      this.ds = this.groupOrders(data);
       this.updatePagedItems();
       this.cdr.detectChanges();
       return;
@@ -45,8 +46,9 @@ export class GHOPatientLabOrderComponent implements OnInit, OnChanges {
 
   async ngOnChanges(changes: SimpleChanges) {
     if (changes['data']) {
-      if (this.data && this.data.length > 0) {
-        this.ds = this.groupOrders(this.data);
+      const data = this.data();
+      if (data && data.length > 0) {
+        this.ds = this.groupOrders(data);
         this.updatePagedItems();
         this.cdr.detectChanges();
         return;
@@ -65,9 +67,10 @@ export class GHOPatientLabOrderComponent implements OnInit, OnChanges {
 
   }
   async loadData() {
+    const detailkey = this.detailkey();
     if (
-      this.isdetail &&
-      (!this.detailkey || this.detailkey === '0')
+      this.isdetail() &&
+      (!detailkey || this.detailkey() === '0')
     ) {
       this.ds = [];
       this.pagedItems = [];
@@ -75,9 +78,9 @@ export class GHOPatientLabOrderComponent implements OnInit, OnChanges {
     }
     try {
       const obs = await this.utl.list(
-        this.detailkey,
-        this.tag,
-        this.c10
+        this.detailkey(),
+        this.tag(),
+        this.c10()
       );
       obs.subscribe({
         next: (res: any) => {

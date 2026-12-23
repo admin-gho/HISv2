@@ -1,5 +1,5 @@
 <div class="appt-layout">
-  <patient-info-vertical [patid]="patientid" [aptid]="aptid" [showActions]="true" (quickactions)="onQuickAction($event)"
+  <patient-info-vertical [patid]="patientid" [aptid]="aptid()" [showActions]="true" (quickactions)="onQuickAction($event)"
     (messagePatientEvent)="openPatientMessage()" [isInpatient]="false">
   </patient-info-vertical>
   <main class="patient-main">
@@ -26,7 +26,7 @@
       }
 
       @if (showTelemedicine) {
-      <app-telemedicine [appointmentId]="aptid" (callEnded)="onTelemedicineEnded()"
+      <app-telemedicine [appointmentId]="aptid()" (callEnded)="onTelemedicineEnded()"
         (minimized)="onTelemedicineMinimized()">
       </app-telemedicine>
       }
@@ -143,15 +143,15 @@
         </ng-template>
         <ng-template ghoTabContent>
           <div class="tab-content">
-            <consultation-lab-orders [aptid]="aptid" [handle]="labOrderHandle" (actionclicked)="laborderactions($event)"
+            <consultation-lab-orders [aptid]="aptid()" [handle]="labOrderHandle" (actionclicked)="laborderactions($event)"
               [ordertype]="'1'">
             </consultation-lab-orders>
 
-            <consultation-radiology-orders [aptid]="aptid" [handle]="radiologyOrderHandle" [ordertype]="'1'"
+            <consultation-radiology-orders [aptid]="aptid()" [handle]="radiologyOrderHandle" [ordertype]="'1'"
               (actionclicked)="radiologyAction($event)">
             </consultation-radiology-orders>
 
-            <consultation-prescription-orders [aptid]="aptid" [handle]="prescriptionOrderHandle"
+            <consultation-prescription-orders [aptid]="aptid()" [handle]="prescriptionOrderHandle"
               (actionclicked)="prescriptionorderactions($event)"> </consultation-prescription-orders>
 
           </div>
@@ -213,12 +213,12 @@
 <!-- LAB ORDER BLADE -->
 <div class="azure-blade-xl" [class.open]="islaborder">
   <div class="azure-header edit-header">
-    <span class="gho-label">Lab Order {{ aptid }} / {{ labOrderID }}</span>
+    <span class="gho-label">Lab Order {{ aptid() }} / {{ labOrderID }}</span>
     <!-- <span class="gho-label">Lab Order <span class="patient"> {{patname}}</span> / {{ aptid }} / {{ labOrderID }}</span> -->
     <button type="button" class="gho-icon-btn" aria-label="Close" (click)="islaborder = false"><gho-icon>close</gho-icon></button>
   </div>
   <div class="blade-content">
-    <lab-order [apptid]="aptid" [handle]="labOrderHandle" (close)="islaborder = false" [orderid]="labOrderID"
+    <lab-order [apptid]="aptid()" [handle]="labOrderHandle" (close)="islaborder = false" [orderid]="labOrderID"
       (saveSuccess)="onLabOrderSaveSuccess()" [showOrderTabs]="false">
     </lab-order>
   </div>
@@ -228,12 +228,12 @@
 <div class="azure-blade-xl" [class.open]="isRadiologyOrder">
   <div class="azure-header edit-header">
     <span class="gho-label">
-      Radiology Order {{ aptid }} / {{ radiologyOrderID }}
+      Radiology Order {{ aptid() }} / {{ radiologyOrderID }}
     </span>
     <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isRadiologyOrder = false"><gho-icon>close</gho-icon></button>
   </div>
   <div class="blade-content">
-    <radiology-booking [apptid]="aptid" [orderid]="radiologyOrderID" [handle]="radiologyOrderHandle"
+    <radiology-booking [apptid]="aptid()" [orderid]="radiologyOrderID" [handle]="radiologyOrderHandle"
       [showOrderTabs]="false" (close)="isRadiologyOrder = false" (saveSuccess)="onRadiologyOrderSaveSuccess()">
     </radiology-booking>
   </div>
@@ -260,13 +260,13 @@
 <div class="azure-blade-xl" [class.open]="isprescription">
   <div class="azure-header edit-header">
     <span class="gho-label">
-      Prescription Order {{ aptid }} / {{ prescriptionOrderID }}
+      Prescription Order {{ aptid() }} / {{ prescriptionOrderID }}
     </span>
     <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closePrescriptionSheet()"><gho-icon>close</gho-icon></button>
   </div>
 
   <div class="blade-content">
-    <prescription-order [key]="aptid" orderType="appointment" (close)="closePrescriptionSheet()">
+    <prescription-order [key]="aptid()" orderType="appointment" (close)="closePrescriptionSheet()">
     </prescription-order>
   </div>
 </div>
@@ -287,14 +287,14 @@
 }
 
 <!-- NEW APPOINTMENT BLADE -->
-@if (isbooking && aptid != '0') {
+@if (isbooking && aptid() != '0') {
 <div class="azure-blade-xl" [class.open]="isbooking">
   <div class="azure-header edit-header">
     <span class="gho-label">New Appointment</span>
     <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isbooking = false"><gho-icon>close</gho-icon></button>
   </div>
   <div class="blade-content">
-    <appointment-booking [apptid]="aptid">
+    <appointment-booking [apptid]="aptid()">
     </appointment-booking>
   </div>
 </div>
@@ -396,7 +396,7 @@
     <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isSummary = false"><gho-icon>close</gho-icon></button>
   </div>
   <div class="blade-content">
-    <appointment-summary [appointmentID]="aptid">
+    <appointment-summary [appointmentID]="aptid()">
     </appointment-summary>
   </div>
 </div>

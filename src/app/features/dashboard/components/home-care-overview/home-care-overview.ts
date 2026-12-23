@@ -1,4 +1,4 @@
-import { Component, Input, SimpleChanges } from '@angular/core';
+import { Component, SimpleChanges, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgApexchartsModule } from 'ng-apexcharts';
 
@@ -22,8 +22,8 @@ import {
     styleUrl: './home-care-overview.css'
 })
 export class HomecareOverview {
-    @Input() ds: [] = []
-    @Input() handle: number = 0;
+    readonly ds = input<[]>([]);
+    readonly handle = input<number>(0);
     series: number[] = [
         13, 2, 6, 3
     ];
@@ -49,9 +49,10 @@ export class HomecareOverview {
     populateChart() {
         this.labels = [];
         const counts: number[] = [];
-        for (let i = 0; i < this.ds.length; i++) {
-            counts.push(this.ds[i]["cnt"]);
-            this.labels.push(this.ds[i]["typ"]);
+        for (let i = 0; i < this.ds().length; i++) {
+            const ds = this.ds();
+            counts.push(ds[i]["cnt"]);
+            this.labels.push(ds[i]["typ"]);
         }
         this.series = counts;
     }

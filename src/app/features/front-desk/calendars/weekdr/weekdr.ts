@@ -1,6 +1,6 @@
 import { GhoMessageBox } from '../../../../core/controls/reusable-dialog/message-box';
 import { CommonModule, formatDate } from '@angular/common';
-import { ChangeDetectorRef, Component, computed, effect, EventEmitter, inject, Input, Output, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, effect, EventEmitter, inject, Output, signal, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { catchError, throwError, finalize } from 'rxjs';
@@ -39,7 +39,7 @@ export class DoctorWeek {
   tv: tags[] = [];
   apts = signal<any[]>([]);
   @Output() aptselected = new EventEmitter<string>();
-  @Input() defaultdocid: string = "0";
+  readonly defaultdocid = input<string>("0");
 
   constructor() {
     effect(() => {
@@ -93,7 +93,7 @@ export class DoctorWeek {
     this.tv = [];
     //this.tv.push({ T: 'dk1', V: this.selectedDoctorId().toString() });
     this.tv.push({ T: 'dk2', V: formatDate(this.currentDate(), 'MM/dd/yyyy', 'en-US').toString() });
-    this.tv.push({ T: 'dk1', V: this.defaultdocid });
+    this.tv.push({ T: 'dk1', V: this.defaultdocid() });
     this.tv.push({ T: 'c10', V: '3.1' });
     this.loadingmsg = "Loding schedule ..";
     this.srv.getdata('dwsch', this.tv).pipe(

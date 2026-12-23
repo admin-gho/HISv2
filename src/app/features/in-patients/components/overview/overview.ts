@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
 import {
-    Component,
-    Input,
-    OnChanges,
-    SimpleChanges,
-    ChangeDetectorRef,
-    inject
+  Component,
+  OnChanges,
+  SimpleChanges,
+  ChangeDetectorRef,
+  inject,
+  input
 } from '@angular/core';
 import { catchError, finalize, of } from 'rxjs';
 import { GHOService } from '../../../../services/ghosrvs';
@@ -45,8 +45,8 @@ interface AdmissionDetails {
     styleUrl: './overview.css'
 })
 export class Overview implements OnChanges {
-    @Input() admissionID: string | number = '0';
-    @Input() patientID: string | number = '0';
+    readonly admissionID = input<string | number>('0');
+    readonly patientID = input<string | number>('0');
 
     private srv = inject(GHOService);
     private cdr = inject(ChangeDetectorRef);
@@ -58,7 +58,7 @@ export class Overview implements OnChanges {
     loading = false;
     errorMessage = '';
     projectName = environment.project;
-    @Input() patientDetails: any = null;
+    readonly patientDetails = input<any>(null);
 
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['admissionID']) {
@@ -67,7 +67,7 @@ export class Overview implements OnChanges {
     }
 
     getDetails(): void {
-        const id = String(this.admissionID ?? '').trim();
+        const id = String(this.admissionID() ?? '').trim();
         if (!id || id === '0') {
             this.details = null;
             this.errorMessage = '';
@@ -159,11 +159,12 @@ export class Overview implements OnChanges {
     }
 
     openBrowserPopup(): void {
-        if (!this.admissionID || this.admissionID === '0') {
+        const admissionID = this.admissionID();
+        if (!admissionID || admissionID === '0') {
             this.srv.openDialog('Scribe', 'e', 'Please select a patient first.');
             return;
         }
 
-        this.scribe.openPopup(String(this.admissionID));
+        this.scribe.openPopup(String(admissionID));
     }
 }

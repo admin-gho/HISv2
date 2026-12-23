@@ -172,7 +172,7 @@
 
     </section>
     <section class="discharge-summary-panel">
-      <app-discharge-summary [admissionID]="admissionID" [admissionDetails]="details" [patientDetails]="patientDetails">
+      <app-discharge-summary [admissionID]="admissionID()" [admissionDetails]="details" [patientDetails]="patientDetails()">
       </app-discharge-summary>
     </section>
   </section>
@@ -192,7 +192,7 @@
       {{ errorMessage || 'Select an admitted patient to view their admission overview.' }}
     </p>
 
-    @if (errorMessage && admissionID && admissionID !== '0') {
+    @if (errorMessage && admissionID() && admissionID() !== '0') {
 
     <button class="retry-button" type="button" (click)="getDetails()">
 

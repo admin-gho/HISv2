@@ -1,6 +1,6 @@
 <div #field class="lk" [class.open]="isOpen()"
      tabindex="0" role="combobox" aria-haspopup="listbox" [attr.aria-expanded]="isOpen()"
-     [attr.aria-label]="row?.['n'] || 'Select'" (click)="openPanel()" (keydown)="onKey($event)">
+     [attr.aria-label]="row()?.['n'] || 'Select'" (click)="openPanel()" (keydown)="onKey($event)">
   <span class="lk-text" [class.ph]="!label">{{ label || 'Select…' }}</span>
   @if (hasValue) {
     <span class="lk-clear" role="button" aria-label="Clear" title="Clear" (click)="clear($event)"><gho-icon>close</gho-icon></span>

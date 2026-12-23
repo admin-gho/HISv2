@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, inject, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnChanges, SimpleChanges, input } from '@angular/core';
 import { tags, ghoresult } from '../../../../model/ghomodel';
 import { GHOService } from '../../../../services/ghosrvs';
 import { GHOUtitity } from '../../../../services/utilities';
@@ -25,7 +25,7 @@ export class PatientChart implements OnChanges {
   utl = inject(GHOUtitity);
   tv: tags[] = [];
   res: ghoresult = new ghoresult();
-  @Input() patid: string = '0';
+  readonly patid = input<string>('0');
   patient:[]=[];
   vitals: []=[];
   allergies: [] = [];
@@ -86,7 +86,7 @@ export class PatientChart implements OnChanges {
     this.labOrders = [];
 
     this.tv = [];
-    this.tv.push({ T: 'dk1', V: this.patid });
+    this.tv.push({ T: 'dk1', V: this.patid() });
     this.tv.push({ T: 'c10', V: '6' });
     this.srv
       .getdata('acct', this.tv)

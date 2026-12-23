@@ -1,11 +1,11 @@
 import {
-    ChangeDetectorRef,
-    Component,
-    inject,
-    Input,
-    OnChanges,
-    OnDestroy,
-    SimpleChanges
+  ChangeDetectorRef,
+  Component,
+  inject,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GHOService } from '../../../services/ghosrvs';
@@ -34,7 +34,7 @@ import { GhoDialog } from '../../../core/controls/ui/dialog';
 })
 export class OrderDetails implements OnChanges, OnDestroy {
 
-    @Input() pharmacyOrderID!: string;
+    readonly pharmacyOrderID = input<string>();
 
     constructor(private cdr: ChangeDetectorRef) { }
 
@@ -54,10 +54,11 @@ export class OrderDetails implements OnChanges, OnDestroy {
 
     // Detect pharmacy order ID changes
     ngOnChanges(changes: SimpleChanges): void {
+        const pharmacyOrderID = this.pharmacyOrderID();
         if (
             changes['pharmacyOrderID'] &&
-            this.pharmacyOrderID &&
-            this.pharmacyOrderID !== '0'
+            pharmacyOrderID &&
+            pharmacyOrderID !== '0'
         ) {
             this.loadData();
         }
@@ -77,7 +78,7 @@ export class OrderDetails implements OnChanges, OnDestroy {
         this.cdr.markForCheck();
 
         this.tv = [
-            { T: 'dk1', V: this.pharmacyOrderID },
+            { T: 'dk1', V: this.pharmacyOrderID() },
             { T: 'c10', V: '25' }
         ];
 
@@ -238,7 +239,7 @@ export class OrderDetails implements OnChanges, OnDestroy {
     // Complete order API
     async completeOrderAPI(): Promise<boolean> {
         this.tv = [
-            { T: 'dk1', V: this.pharmacyOrderID },
+            { T: 'dk1', V: this.pharmacyOrderID() },
             { T: 'c10', V: '26' }
         ];
 

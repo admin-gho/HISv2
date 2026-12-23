@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Output, signal, input, linkedSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GhoIcon } from '../../../../core/controls/ui/icon';
@@ -24,15 +24,21 @@ export class DateToolbarComponent {
   readonly calOpen = signal(false);
 
   /** Currently selected date */
-  @Input() selectedDate: Date = new Date();
+  readonly selectedDateInput = input<Date>(new Date(), { alias: 'selectedDate' });
+  /** Starts from the input; this component can change it. */
+  readonly selectedDate = linkedSignal(() => this.selectedDateInput());
   @Output() selectedDateChange = new EventEmitter<Date>();
 
   /** Slot interval, in minutes */
-  @Input() intervalMinutes: IntervalMinutes = 30;
+  readonly intervalMinutesInput = input<IntervalMinutes>(30, { alias: 'intervalMinutes' });
+  /** Starts from the input; this component can change it. */
+  readonly intervalMinutes = linkedSignal(() => this.intervalMinutesInput());
   @Output() intervalMinutesChange = new EventEmitter<IntervalMinutes>();
 
   /** Currently selected view (single-select — clicking a button swaps the active one) */
-  @Input() selectedView: ViewMode = 'daily';
+  readonly selectedViewInput = input<ViewMode>('daily', { alias: 'selectedView' });
+  /** Starts from the input; this component can change it. */
+  readonly selectedView = linkedSignal(() => this.selectedViewInput());
   @Output() selectedViewChange = new EventEmitter<ViewMode>();
 
   /** Fires with both values together whenever the date OR the interval changes */
@@ -53,15 +59,15 @@ export class DateToolbarComponent {
    *  - month: "October 2026"
    */
   get formattedDate(): string {
-    if (this.selectedView === 'month') {
-      return this.selectedDate.toLocaleDateString(undefined, {
+    if (this.selectedView() === 'month') {
+      return this.selectedDate().toLocaleDateString(undefined, {
         month: 'long',
         year: 'numeric'
       });
     }
 
-    if (this.selectedView === 'week') {
-      const start = this.startOfWeek(this.selectedDate);
+    if (this.selectedView() === 'week') {
+      const start = this.startOfWeek(this.selectedDate());
       const end = new Date(start);
       end.setDate(start.getDate() + 6);
 
@@ -77,7 +83,7 @@ export class DateToolbarComponent {
     }
 
     // daily
-    return this.selectedDate.toLocaleDateString(undefined, {
+    return this.selectedDate().toLocaleDateString(undefined, {
       weekday: 'short',
       year: 'numeric',
       month: 'short',
@@ -102,44 +108,44 @@ export class DateToolbarComponent {
   }
 
   private shiftDate(direction: 1 | -1): void {
-    const next = new Date(this.selectedDate);
+    const next = new Date(this.selectedDate());
 
-    if (this.selectedView === 'month') {
+    if (this.selectedView() === 'month') {
       next.setMonth(next.getMonth() + direction);
-    } else if (this.selectedView === 'week') {
+    } else if (this.selectedView() === 'week') {
       next.setDate(next.getDate() + direction * 7);
     } else {
       next.setDate(next.getDate() + direction);
     }
 
-    this.selectedDate = next;
-    this.selectedDateChange.emit(this.selectedDate);
+    this.selectedDate.set(next);
+    this.selectedDateChange.emit(this.selectedDate());
     this.emitScheduleSelection();
   }
 
   onIntervalChange(value: IntervalMinutes): void {
-    this.intervalMinutes = value;
+    this.intervalMinutes.set(value);
     //this.intervalMinutesChange.emit(value);
     this.emitScheduleSelection();
   }
 
   onViewSelect(key: ViewMode): void {
-    this.selectedView = key;
+    this.selectedView.set(key);
     this.selectedViewChange.emit(key);
   }
 
   /** A day was picked in the calendar */
   onDatePicked(date: Date | null): void {
     if (!date) return;
-    this.selectedDate = date;
-    this.selectedDateChange.emit(this.selectedDate);
+    this.selectedDate.set(date);
+    this.selectedDateChange.emit(this.selectedDate());
     this.emitScheduleSelection();
   }
 
   private emitScheduleSelection(): void {
     this.scheduleSelectionChange.emit({
-      selectedDate: this.selectedDate,
-      intervalMinutes: this.intervalMinutes
+      selectedDate: this.selectedDate(),
+      intervalMinutes: this.intervalMinutes()
     });
   }
 }

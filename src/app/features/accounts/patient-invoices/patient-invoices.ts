@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnChanges, SimpleChanges, inject, input, model } from '@angular/core';
 import { tags } from '../../../model/ghomodel';
 import { GHOService } from '../../../services/ghosrvs';
 import { GHODataTable } from '../../../core/controls/table/table';
@@ -17,9 +17,9 @@ export class PatientInvoices implements OnChanges {
   clear() {
     throw new Error('Method not implemented.');
   }
-  @Input() invoices: any[] = [];
-  @Input() pat:string ="";
-  @Input() patientId: string = '0';
+  readonly invoices = model<any[]>([]);
+  readonly pat = input<string>("");
+  readonly patientId = input<string>('0');
   detail: [] = [];
   pay: [] = [];
   selectedId: number | null = null;
@@ -60,14 +60,15 @@ export class PatientInvoices implements OnChanges {
   }
 
   loadInvoices(): void {
-    this.invoices = [];
-    if (this.patientId == undefined || this.patientId == null || this.patientId == "" || this.patientId == "0") {
+    this.invoices.set([]);
+    const patientId = this.patientId();
+    if (patientId == undefined || patientId == null || patientId == "" || patientId == "0") {
       this.cdr.detectChanges();
       return;
     }
 
     this.selectionVersion++;
-    this.invoices = [];
+    this.invoices.set([]);
     this.pay = null;
     this.detail = null;
     this.selectedId = null;
@@ -75,13 +76,13 @@ export class PatientInvoices implements OnChanges {
     this.loadingList = true;
 
     this.tv = [
-      { T: 'dk1', V: this.patientId },
+      { T: 'dk1', V: patientId },
       { T: 'c10', V: '19' }
     ];
     this.srv.getdata('helper', this.tv).subscribe({
       next: (r: any) => {
         if (r?.Status == 1 && r.Data?.[0]?.[0]) {
-          this.invoices = r.Data[0][0];
+          this.invoices.set(r.Data[0][0]);
           this.loadingList = false;
           this.preparetotals();
           this.cdr.detectChanges();
@@ -107,8 +108,8 @@ export class PatientInvoices implements OnChanges {
     this.totalPaid = 0;
     this.totalDue = 0;
 
-    if (this.invoices != undefined && this.invoices != null && this.invoices.length > 0) {
-      let rows = this.invoices
+    if (this.invoices() != undefined && this.invoices() != null && this.invoices().length > 0) {
+      const rows = this.invoices();
       this.totalBilled = rows.reduce((sum, i) => sum + i['Amount'], 0);
       this.totalPaid = rows.reduce((sum, i) => sum + i['Paid'], 0);
       this.totalDue = rows.reduce((sum, i) => sum + i['Due'], 0);

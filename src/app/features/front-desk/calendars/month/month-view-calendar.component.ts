@@ -4,11 +4,11 @@ import {
   EventEmitter,
   HostListener,
   inject,
-  Input,
   OnChanges,
   OnInit,
   Output,
-  SimpleChanges
+  SimpleChanges,
+  input
 } from '@angular/core';
 
 import { Router } from '@angular/router';
@@ -77,9 +77,9 @@ export class MonthViewCalendarComponent
   private doctorsByDay = new Map<number, MonthDoctorItem[]>();
   private appointmentRequestId = 0;
 
-  @Input() drid: string = '0';
-  @Input() selectedDate: Date = new Date();
-  @Input() selectedTime: string = '';
+  readonly drid = input<string>('0');
+  readonly selectedDate = input<Date>(new Date());
+  readonly selectedTime = input<string>('');
 
   @Output() dayClick = new EventEmitter<Date>();
 
@@ -144,7 +144,7 @@ export class MonthViewCalendarComponent
     this.tv = [
       {
         T: 'dk1',
-        V: this.formatMmDdYyyy(this.selectedDate)
+        V: this.formatMmDdYyyy(this.selectedDate())
       },
       {
         T: 'c10',
@@ -263,11 +263,11 @@ export class MonthViewCalendarComponent
   }
 
   buildMonthGrid(): void {
-    const year = this.selectedDate.getFullYear();
-    const month = this.selectedDate.getMonth();
+    const year = this.selectedDate().getFullYear();
+    const month = this.selectedDate().getMonth();
     const today = new Date();
 
-    this.monthLabel = this.selectedDate.toLocaleDateString(
+    this.monthLabel = this.selectedDate().toLocaleDateString(
       undefined,
       {
         month: 'long',
@@ -431,7 +431,7 @@ export class MonthViewCalendarComponent
       doctorId: String(doctor.doctorId),
       doctorName: doctor.doctor,
       date: this.formatMmDdYyyy(day.date),
-      time: this.selectedTime || '',
+      time: this.selectedTime() || '',
       rows: []
     };
 

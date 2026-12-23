@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnChanges, SimpleChanges, inject, input } from '@angular/core';
 import { GHOService } from '../../../services/ghosrvs';
 import { Payments } from '../../../core/controls/payment/payment';
 import { GhoIcon } from '../../../core/controls/ui/icon';
@@ -12,9 +12,9 @@ import { GhoIcon } from '../../../core/controls/ui/icon';
   styleUrl: './patient-invoices-detail.scss'
 })
 export class PatientInvoiceDetail implements OnChanges {
-  @Input() invid: string = '0';
-  @Input() pat: string = '';
-  @Input() invsrvs: string = '';
+  readonly invid = input<string>('0');
+  readonly pat = input<string>('');
+  readonly invsrvs = input<string>('');
 
   detail: any[] = [];
   pay: any[] = [];
@@ -44,7 +44,7 @@ export class PatientInvoiceDetail implements OnChanges {
     this.loadingDetail = true;
 
     const tv = [
-      { T: 'dk1', V: this.invid },
+      { T: 'dk1', V: this.invid() },
       { T: 'c1', V: '2' },
       { T: 'c10', V: '20' }
     ];

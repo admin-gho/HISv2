@@ -3,9 +3,9 @@ import {
   ChangeDetectorRef,
   Component,
   inject,
-  Input,
   OnChanges,
-  SimpleChanges
+  SimpleChanges,
+  input
 } from '@angular/core';
 
 import { catchError } from 'rxjs';
@@ -31,7 +31,7 @@ import { GhoIcon } from '../../../core/controls/ui/icon';
 })
 export class OrderDetails implements OnChanges {
 
-  @Input() id: string | null = null;
+  readonly id = input<string | null>(null);
 
   typeid: string = '0';
 
@@ -80,7 +80,8 @@ export class OrderDetails implements OnChanges {
   }
 
   onBookingAction(action: 'assign' | 'decline'): void {
-    if (!this.id) {
+    const id = this.id();
+    if (!id) {
       return;
     }
 
@@ -98,7 +99,7 @@ export class OrderDetails implements OnChanges {
     this.tv = [
       {
         T: 'dk1',
-        V: this.id.toString()
+        V: id.toString()
       },
       {
         T: 'dk2',
@@ -228,7 +229,7 @@ export class OrderDetails implements OnChanges {
 
   onRemarkSave(remark: string): void {
     this.tv = [
-      { T: 'dk1', V: this.id },
+      { T: 'dk1', V: this.id() },
       { T: 'dk2', V: remark },
       { T: 'c8', V: '16' },
       { T: 'c10', V: '2' }
@@ -251,7 +252,7 @@ export class OrderDetails implements OnChanges {
   onRemarkCancel(): void {}
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['id'] && this.id) {
+    if (changes['id'] && this.id()) {
       this.showAssignProvider = false;
       this.get();
       this.getTrackerData();
@@ -278,12 +279,13 @@ export class OrderDetails implements OnChanges {
   }
 
   getTrackerData(): void {
-    if (!this.id) {
+    const id = this.id();
+    if (!id) {
       return;
     }
 
     const trackerTags: tags[] = [
-      { T: 'dk1', V: this.id.toString() },
+      { T: 'dk1', V: id.toString() },
       { T: 'c8', V: '20' },
       { T: 'c10', V: '2' }
     ];
@@ -327,7 +329,7 @@ export class OrderDetails implements OnChanges {
 
   getOrderDetails(): void {
     this.tv = [
-      { T: 'dk1', V: this.id },
+      { T: 'dk1', V: this.id() },
       { T: 'c8', V: '2' },
       { T: 'c10', V: '2' }
     ];
@@ -356,12 +358,13 @@ export class OrderDetails implements OnChanges {
   }
 
   private get(): void {
-    if (!this.id) {
+    const id = this.id();
+    if (!id) {
       return;
     }
 
     this.tv = [
-      { T: 'dk1', V: this.id.toString() },
+      { T: 'dk1', V: id.toString() },
       { T: 'c10', V: '18' }
     ];
 

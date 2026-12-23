@@ -3,7 +3,7 @@
         <lab-schedule (rowclicked)="vieworderDetails($event)" [hideActions]="true">
         </lab-schedule>
     </gho-tab>
-    <gho-tab label="Detail" [disabled]="labOrderID=='0'">
+    <gho-tab label="Detail" [disabled]="labOrderID()=='0'">
         <div class="appt-layout">
             <patient-info-vertical [patid]="patientid" [drname]="drname" [drphone]="drphone">
             </patient-info-vertical>
@@ -12,7 +12,7 @@
                 <div class="lab-header">
                     <div class="lab-field">
                         <span class="lab-label">Order No</span>
-                        <span class="lab-value">{{labOrderID}}</span>
+                        <span class="lab-value">{{labOrderID()}}</span>
                     </div>
 
                     <div class="lab-field">
@@ -87,7 +87,7 @@
         </div>
 
         <div class="blade-content">
-            <print-lab-result [orderid]="labOrderID" [labReportInfo]="dhdr"   >
+            <print-lab-result [orderid]="labOrderID()" [labReportInfo]="dhdr"   >
             </print-lab-result>
         </div>
     </div>

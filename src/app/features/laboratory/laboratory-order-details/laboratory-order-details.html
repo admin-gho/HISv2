@@ -328,7 +328,7 @@
             <button type="button" class="gho-icon-btn" aria-label="Close" (click)="isPrintLabOrder = false"><gho-icon>close</gho-icon></button>
         </div>
         <div class="blade-content">
-            <print-lab-result [orderid]="labOrderID" [labReportInfo]="dhdr"></print-lab-result>
+            <print-lab-result [orderid]="labOrderID()" [labReportInfo]="dhdr"></print-lab-result>
         </div>
     </div>
     }

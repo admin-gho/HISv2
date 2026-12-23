@@ -16,16 +16,16 @@
   <!-- Provider List -->
   <div class="provider-list">
 
-    @for (provider of providers; track provider.id) {
+    @for (provider of providers(); track provider.id) {
 
       <button
         type="button"
         class="provider-card"
-        [class.selected]="selectedProviderId === provider.id"
+        [class.selected]="selectedProviderId() === provider.id"
         (click)="selectProvider(provider)">
         <div
           class="provider-radio"
-          [class.active]="selectedProviderId === provider.id">
+          [class.active]="selectedProviderId() === provider.id">
           <span class="provider-radio__inner"></span>
         </div>
         <div class="avatar-wrapper">
@@ -56,7 +56,7 @@
           </span>
 
         </div>
-        @if (selectedProviderId === provider.id) {
+        @if (selectedProviderId() === provider.id) {
 
           <div class="selected-badge">
 
@@ -115,7 +115,7 @@
     <button
       type="button"
       class="action-btn "
-      [disabled]="!selectedProviderId"
+      [disabled]="!selectedProviderId()"
       (click)="onAssign()">
 
       <gho-icon>

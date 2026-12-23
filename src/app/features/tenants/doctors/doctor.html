@@ -3,7 +3,7 @@
     <button type="button" class="g-back" (click)="backToList()"><gho-icon>chevron_left</gho-icon>All doctors</button>
 
     <div [class.g-dim]="loadingEmp()">
-      <app-employee-details [employeeId]="employeeId()" [showCameraIcon]="true" [showKeyButton]="false" [tenantId]="tenantId"
+      <app-employee-details [employeeId]="employeeId()" [showCameraIcon]="true" [showKeyButton]="false" [tenantId]="tenantId()"
                             [employeeData]="dsemp()" (addRequested)="openEmployeeEdit('xx')" (editRequested)="openEmployeeEdit($event)"
                             (uploadCompleted)="onPhotoUploaded($event)">
       </app-employee-details>
@@ -14,7 +14,7 @@
                             [(sideTabIndex)]="sideTabIndex" (edit)="openeditchild($event.tag, $event.title, $event.key)">
     </app-employee-side-tabs>
   } @else {
-    <gho-staff-list tag="doctors" [tenantId]="tenantId" title="Doctors" icon="medical_services" addLabel="Add doctor"
+    <gho-staff-list tag="doctors" [tenantId]="tenantId()" title="Doctors" icon="medical_services" addLabel="Add doctor"
                     groupColumn="Specialty" [handle]="employeehandle()" (add)="openEmployeeEdit('xx')" (open)="onEmployeeSelected($event)">
     </gho-staff-list>
   }

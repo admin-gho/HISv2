@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, Output, signal, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Output, signal, viewChild, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { catchError } from 'rxjs';
@@ -25,8 +25,8 @@ export interface LookupItem {
 })
 export class GHOSearchInput {
   @Output() itemchanged = new EventEmitter<any[]>();
-  @Input() row: any = [];
-  @Input() placeholder = 'Search patient name or phone';
+  readonly row = input<any>([]);
+  readonly placeholder = input('Search patient name or phone');
 
   isOpen = signal(false);
   loading = signal(false);
@@ -60,9 +60,10 @@ export class GHOSearchInput {
   }
 
   clear() {
-    this.row['v'] = null;
-    this.row['txt'] = '';
-    this.itemchanged.emit(this.row);
+    const row = this.row();
+    row['v'] = null;
+    row['txt'] = '';
+    this.itemchanged.emit(row);
     this.cdr.detectChanges();
   }
 
@@ -128,7 +129,7 @@ export class GHOSearchInput {
       .pipe(
         catchError((err) => {
           this.loading.set(false);
-          this.srv.openDialog(this.row?.['n'] || 'Search', 'e', this.res.Info);
+          this.srv.openDialog(this.row()?.['n'] || 'Search', 'e', this.res.Info);
           throw err;
         }),
       )
@@ -141,7 +142,7 @@ export class GHOSearchInput {
           this.loading.set(false);
           this.cdr.detectChanges();
         } else {
-          this.srv.openDialog(this.row?.['n'] || 'Search', 'w', this.res.Info);
+          this.srv.openDialog(this.row()?.['n'] || 'Search', 'w', this.res.Info);
           this.loading.set(false);
         }
       });

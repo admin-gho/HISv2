@@ -1,10 +1,10 @@
 import {
-    Component,
-    EventEmitter,
-    inject,
-    Input,
-    OnInit,
-    Output
+  Component,
+  EventEmitter,
+  inject,
+  OnInit,
+  Output,
+  input
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -70,13 +70,13 @@ export interface Country {
 })
 export class ShareComponent implements OnInit {
 
-    @Input() item?: ShareItem;
+    readonly item = input<ShareItem>(undefined);
 
-    @Input() title = 'Share';
+    readonly title = input('Share');
 
-    @Input() showPreview = true;
+    readonly showPreview = input(true);
 
-    @Input() isLoading = false;
+    readonly isLoading = input(false);
 
     @Output() send = new EventEmitter<ShareRequest>();
 
@@ -386,7 +386,7 @@ export class ShareComponent implements OnInit {
     }
 
     isFormValid(): boolean {
-        if (!this.item || this.shares.length === 0) {
+        if (!this.item() || this.shares.length === 0) {
             return false;
         }
 
@@ -402,7 +402,8 @@ export class ShareComponent implements OnInit {
     sendItem(): void {
         this.errorMessage = '';
 
-        if (!this.item) {
+        const item = this.item();
+        if (!item) {
             this.errorMessage = 'No item selected for sharing.';
             return;
         }
@@ -444,7 +445,7 @@ export class ShareComponent implements OnInit {
                         : recipient,
                 subject: this.shareForm.get('subject')?.value?.trim(),
                 message: this.shareForm.get('message')?.value?.trim(),
-                item: this.item
+                item: item
             };
 
             this.send.emit(request);
@@ -455,7 +456,7 @@ export class ShareComponent implements OnInit {
 
     /** Icon for the document preview, based on the item type */
     get itemIcon(): string {
-        switch (this.item?.type) {
+        switch (this.item()?.type) {
             case 'Lab Result':
                 return 'science';
 
@@ -469,7 +470,7 @@ export class ShareComponent implements OnInit {
 
     /** Colour theme for the document preview: lab | rx | doc */
     get itemKind(): 'lab' | 'rx' | 'doc' {
-        switch (this.item?.type) {
+        switch (this.item()?.type) {
             case 'Lab Result':
                 return 'lab';
 

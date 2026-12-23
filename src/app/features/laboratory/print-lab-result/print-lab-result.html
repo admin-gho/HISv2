@@ -12,7 +12,7 @@
             <div>
                 <span class="info-label">Patient Name</span>
                 <span class="separator">:</span>
-                <span class="info-value">{{ labReportInfo.Patient }}</span>
+                <span class="info-value">{{ labReportInfo().Patient }}</span>
             </div>
         </div>
         <div class="info-item">
@@ -20,7 +20,7 @@
             <div>
                 <span class="info-label">MRN No</span>
                 <span class="separator">:</span>
-                <span class="info-value">{{ labReportInfo.MRN }}</span>
+                <span class="info-value">{{ labReportInfo().MRN }}</span>
             </div>
         </div>
         <div class="info-item">
@@ -29,7 +29,7 @@
                 <span class="info-label">Age / Gender</span>
                 <span class="separator">:</span>
                 <span class="info-value">
-                    {{ labReportInfo.Age }} / {{ labReportInfo.Gender }}
+                    {{ labReportInfo().Age }} / {{ labReportInfo().Gender }}
                 </span>
             </div>
         </div>
@@ -38,7 +38,7 @@
             <div>
                 <span class="info-label">Contact No.</span>
                 <span class="separator">:</span>
-                <span class="info-value">{{ labReportInfo.PatientPhone }}</span>
+                <span class="info-value">{{ labReportInfo().PatientPhone }}</span>
             </div>
         </div>
     </div>
@@ -52,7 +52,7 @@
             <div>
                 <span class="info-label">Doctor</span>
                 <span class="separator">:</span>
-                <span class="info-value">Dr. {{ labReportInfo.Doctor }}</span>
+                <span class="info-value">Dr. {{ labReportInfo().Doctor }}</span>
             </div>
         </div>
         <div class="info-item">
@@ -60,7 +60,7 @@
             <div>
                 <span class="info-label">Department</span>
                 <span class="separator">:</span>
-                <span class="info-value">{{ labReportInfo.Specialty }}</span>
+                <span class="info-value">{{ labReportInfo().Specialty }}</span>
             </div>
         </div>
         <div class="info-item">
@@ -68,7 +68,7 @@
             <div>
                 <span class="info-label">Lab Order ID</span>
                 <span class="separator">:</span>
-                <span class="info-value">{{ labReportInfo.LabOrderID }}</span>
+                <span class="info-value">{{ labReportInfo().LabOrderID }}</span>
             </div>
         </div>
         <div class="info-item">
@@ -76,7 +76,7 @@
             <div>
                 <span class="info-label">Report Date</span>
                 <span class="separator">:</span>
-                <span class="info-value">{{ labReportInfo.OrderDate }}</span>
+                <span class="info-value">{{ labReportInfo().OrderDate }}</span>
             </div>
         </div>
     </div>

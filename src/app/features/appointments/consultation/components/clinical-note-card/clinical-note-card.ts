@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GhoIcon } from '../../../../../core/controls/ui/icon';
 
@@ -11,11 +11,11 @@ import { GhoIcon } from '../../../../../core/controls/ui/icon';
 })
 export class GHOClinicalNoteCard {
 
-  @Input() title: string = '';
+  readonly title = input<string>('');
 
-  @Input() data: string = '';
+  readonly data = input<string>('');
 
-  @Input() showActions: boolean = true;
+  readonly showActions = input<boolean>(true);
 
   @Output() addClick = new EventEmitter<void>();
   @Output() editClick = new EventEmitter<void>();

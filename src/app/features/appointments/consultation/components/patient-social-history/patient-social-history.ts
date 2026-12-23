@@ -1,9 +1,9 @@
 import {
   Component,
   EventEmitter,
-  Input,
   Output,
   inject,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GHODataWindow } from '../../../../../core/controls/datawindow/datawindow';
@@ -19,7 +19,7 @@ import { GHODataWindow } from '../../../../../core/controls/datawindow/datawindo
 })
 export class PatientSocialHistory {
 
-  @Input() patientId!: any;
+  readonly patientId = input<any>();
   @Output() saveSuccess = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
   key: string = '0';

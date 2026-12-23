@@ -1,7 +1,7 @@
 import {
-  ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnInit, Output,
+  ChangeDetectionStrategy, Component, EventEmitter, OnChanges, OnInit, Output,
   SimpleChanges, computed, effect, inject, linkedSignal, output, signal, untracked, viewChild,
-} from '@angular/core';
+  input } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { catchError, throwError } from 'rxjs';
 import { ghoresult, tags } from '../../../model/ghomodel';
@@ -73,9 +73,9 @@ export class LabSchedule implements OnInit, OnChanges {
   /** Why the last load failed; '' = it worked. */
   readonly loadError = signal('');
   @Output() rowclicked = new EventEmitter<any>();
-  @Input() hideActions = false;
+  readonly hideActions = input(false);
   /** Starting rows per page (0 = all) */
-  @Input() set pageSize(v: number) { this.rows.set(v); }
+  readonly pageSize = input<number>(20);
 
   addlaborder = output<void>();
   addradiologyorder = output<void>();
@@ -95,7 +95,7 @@ export class LabSchedule implements OnInit, OnChanges {
   readonly search = signal('');
   readonly page = signal(1);
   readonly sizeOptions = [15, 20, 30, 50, 0];
-  readonly rows = linkedSignal(() => 20);
+  readonly rows = linkedSignal(() => this.pageSize());
   readonly chips: { key: ChipKey; label: string }[] = [
     { key: 'All', label: 'All' },
     { key: 'Completed', label: 'Completed' },

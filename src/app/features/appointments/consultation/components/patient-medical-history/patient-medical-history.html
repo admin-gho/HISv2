@@ -1,7 +1,7 @@
 <gho-dw
   tag="medicalhistory"
   [key]="key"
-  [detailkey]="patientId"
+  [detailkey]="patientId()"
   isdetail="true"
   (saveSuccess)="onSaveSuccess()"
   (closeedit)="onCancel()">

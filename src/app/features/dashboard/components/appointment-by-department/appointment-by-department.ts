@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnChanges, SimpleChanges, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgApexchartsModule } from 'ng-apexcharts';
 
@@ -25,19 +25,19 @@ import {
 })
 export class AppointmentsByDepartment implements OnChanges {
 
-    @Input() appointmentByDepartments: any[] = [];
+    readonly appointmentByDepartments = input<any[]>([]);
 
     ngOnChanges(changes: SimpleChanges) {
 
         if (changes['appointmentByDepartments']) {
 
             // Get department names
-            const departments = this.appointmentByDepartments.map(
+            const departments = this.appointmentByDepartments().map(
                 item => item.departmentName
             );
 
             // Get appointment counts
-            const appointmentCounts = this.appointmentByDepartments.map(
+            const appointmentCounts = this.appointmentByDepartments().map(
                 item => item.AppointmentsCount
             );
 

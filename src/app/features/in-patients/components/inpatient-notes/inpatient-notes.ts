@@ -1,14 +1,14 @@
 
 import {
-    ChangeDetectorRef,
-    Component,
-    Input,
-    OnChanges,
-    SimpleChanges,
-    TemplateRef,
-    ViewChild,
-    ViewContainerRef,
-    inject
+  ChangeDetectorRef,
+  Component,
+  OnChanges,
+  SimpleChanges,
+  TemplateRef,
+  ViewChild,
+  ViewContainerRef,
+  inject,
+  input
 } from '@angular/core';
 
 import { DatePipe } from '@angular/common';
@@ -32,7 +32,7 @@ import { GhoDialog, GhoDialogRef } from '../../../../core/controls/ui/dialog';
 })
 export class InpatientNotesComponent implements OnChanges {
 
-    @Input() admissionID: string | number = '0';
+    readonly admissionID = input<string | number>('0');
 
     @ViewChild('viewNoteDialog') viewNoteDialog!: TemplateRef<any>;
 
@@ -73,7 +73,7 @@ export class InpatientNotesComponent implements OnChanges {
     }
 
     getNotes(): void {
-        const id = String(this.admissionID ?? '').trim();
+        const id = String(this.admissionID() ?? '').trim();
 
         if (!id || id === '0') {
             this.notes = [];
@@ -184,7 +184,7 @@ export class InpatientNotesComponent implements OnChanges {
             return;
         }
 
-        const id = String(this.admissionID ?? '').trim();
+        const id = String(this.admissionID() ?? '').trim();
 
         if (!id || id === '0') {
             this.srv.openDialog(

@@ -2,8 +2,8 @@ import {
   ChangeDetectorRef,
   Component,
   inject,
-  Input,
-  OnInit
+  OnInit,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import html2canvas from 'html2canvas';
@@ -62,7 +62,7 @@ interface AppointmentSummaryData {
 })
 export class AppointmentSummary implements OnInit {
 
-  @Input() appointmentID!: any;
+  readonly appointmentID = input<any>();
 
   constructor(private cdr: ChangeDetectorRef) { }
   srv = inject(GHOService);
@@ -107,7 +107,7 @@ export class AppointmentSummary implements OnInit {
 
   getAppointmentSummary(): void {
     this.tv = [];
-    this.tv.push({T: 'dk1', V: this.appointmentID});
+    this.tv.push({T: 'dk1', V: this.appointmentID()});
     this.tv.push({T: 'c10', V: '17' });
     this.srv
       .getdata('care', this.tv)

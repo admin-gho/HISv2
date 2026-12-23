@@ -1,9 +1,9 @@
 import {
-    Component,
-    Input,
-    OnChanges,
-    SimpleChanges,
-    ViewChild
+  Component,
+  OnChanges,
+  SimpleChanges,
+  ViewChild,
+  input
 } from '@angular/core';
 
 import {
@@ -30,15 +30,15 @@ import {
     <section class="chart-card">
       <header class="chart-header">
         <div class="chart-titles">
-          <h3 class="chart-title">{{ title }}</h3>
-          @if (subtitle) { <p class="chart-subtitle">{{ subtitle }}</p> }
+          <h3 class="chart-title">{{ title() }}</h3>
+          @if (subtitle()) { <p class="chart-subtitle">{{ subtitle() }}</p> }
         </div>
         <div class="chart-total">
           <span>Total</span>
           <strong>{{ total.toLocaleString('en-IN') }}</strong>
         </div>
       </header>
-      @if (ds && ds.length) {
+      @if (ds() && ds().length) {
         <apx-chart #chart [series]="series" [chart]="chartOptions" [xaxis]="xaxis" [plotOptions]="plotOptions"
           [dataLabels]="dataLabels" [grid]="grid" [tooltip]="tooltip" [colors]="colors" [legend]="legend" />
       } @else {
@@ -52,14 +52,14 @@ export class GraphBarH implements OnChanges {
 
     @ViewChild('chart')
     chart!: ChartComponent;
-    @Input() ds: any[] = [];
-    @Input() title = '';
-    @Input() xtitle = 'Count';
-    @Input() subtitle = 'Invoice distribution by service';
+    readonly ds = input<any[]>([]);
+    readonly title = input('');
+    readonly xtitle = input('Count');
+    readonly subtitle = input('Invoice distribution by service');
     total = 0;
     series: ApexAxisChartSeries = [
         {
-            name: this.xtitle,
+            name: this.xtitle(),
             data: []
         }
     ];
@@ -128,20 +128,21 @@ export class GraphBarH implements OnChanges {
         }
     }
     loadChart(): void {
-        if (!this.ds || this.ds.length === 0) {
-            this.series = [{ name: this.xtitle, data: [] }];
+        const ds = this.ds();
+        if (!ds || ds.length === 0) {
+            this.series = [{ name: this.xtitle(), data: [] }];
             this.xaxis = { categories: [] };
             this.total = 0;
             return;
         }
-        const labels = this.ds.map(x => x.label);
-        const values = this.ds.map(x => Number(x.value ?? 0));
+        const labels = ds.map(x => x.label);
+        const values = ds.map(x => Number(x.value ?? 0));
         this.total = values.reduce((sum, value) => sum + value, 0);
 
         this.xaxis = {
             categories: labels, labels: { style: { fontSize: '12px' } }
         };
-        this.series = [{ name: this.xtitle, data: values }];
+        this.series = [{ name: this.xtitle(), data: values }];
         // height follows the number of bars so labels never squash
         this.chartOptions = { ...this.chartOptions, height: Math.max(200, labels.length * 38 + 60) };
     }

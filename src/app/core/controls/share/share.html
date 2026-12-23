@@ -10,33 +10,33 @@
     </header>
 
     <!-- ============ DOCUMENT PREVIEW ============ -->
-    @if (showPreview && item) {
+    @if (showPreview() && item()) {
         <section class="doc-card" [attr.data-kind]="itemKind" aria-label="Document being shared">
             <div class="doc-icon"><gho-icon>{{ itemIcon }}</gho-icon></div>
 
             <div class="doc-info">
-                <span class="doc-type">{{ item.type }}</span>
-                <strong class="doc-title" [title]="item.title">{{ item.title }}</strong>
+                <span class="doc-type">{{ item().type }}</span>
+                <strong class="doc-title" [title]="item().title">{{ item().title }}</strong>
 
-                @if (item.subtitle || item.date) {
+                @if (item().subtitle || item().date) {
                     <span class="doc-meta">
-                        @if (item.subtitle) {
-                            <span class="doc-meta-item"><gho-icon>person</gho-icon>{{ item.subtitle }}</span>
+                        @if (item().subtitle) {
+                            <span class="doc-meta-item"><gho-icon>person</gho-icon>{{ item().subtitle }}</span>
                         }
-                        @if (item.date) {
-                            <span class="doc-meta-item"><gho-icon>event</gho-icon>{{ item.date }}</span>
+                        @if (item().date) {
+                            <span class="doc-meta-item"><gho-icon>event</gho-icon>{{ item().date }}</span>
                         }
                     </span>
                 }
             </div>
 
-            @if (item.fileName) {
+            @if (item().fileName) {
                 <div class="doc-file">
                     <gho-icon>attach_file</gho-icon>
                     <span class="doc-file-text">
-                        <span class="doc-file-name" [title]="item.fileName">{{ item.fileName }}</span>
-                        @if (item.fileSize) {
-                            <small>{{ item.fileSize }}</small>
+                        <span class="doc-file-name" [title]="item().fileName">{{ item().fileName }}</span>
+                        @if (item().fileSize) {
+                            <small>{{ item().fileSize }}</small>
                         }
                     </span>
                 </div>
@@ -200,8 +200,8 @@
                 Check recipient details before sending patient information.
             </span>
 
-            <button type="submit" class="send-btn" [disabled]="isLoading">
-                @if (isLoading) {
+            <button type="submit" class="send-btn" [disabled]="isLoading()">
+                @if (isLoading()) {
                     <span class="spinner" aria-hidden="true"></span>
                     Sending…
                 } @else {

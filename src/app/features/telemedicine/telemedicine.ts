@@ -1,15 +1,15 @@
 import {
-    Component,
-    ElementRef,
-    EventEmitter,
-    Input,
-    OnChanges,
-    OnDestroy,
-    Output,
-    SimpleChanges,
-    ViewChild,
-    ChangeDetectorRef,
-    inject
+  Component,
+  ElementRef,
+  EventEmitter,
+  OnChanges,
+  OnDestroy,
+  Output,
+  SimpleChanges,
+  ViewChild,
+  ChangeDetectorRef,
+  inject,
+  input
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -38,7 +38,7 @@ import { GhoDialog } from '../../core/controls/ui/dialog';
 })
 export class TelemedicineComponent
     implements OnChanges, OnDestroy {
-    @Input() appointmentId: any;
+    readonly appointmentId = input<any>(undefined);
     @Output() callEnded = new EventEmitter<void>();
     @Output() minimized = new EventEmitter<void>();
 
@@ -101,7 +101,8 @@ export class TelemedicineComponent
     private remoteVideoRetryTimer?: ReturnType<typeof setTimeout>;
 
     getAppointmentInfo(): void {
-        if (!this.appointmentId) {
+        const appointmentId = this.appointmentId();
+        if (!appointmentId) {
             console.warn('Cannot get appointment information without appointment ID.');
             this.isAppointmentInfoLoading = false;
             this.isAppointmentInfoLoaded = false;
@@ -121,7 +122,7 @@ export class TelemedicineComponent
         this.consultationEndTimeDisplay = '';
         this.stopConsultationTimer();
         this.tv = [
-            { T: 'dk1', V: this.appointmentId },
+            { T: 'dk1', V: appointmentId },
             { T: 'c10', V: '3' }
         ];
         this.srv
@@ -394,7 +395,7 @@ export class TelemedicineComponent
     ngOnChanges(changes: SimpleChanges): void {
         if (
             changes['appointmentId'] &&
-            this.appointmentId
+            this.appointmentId()
         ) {
             const current =
                 changes['appointmentId'].currentValue;
@@ -650,7 +651,7 @@ export class TelemedicineComponent
             const joiningInfo =
                 await this.telemedicineService
                     .getJoiningInfo(
-                        this.appointmentId
+                        this.appointmentId()
                     );
 
             if (

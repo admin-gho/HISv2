@@ -1,13 +1,13 @@
 import {
-    ChangeDetectorRef,
-    Component,
-    EventEmitter,
-    inject,
-    Input,
-    OnChanges,
-    OnInit,
-    Output,
-    SimpleChanges,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  inject,
+  OnChanges,
+  OnInit,
+  Output,
+  SimpleChanges,
+  input, model
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -27,12 +27,12 @@ export class RadiologyBooking implements OnInit, OnChanges {
     private cdr = inject(ChangeDetectorRef);
     srv = inject(GHOService);
 
-    @Input() ds: any = [];
-    @Input() apptid = '0';
-    @Input() orderid = '0';
-    @Input() handle = 0;
-    @Input() isInpatient = '0';
-    @Input() showOrderTabs = true;
+    readonly ds = input<any>([]);
+    readonly apptid = model('0');
+    readonly orderid = model('0');
+    readonly handle = input(0);
+    readonly isInpatient = input('0');
+    readonly showOrderTabs = input(true);
 
     @Output() saveSuccess = new EventEmitter<void>();
     @Output() close = new EventEmitter<void>();
@@ -123,14 +123,14 @@ export class RadiologyBooking implements OnInit, OnChanges {
 
     get(): void {
         const tv: tags[] = [
-            { T: 'dk1', V: this.orderid || '0' },
-            { T: 'dk2', V: this.apptid },
-            { T: 'c1', V: this.isInpatient },
+            { T: 'dk1', V: this.orderid() || '0' },
+            { T: 'dk2', V: this.apptid() },
+            { T: 'c1', V: this.isInpatient() },
             { T: 'c10', V: '1' },
         ];
         this.call('dworder', tv, 'Radiology', r => {
             this.orddtl = r.Data?.[1] || [];
-            if (this.apptid == '0') {
+            if (this.apptid() == '0') {
                 this.drs = r.Data?.[2] || [];
             } else {
                 this.drpt = r.Data?.[2]?.[0] || {};
@@ -249,7 +249,7 @@ export class RadiologyBooking implements OnInit, OnChanges {
                 return;
             }
             this.drpt = appt;
-            this.apptid = String(appt['id']);
+            this.apptid.set(String(appt['id']));
             this.selectedGroup = null;
             this.selectedCategory = '';
             this.tests = [];
@@ -269,12 +269,12 @@ export class RadiologyBooking implements OnInit, OnChanges {
         this.saving = true;
         const tv: tags[] = [
             { T: 'dk1', V: test.ID },
-            { T: 'dk2', V: this.orderid || '0' },
-            { T: 'c1', V: this.apptid },
+            { T: 'dk2', V: this.orderid() || '0' },
+            { T: 'c1', V: this.apptid() },
             { T: 'c6', V: '5' },
             {
                 T: 'c10',
-                V: this.isInpatient === '1' ? '20' : '3',
+                V: this.isInpatient() === '1' ? '20' : '3',
             },
         ];
         this.call(
@@ -284,8 +284,8 @@ export class RadiologyBooking implements OnInit, OnChanges {
             r => {
                 this.orddtl = r.Data?.[0] || [];
                 if (this.orddtl.length) {
-                    this.orderid = String(this.orddtl[0]['o']);
-                    this.orderIdChange.emit(this.orderid);
+                    this.orderid.set(String(this.orddtl[0]['o']));
+                    this.orderIdChange.emit(this.orderid());
                 }
                 this.saveSuccess.emit();
             },
@@ -300,7 +300,7 @@ export class RadiologyBooking implements OnInit, OnChanges {
         this.saving = true;
         const tv: tags[] = [
             { T: 'dk1', V: id },
-            { T: 'dk2', V: this.orderid },
+            { T: 'dk2', V: this.orderid() },
             { T: 'c10', V: '4' },
         ];
         this.call(
@@ -311,7 +311,7 @@ export class RadiologyBooking implements OnInit, OnChanges {
                 this.orddtl = r.Data?.[0] || [];
                 this.saveSuccess.emit();
                 if (!this.orddtl.length) {
-                    this.orderid = '0';
+                    this.orderid.set('0');
                     this.ProviderNotes = '';
                     this.orderIdChange.emit('0');
                     this.close.emit();
@@ -325,7 +325,7 @@ export class RadiologyBooking implements OnInit, OnChanges {
 
     savenote(): void {
         const tv: tags[] = [
-            { T: 'dk1', V: this.orderid },
+            { T: 'dk1', V: this.orderid() },
             { T: 'dk2', V: this.ProviderNotes },
             { T: 'c10', V: '7' },
         ];

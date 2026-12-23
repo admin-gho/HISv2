@@ -2,12 +2,12 @@ import {
   ChangeDetectorRef,
   Component,
   inject,
-  Input,
   OnInit,
   OnChanges,
   SimpleChanges,
   ElementRef,
-  ViewChild
+  ViewChild,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -28,8 +28,8 @@ export class MessageComponent implements OnInit, OnChanges {
 
   srv = inject(GHOService);
   private cdr = inject(ChangeDetectorRef);
-  @Input() patientid: number | string | null = null;
-  @Input() patientname = '';
+  readonly patientid = input<number | string | null>(null);
+  readonly patientname = input('');
   tv: tags[] = [];
   res: ghoresult = new ghoresult();
   searchText = '';
@@ -73,17 +73,18 @@ private scrollToLatestMessage(): void {
       this.initializeMessaging();
     }
     if (changes['patientname'] && this.selectedChat) {
-      this.selectedChat.name = this.patientname || 'Patient';
+      this.selectedChat.name = this.patientname() || 'Patient';
       this.cdr.detectChanges();
     }
   }
 
   initializeMessaging(): void {
-    if (this.patientid) {
+    const patientid = this.patientid();
+    if (patientid) {
       const patientChat = {
-        id: Number(this.patientid),
+        id: Number(patientid),
         contactType: 'PATIENT',
-        name: this.patientname || 'Patient',
+        name: this.patientname() || 'Patient',
         image: '',
         messages: [],
         unread: 0
@@ -211,7 +212,7 @@ private scrollToLatestMessage(): void {
   }
 
   backToMessages(): void {
-    if (this.patientid) {
+    if (this.patientid()) {
       return;
     }
     this.selectedChat = null;
@@ -267,7 +268,7 @@ private scrollToLatestMessage(): void {
           this.newMessage = '';
           const currentChat = this.selectedChat;
           this.openChat(currentChat);
-          if (!this.patientid) {
+          if (!this.patientid()) {
             this.get();
           }
         } else {
@@ -336,7 +337,7 @@ private scrollToLatestMessage(): void {
             'Message deleted successfully.'
           );
           this.openChat(currentChat);
-          if (!this.patientid) {
+          if (!this.patientid()) {
             this.get();
           }
         } else {
@@ -467,7 +468,7 @@ private scrollToLatestMessage(): void {
         this.newMessage = '';
         const currentChat = this.selectedChat;
         this.openChat(currentChat);
-        if (!this.patientid) {
+        if (!this.patientid()) {
           this.get();
         }
       } else {

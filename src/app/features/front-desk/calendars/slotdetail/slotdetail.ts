@@ -1,4 +1,4 @@
-import {  ChangeDetectorRef,Component,EventEmitter,inject,Input,OnInit,Output,signal,} from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, inject, OnInit, Output, signal, input, model } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError } from 'rxjs';
 import { tags, ghoresult } from '../../../../model/ghomodel';
@@ -19,9 +19,9 @@ export interface LookupItem {
 export class PRXSlotDetail implements OnInit {
   constructor(private cdr: ChangeDetectorRef) {}
   @Output() itemchanged = new EventEmitter<any[]>();
-  @Input() row: any[] = [];
-  @Input() standalone: boolean = false;
-  @Input() ds: any[] = [];
+  readonly row = model<any[]>([]);
+  readonly standalone = input<boolean>(false);
+  readonly ds = input<any[]>([]);
   isOpen = signal(false);
   loading = signal(false);
   items: LookupItem[] = [];
@@ -33,8 +33,8 @@ export class PRXSlotDetail implements OnInit {
   res: ghoresult = new ghoresult();
 
   ngOnInit() {
-    if (this.standalone) {
-      this.row = [{ d: '', i: '0', l: '0', n: '', r: '1', t: '3', txt: '', v: '' }];
+    if (this.standalone()) {
+      this.row.set([{ d: '', i: '0', l: '0', n: '', r: '1', t: '3', txt: '', v: '' }]);
     }
     this.cdr.markForCheck();
     this.cdr.detectChanges();
@@ -47,24 +47,26 @@ export class PRXSlotDetail implements OnInit {
   openPanel() {
     const willOpen = !this.isOpen();
     this.isOpen.set(willOpen);
-    if (willOpen && this.ds.length === 0) {
+    if (willOpen && this.ds().length === 0) {
       this.loadData();
     }
   }
 
   settext(): string {
-    if (this.row['l'] === 1) {
-      this.row['txt'] = this.row['d'] === 'true' ? 'Yes' : 'No';
+    const row = this.row();
+    if (row['l'] === 1) {
+      row['txt'] = row['d'] === 'true' ? 'Yes' : 'No';
     }
-    if (this.row['txt'] == '') {
-      this.row['txt'] = this.row['d'];
+    if (row['txt'] == '') {
+      row['txt'] = row['d'];
     }
-    return this.row['txt'];
+    return row['txt'];
   }
   clear() {
-    this.row['v'] = null;
-    this.row['txt'] = '';
-    this.itemchanged.emit(this.row);
+    const row = this.row();
+    row['v'] = null;
+    row['txt'] = '';
+    this.itemchanged.emit(row);
     this.cdr.detectChanges;
   }
 
@@ -74,7 +76,7 @@ export class PRXSlotDetail implements OnInit {
   }
 
   loadData() {
-    if (this.standalone) {
+    if (this.standalone()) {
       return;
     }
   }

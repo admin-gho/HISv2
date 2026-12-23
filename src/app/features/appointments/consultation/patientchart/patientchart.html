@@ -26,7 +26,7 @@
 
       @if (vitals) {
       <div class="vitals-grid">
-        <app-vitals [data]="vitals" [patientid]="patid"> </app-vitals>
+        <app-vitals [data]="vitals" [patientid]="patid()"> </app-vitals>
       </div>
       } @else {
       <div class="empty-state">No vitals have been recorded.</div>

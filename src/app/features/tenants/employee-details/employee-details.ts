@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, inject, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, inject, Output, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { GHOService } from '../../../services/ghosrvs';
 import { tags } from '../../../model/ghomodel';
@@ -18,15 +18,15 @@ export class EmployeeDetails {
   private srv = inject(GHOService);
   private cdr = inject(ChangeDetectorRef);
 
-  @Input() employeeId: string | null = null;
-  @Input() tenantId: string = '0';
-  @Input() employeeData: any = null;
-  @Input() showAddButton: boolean = true;
-  @Input() showCameraIcon: boolean = true;
-  @Input() showKeyButton: boolean = true;
-  @Input() documentTypeId: string = '57';
-  @Input() signatureDocumentTypeId: string = '58';
-  @Input() isMulti: boolean = false;
+  readonly employeeId = input<string | null>(null);
+  readonly tenantId = input<string>('0');
+  readonly employeeData = input<any>(null);
+  readonly showAddButton = input<boolean>(true);
+  readonly showCameraIcon = input<boolean>(true);
+  readonly showKeyButton = input<boolean>(true);
+  readonly documentTypeId = input<string>('57');
+  readonly signatureDocumentTypeId = input<string>('58');
+  readonly isMulti = input<boolean>(false);
 
   @Output() addRequested = new EventEmitter<void>();
   @Output() editRequested = new EventEmitter<string>();
@@ -40,7 +40,7 @@ export class EmployeeDetails {
   password = { new: '', confirm: '' };
   tv: tags[] = [];
 
-  get employee(): any { return this.employeeData ?? {}; }
+  get employee(): any { return this.employeeData() ?? {}; }
   get name(): string { const e = this.employee; return e['Name'] || e.name || e['Full Name'] || ''; }
   get role(): string { const e = this.employee; return e['desig'] || e['Designation ID'] || e['Designation'] || e.title || ''; }
   get dept(): string { const e = this.employee; return e['dept'] || e.department || e.Department || ''; }
@@ -65,7 +65,8 @@ export class EmployeeDetails {
   get canSave(): boolean { return !!this.password.new && !this.tooShort && this.password.new === this.password.confirm && !this.saving; }
 
   onAdd(): void { this.addRequested.emit(); }
-  onEdit(): void { if (this.employeeId) this.editRequested.emit(this.employeeId); }
+  onEdit(): void { const employeeId = this.employeeId();
+                   if (employeeId) this.editRequested.emit(employeeId); }
   onUploadCompleted(success: boolean): void { this.uploadCompleted.emit(success); }
   onSignatureUploaded(success: boolean): void { if (success) this.uploadCompleted.emit(true); }
 
@@ -80,10 +81,11 @@ export class EmployeeDetails {
     if (!this.password.new || !this.password.confirm) { this.srv.openDialog('Password', 'w', 'Please enter and confirm password'); return; }
     if (this.password.new !== this.password.confirm) { this.srv.openDialog('Password', 'w', 'Passwords do not match'); return; }
     if (this.password.new.length < this.minLength) { this.srv.openDialog('Password', 'w', `Password must be at least ${this.minLength} characters`); return; }
-    if (!this.employeeId) { this.srv.openDialog('Password', 'w', 'Employee ID missing'); return; }
+    const employeeId = this.employeeId();
+    if (!employeeId) { this.srv.openDialog('Password', 'w', 'Employee ID missing'); return; }
 
     this.tv = [
-      { T: 'dk1', V: this.employeeId },
+      { T: 'dk1', V: employeeId },
       { T: 'c1', V: this.password.new },
       { T: 'c10', V: '11' },
     ];

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, Input, OnInit, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit, viewChild, input, model } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GHODataTable } from '../../core/controls/table/table';
 import { GHODataWindow } from '../../core/controls/datawindow/datawindow';
@@ -36,7 +36,7 @@ import { GhoTabs, GhoTab, GhoTabLabel, GhoTabContent } from '../../core/controls
 
 export class InPatients implements OnInit {
 
-    @Input() admissionID: string = '0';
+    readonly admissionID = model<string>('0');
     srv = inject(GHOService);
     patientPrintData: any = null;
     isEdit: boolean = false;
@@ -87,7 +87,7 @@ export class InPatients implements OnInit {
     patientlistclicked(patientID: string): void {
         this.patientid = patientID;
         this.scribeUrl = this.patientid ? this.patientid.trim() + "-~-~-" + this.srv.getsession('t') : '';
-        this.admissionID = this.schedule()?.getAdmissionID(patientID) ?? '0';
+        this.admissionID.set(this.schedule()?.getAdmissionID(patientID) ?? '0');
         this.idx = 1;
         this.cdr.detectChanges();
     }

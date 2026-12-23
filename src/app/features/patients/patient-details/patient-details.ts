@@ -1,13 +1,13 @@
 import { CommonModule } from '@angular/common';
 import {
   Component,
-  Input,
   Output,
   EventEmitter,
   OnChanges,
   SimpleChanges,
   ChangeDetectorRef,
   inject,
+  input
 } from '@angular/core';
 
 
@@ -27,8 +27,8 @@ export class GHOPatientDetailsComponent implements OnChanges {
   private utl = inject(GHOUtitity);
   private cdr = inject(ChangeDetectorRef);
 
-  @Input() patientid: string = '';
-  @Input() showActions = true;
+  readonly patientid = input<string>('');
+  readonly showActions = input(true);
 
   @Output() edit = new EventEmitter<void>();
   @Output() add = new EventEmitter<void>();
@@ -42,7 +42,7 @@ export class GHOPatientDetailsComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
 
     if (changes['patientid']) {
-      if (this.patientid) {
+      if (this.patientid()) {
         this.loadPatient();
       } else {
         console.warn('Patient ID is empty. API not called.');
@@ -55,7 +55,7 @@ export class GHOPatientDetailsComponent implements OnChanges {
   }
 
   loadPatient(): void {
-    this.utl.view(this.patientid, 'patient').subscribe({
+    this.utl.view(this.patientid(), 'patient').subscribe({
       next: (r: any) => {
         if (Array.isArray(r) && r?.[0]?.[0]) {
           this.patient = r[0][0];

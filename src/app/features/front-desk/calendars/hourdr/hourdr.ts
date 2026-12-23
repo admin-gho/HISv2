@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, inject, signal, computed, output } from '@angular/core';
+import { Component, EventEmitter, OnChanges, OnInit, Output, SimpleChanges, inject, signal, computed, output, input } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { tags } from '../../../../model/ghomodel';
 import { GHOService } from '../../../../services/ghosrvs';
@@ -32,11 +32,11 @@ export class HourDr implements OnInit, OnChanges {
 closeAppointment() {
 throw new Error('Method not implemented.');
 }
-  @Input() doctorId = 5;
+  readonly doctorId = input(5);
   /** Replace with your API URL. Empty URL uses sample data only. */
-  @Input() apiUrl = '';
+  readonly apiUrl = input('');
   @Output() dateChange = new EventEmitter<Date>();
-  @Input() doctorName = 'Doctor';
+  readonly doctorName = input('Doctor');
   @Output() aptselected = new EventEmitter<string>();
   appointmentClick = output<DoctorAppointment>();
   srv = inject(GHOService);
@@ -96,7 +96,7 @@ throw new Error('Method not implemented.');
   
       const params: tags[] = [
         { T: 'dk1', V: formatDate(this.selectedDate(), 'MM/dd/yyyy', 'en-US') },
-        { T: 'dk2', V: this.doctorId.toString() },
+        { T: 'dk2', V: this.doctorId().toString() },
         { T: 'c10', V: '1.1' }
       ];
   

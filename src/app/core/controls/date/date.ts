@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, signal, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, OnChanges, Output, SimpleChanges, signal, viewChild, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { GhoIcon } from '../ui/icon';
 import { GhoCalendar } from '../ui/calendar';
@@ -20,10 +20,10 @@ import { GhoPop } from '../ui/pop';
 })
 export class PRXDate implements OnChanges {
   constructor(private cdr: ChangeDetectorRef, private datePipe: DatePipe) {}
-  @Input() row: any = [];
-  @Input() hidetime: boolean = false;
+  readonly row = input<any>([]);
+  readonly hidetime = input<boolean>(false);
   @Output() itemchanged = new EventEmitter<any[]>();
-  @Input() v: number | null = 0;
+  readonly v = input<number | null>(0);
 
   selectedTime: string = '09:00';
   hours: number[] = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -39,12 +39,12 @@ export class PRXDate implements OnChanges {
 
 
   get isBirth(): boolean {
-    const n = String(this.row?.['n'] ?? '').toLowerCase();
+    const n = String(this.row()?.['n'] ?? '').toLowerCase();
     return n.includes('birth') || n.includes('dob');
   }
 
   get showTime(): boolean {
-    return String(this.row?.['t']) == '13' && !this.hidetime;
+    return String(this.row()?.['t']) == '13' && !this.hidetime();
   }
 
   get display(): string {
@@ -65,12 +65,13 @@ export class PRXDate implements OnChanges {
   }
 
   istime() {
+    const row = this.row();
     const t = this.hh.toString() + ':' + this.mm + ' ' + this.am;
     const h = Number(this.hh), m = Number(this.mm);
     if (h >= 1 && h <= 12 && m >= 0 && m <= 59 && (this.am === 'AM' || this.am === 'PM')) {
       this.selectedTime = t;
-      this.row['txt'] = t;
-      this.itemchanged.emit(this.row);
+      row['txt'] = t;
+      this.itemchanged.emit(row);
     }
   }
 
@@ -102,10 +103,11 @@ export class PRXDate implements OnChanges {
   }
 
   clear(e?: Event) {
+    const row = this.row();
     e?.stopPropagation();
     this.selectedDate = null;
-    this.row['v'] = null;
-    this.itemchanged.emit(this.row);
+    row['v'] = null;
+    this.itemchanged.emit(row);
     this.cdr.detectChanges();
   }
 
@@ -124,7 +126,8 @@ export class PRXDate implements OnChanges {
       this.selectedDate = null;
     }
     if (changes['row'] && changes['row'].currentValue != changes['row'].previousValue) {
-      const d = this.row?.['d'];
+      const row = this.row();
+      const d = row?.['d'];
       if (!d || d === '0' || d === '') {
         this.selectedDate = null;
       } else {
@@ -133,16 +136,17 @@ export class PRXDate implements OnChanges {
         this.selectedDate = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(d);
         if (isNaN(this.selectedDate.getTime()) || this.selectedDate.getFullYear() < 1900) this.selectedDate = null;
       }
-      this.toampm(this.row?.['txt']);
+      this.toampm(row?.['txt']);
       this.cdr.detectChanges();
     }
   }
 
   /** Accepts a Date, or an event object with .value (old Material handler shape). */
   dateChanged(event: any) {
+    const row = this.row();
     this.selectedDate = event instanceof Date ? event : (event?.value ?? null);
-    this.row['v'] = this.formatDate();
-    this.itemchanged.emit(this.row);
+    row['v'] = this.formatDate();
+    this.itemchanged.emit(row);
     this.isOpen.set(false);
   }
 }

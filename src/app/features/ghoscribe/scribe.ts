@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { buildGhoScribeUrl } from './ghoscribe-url';
 import { GhoScribeLauncherService } from './ghoscribe-launcher.service';
@@ -16,16 +16,17 @@ import { GHOService } from '../../services/ghosrvs';
 export class PrxScribe {
     private readonly scribe = inject(GhoScribeLauncherService);
     srv = inject(GHOService);
-    @Input() patalt: string = '0';
+    readonly patalt = input<string>('0');
     readonly idAlt = { IDAlt: 'not-authorized' };
     openSheet(): void { this.scribe.open(this.idAlt.IDAlt, 'sheet'); }
     openModal(): void { this.scribe.open(this.idAlt.IDAlt, 'modal'); }
     openBrowserPopup(): void { 
-        if (this.patalt == null || this.patalt.trim() == '') {
+        const patalt = this.patalt();
+        if (patalt == null || patalt.trim() == '') {
             this.srv.openDialog('Scribe', 'w', 'Patient information is not available. Cannot open Scribe.');
             return;
         }
-        let idAlt = String(this.patalt ?? '').trim()+"-~-~-"+ this.srv.getsession('t');
+        let idAlt = String(patalt ?? '').trim()+"-~-~-"+ this.srv.getsession('t');
         this.idAlt.IDAlt = idAlt; 
         this.scribe.openPopup(this.idAlt.IDAlt); 
     }

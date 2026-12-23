@@ -2,10 +2,10 @@ import {
   ChangeDetectorRef,
   Component,
   inject,
-  Input,
   OnChanges,
   OnInit,
   SimpleChanges,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -30,7 +30,7 @@ import { catchError, throwError } from 'rxjs';
 export class DoctorInfo implements OnInit, OnChanges {
   srv = inject(GHOService);
   tv: tags[] = [];
-  @Input() drid: string = '0';
+  readonly drid = input<string>('0');
   ds: any[] = [];
   res: ghoresult = new ghoresult();
   private cdr = inject(ChangeDetectorRef);
@@ -43,13 +43,14 @@ export class DoctorInfo implements OnInit, OnChanges {
     }
   }
   get() {
-    if (this.drid === undefined || this.drid === null || this.drid == '0' || this.drid == '') {
+    const drid = this.drid();
+    if (drid === undefined || drid === null || drid == '0' || drid == '') {
       this.ds = [];
       return;
     }
 
     this.tv = [];
-    this.tv.push({ T: 'dk1', V: this.drid });
+    this.tv.push({ T: 'dk1', V: drid });
     this.tv.push({ T: 'dk2', V: '2' });
     this.tv.push({ T: 'c10', V: '10' });
     this.srv

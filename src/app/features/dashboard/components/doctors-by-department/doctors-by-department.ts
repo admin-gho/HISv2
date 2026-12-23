@@ -1,4 +1,4 @@
-import { Component, Input, SimpleChanges } from '@angular/core';
+import { Component, SimpleChanges, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 interface DepartmentDoctor {
@@ -19,7 +19,7 @@ interface DepartmentDoctor {
 })
 export class DoctorsByDepartmentComponent {
 
-  @Input() doctorsByDepartment: any[] = [];
+  readonly doctorsByDepartment = input<any[]>([]);
 
    ngOnChanges(changes: SimpleChanges): void {
 

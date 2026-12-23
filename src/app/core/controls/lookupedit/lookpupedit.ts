@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, Input, OnInit, Output, computed, signal, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, EventEmitter, inject, OnInit, Output, computed, signal, viewChild, input, model, linkedSignal } from '@angular/core';
 import { catchError } from 'rxjs';
 import { tags, ghoresult } from '../../../model/ghomodel';
 import { GHOService } from '../../../services/ghosrvs';
@@ -25,10 +25,9 @@ export interface LookupItem {
 export class PRXLookUpEdit implements OnInit {
   constructor(private cdr: ChangeDetectorRef) {}
   @Output() itemchanged = new EventEmitter<any[]>();
-  @Input() row: any = [];
-  @Input() standalone: boolean = false;
-  @Input() set ds(v: any[]) { this.list.set(v ?? []); }
-  get ds(): any[] { return this.list(); }
+  readonly row = model<any>([]);
+  readonly standalone = input<boolean>(false);
+  readonly ds = input<any[]>([]);
 
   isOpen = signal(false);
   loading = signal(false);
@@ -43,7 +42,7 @@ export class PRXLookUpEdit implements OnInit {
   tv: tags[] = [];
   res: ghoresult = new ghoresult();
 
-  private list = signal<any[]>([]);
+  private list = linkedSignal<any[]>(() => this.ds() ?? []);
   private field = viewChild<ElementRef<HTMLElement>>('field');
   private input = viewChild<ElementRef<HTMLInputElement>>('input');
 
@@ -56,18 +55,19 @@ export class PRXLookUpEdit implements OnInit {
 
 
   ngOnInit() {
-    if (this.standalone) {
-      this.row = [{ d: '', i: '0', l: '0', n: '', r: '1', t: '3', txt: '', v: '' }];
+    if (this.standalone()) {
+      this.row.set([{ d: '', i: '0', l: '0', n: '', r: '1', t: '3', txt: '', v: '' }]);
     }
     this.cdr.markForCheck();
   }
 
   get text(): string {
-    return this.row?.['v'] ? this.row['v'] : (this.row?.['d'] ?? '');
+    const row = this.row();
+    return row?.['v'] ? row['v'] : (row?.['d'] ?? '');
   }
 
   get hasValue(): boolean {
-    const v = this.row?.['v'];
+    const v = this.row()?.['v'];
     return v != null && String(v).length > 0;
   }
 
@@ -85,26 +85,29 @@ export class PRXLookUpEdit implements OnInit {
   }
 
   clear(e?: Event) {
+    const row = this.row();
     e?.stopPropagation();
-    this.row['v'] = null;
-    this.itemchanged.emit(this.row);
+    row['v'] = null;
+    this.itemchanged.emit(row);
     this.input()?.nativeElement.focus();
     this.cdr.detectChanges();
   }
 
   /** Typing keeps the text and narrows the suggestions. */
   typed(v: string) {
-    this.row['v'] = v;
+    const row = this.row();
+    row['v'] = v;
     this.query.set(v);
     this.active.set(-1);
     if (!this.isOpen()) this.openPanel(), this.query.set(v);
-    this.itemchanged.emit(this.row);
+    this.itemchanged.emit(row);
   }
 
   selectItem(item: any) {
-    this.row['v'] = item['t'];
+    const row = this.row();
+    row['v'] = item['t'];
     this.isOpen.set(false);
-    this.itemchanged.emit(this.row);
+    this.itemchanged.emit(row);
     this.input()?.nativeElement.focus();
     this.cdr.detectChanges();
   }
@@ -132,36 +135,36 @@ export class PRXLookUpEdit implements OnInit {
   }
 
   loadData() {
-    const txt = String(this.row['txt'] ?? '');
+    const txt = String(this.row()['txt'] ?? '');
     if (txt.trim().length > 2) {
-      this.ds = txt.split(',').map((val, index) => ({
+      this.list.set(txt.split(',').map((val, index) => ({
         i: index + 1,
         t: val.split("'").join('').trim(),
-      }));
+      })));
       return;
     }
 
     this.loading.set(true);
     this.tv = [];
-    this.tv.push({ T: 'dk1', V: this.row['i'] });
+    this.tv.push({ T: 'dk1', V: this.row()['i'] });
     this.tv.push({ T: 'c10', V: '99' });
     this.srv
       .getdata('dst', this.tv)
       .pipe(
         catchError((err) => {
           this.loading.set(false);
-          this.srv.openDialog(this.row['n'], 'e', this.res.Info);
+          this.srv.openDialog(this.row()['n'], 'e', this.res.Info);
           throw err;
         }),
       )
       .subscribe((r) => {
         this.res = r;
         if (r.Status == 1) {
-          this.ds = r.Data != null && r.Data.length > 0 ? r.Data[0] : [];
+          this.list.set((r.Data != null && r.Data.length > 0 ? r.Data[0] : []) ?? []);
           this.loading.set(false);
           this.cdr.detectChanges();
         } else {
-          this.srv.openDialog(this.row['n'], 'w', this.res.Info);
+          this.srv.openDialog(this.row()['n'], 'w', this.res.Info);
           this.loading.set(false);
         }
       });

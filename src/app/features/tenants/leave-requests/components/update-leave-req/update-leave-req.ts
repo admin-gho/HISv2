@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, inject, OnChanges, Output, SimpleChanges, input } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { catchError } from 'rxjs';
 import { GHOService } from '../../../../../services/ghosrvs';
@@ -28,9 +28,9 @@ export interface LeaveRequest {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UpdateLeaveReq implements OnChanges {
-  @Input() leaveRequest: LeaveRequest | null = null;
+  readonly leaveRequest = input<LeaveRequest | null>(null);
   /** Opens with this status chosen (e.g. 2 = Reject from the list). */
-  @Input() presetStatus: number | null = null;
+  readonly presetStatus = input<number | null>(null);
   @Output() updateSuccess = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
 
@@ -52,15 +52,17 @@ export class UpdateLeaveReq implements OnChanges {
 
   get status(): number { return this.leaveForm.controls.status.value ?? 1; }
   get needsRemarks(): boolean { return this.status === 2 && !(this.leaveForm.controls.approvalRemarks.value ?? '').trim(); }
-  get days(): number | null { return leaveDays(this.leaveRequest?.StartDate, this.leaveRequest?.EndDate); }
-  get role(): string { return roleLabel(this.leaveRequest?.EmpRole); }
+  get days(): number | null { const leaveRequest = this.leaveRequest();
+                              return leaveDays(leaveRequest?.StartDate, leaveRequest?.EndDate); }
+  get role(): string { return roleLabel(this.leaveRequest()?.EmpRole); }
   initials = initials;
 
   ngOnChanges(changes: SimpleChanges): void {
-    if ((changes['leaveRequest'] || changes['presetStatus']) && this.leaveRequest) {
+    const leaveRequest = this.leaveRequest();
+    if ((changes['leaveRequest'] || changes['presetStatus']) && leaveRequest) {
       this.leaveForm.patchValue({
-        status: this.presetStatus ?? (this.leaveRequest.Status || 1),
-        approvalRemarks: this.leaveRequest.ApprovalRemarks ?? '',
+        status: this.presetStatus() ?? (leaveRequest.Status || 1),
+        approvalRemarks: leaveRequest.ApprovalRemarks ?? '',
       });
     }
   }
@@ -68,10 +70,11 @@ export class UpdateLeaveReq implements OnChanges {
   setStatus(v: number) { this.leaveForm.controls.status.setValue(v); }
 
   updateLeaveRequest(): void {
-    if (!this.leaveRequest || this.saving) return;
+    const leaveRequest = this.leaveRequest();
+    if (!leaveRequest || this.saving) return;
     const f = this.leaveForm.getRawValue();
     this.tv = [
-      { T: 'dk1', V: this.leaveRequest.ID.toString() },
+      { T: 'dk1', V: leaveRequest.ID.toString() },
       { T: 'c1', V: String(f.status ?? 1) },
       { T: 'c2', V: f.approvalRemarks ?? '' },
       { T: 'c10', V: '2' },

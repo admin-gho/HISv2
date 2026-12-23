@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, DestroyRef, Input, OnChanges, OnInit, SimpleChanges, computed, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnChanges, OnInit, SimpleChanges, computed, inject, signal, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { async } from 'rxjs';
@@ -32,8 +32,8 @@ export class PrxScribe implements OnInit, OnChanges {
   private readonly destroyRef = inject(DestroyRef);
   // Same-origin backend proxy; NEVER expose the Scribe shared secret to Angular.
   private readonly apiBase = '/api/prxscribe';
-  @Input() patinetid: string = '0';
-  @Input() isinp: string = '0';
+  readonly patinetid = input<string>('0');
+  readonly isinp = input<string>('0');
 
 
   readonly consultation = signal<ScribeConsultation | null>(null);
@@ -71,19 +71,20 @@ export class PrxScribe implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['patid']) {
-      const id = String(this.patinetid ?? '').trim();
+      const id = String(this.patinetid() ?? '').trim();
       if (id && id !== '0') {
       }
     }
   }
   getp(): void {
     
-    if (!this.patinetid || this.patinetid === '0') {
+    const patinetid = this.patinetid();
+    if (!patinetid || patinetid === '0') {
       this.cdr.detectChanges();
       return;
     }
     const tv = [
-      { T: 'dk1', V: this.patinetid },
+      { T: 'dk1', V: patinetid },
       { T: 'c10', V: '25' },
     ];
     this.srv.getdata('helper', tv).subscribe({
