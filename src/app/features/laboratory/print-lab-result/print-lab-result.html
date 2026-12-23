@@ -87,9 +87,9 @@
                 <span>LAB RESULTS</span>
             </div>
 
-            <div class="result-count">
+            <!-- <div class="result-count">
                 {{ resultCount }} Tests
-            </div>
+            </div> -->
         </div>
         <div class="table-wrapper">
             @if (labResults.length > 0) {
@@ -115,7 +115,7 @@
                                 </tr>
                             }
                             <tr class="result-row">
-                                <td>{{ $index + 1 }}</td>
+                                <!-- <td>{{ $index + 1 }}</td> -->
                                 <td class="test-name">
                                     @if (result.testName) {
                                         <small>{{ result.testName }}</small>

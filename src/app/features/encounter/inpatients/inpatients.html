@@ -33,8 +33,8 @@
             <gho-icon>chevron_left</gho-icon>
           </button>
 
-          <button type="button" class="ip-date-btn" #dateBtn
-            (click)="calendarOpen.set(!calendarOpen())" [attr.aria-expanded]="calendarOpen()" aria-haspopup="dialog"
+          <button type="button" class="ip-date-btn" #dateBtn (click)="calendarOpen.set(!calendarOpen())"
+            [attr.aria-expanded]="calendarOpen()" aria-haspopup="dialog"
             [attr.aria-label]="'Change date, ' + (viewDate() | date: 'fullDate')">
             <gho-icon class="ip-date-cal">event</gho-icon>
             <span class="ip-date-text">
@@ -96,7 +96,12 @@
           <button type="button" role="tab" [class.on]="sortBy() === 'ward'" [attr.aria-selected]="sortBy() === 'ward'"
             (click)="sortBy.set('ward')">Ward / bed</button>
         </div>
-        <button class="gho-btn gho-btn-icon" type="button" (click)="load()" aria-label="Refresh"><gho-icon>refresh</gho-icon></button>
+        <button class="gho-btn gho-btn-icon" type="button" (click)="load()"
+          aria-label="Refresh"><gho-icon>refresh</gho-icon></button>
+        <button type="button" class="ip-add" (click)="addInpatient()">
+          <gho-icon aria-hidden="true">person_add</gho-icon>
+          Add Inpatient
+        </button>
       </div>
 
       @if (loading()) { <progress class="gho-bar ip-bar" aria-label="Loading"></progress> }
@@ -155,8 +160,8 @@
     <div class="ip-adm">
       <!-- column 1: patient information -->
       <aside class="ip-col-info">
-        <patient-info-vertical [patid]="p.patientId" [admissionid]="p.Id.toString()"
-          [showActions]="true" [isInpatient]="true">
+        <patient-info-vertical [patid]="p.patientId" [admissionid]="p.Id.toString()" [showActions]="true"
+          [isInpatient]="true">
         </patient-info-vertical>
       </aside>
 
@@ -176,8 +181,8 @@
               <gho-icon>recent_patient</gho-icon>Drug Chart
             </ng-template>
             <ng-template ghoTabContent>
-              <app-drug-chart [admissionId]="p.Id.toString()" [patientId]="p.patientId"
-                [patientName]="p.name" ageSex="54 F" bed="Ward 2 · Bed 14" allergies="Penicillin" [userName]=""
+              <app-drug-chart [admissionId]="p.Id.toString()" [patientId]="p.patientId" [patientName]="p.name"
+                ageSex="54 F" bed="Ward 2 · Bed 14" allergies="Penicillin" [userName]=""
                 [doctors]="['Dr. Rao', 'Dr. Iyer']" />
             </ng-template>
           </gho-tab>
@@ -191,3 +196,16 @@
   </gho-tab>
 
 </gho-tabs>
+
+@if (isAddInpatient) {
+<div class="azure-blade-xl" [class.open]="isAddInpatient">
+  <div class="azure-header edit-header">
+    <span class="gho-label">New Inpatient Admission</span>
+    <gho-icon (click)="isAddInpatient = false">close</gho-icon>
+  </div>
+  <div class="blade-content">
+    <add-inpatient (closeAdmission)="closeInpatientAdmission()">
+    </add-inpatient>
+  </div>
+</div>
+}

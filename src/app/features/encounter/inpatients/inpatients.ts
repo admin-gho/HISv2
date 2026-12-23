@@ -25,6 +25,7 @@ import { GhoIcon } from '../../../core/controls/ui/icon';
 import { GhoTabs, GhoTab, GhoTabLabel, GhoTabContent } from '../../../core/controls/ui/tabs';
 import { GhoPop } from '../../../core/controls/ui/pop';
 import { GhoCalendar } from '../../../core/controls/ui/calendar';
+import { AddInpatient } from '../../in-patients/components/add-inpatient/add-inpatient';
 
 // ⚠ Your component – fix the path / class name if it differs in your project:
 
@@ -67,7 +68,7 @@ export const ADMISSION_VIEWS: ViewOption[] = [
 
 @Component({
   selector: 'app-inpatients',
-  imports: [DatePipe, GhoIcon, GhoTabs, GhoTab, GhoTabLabel, GhoTabContent, EncounterComponent, PatientInfoVerical, DrugChart, GhoPop, GhoCalendar],
+  imports: [DatePipe, GhoIcon, GhoTabs, GhoTab, GhoTabLabel, GhoTabContent, EncounterComponent, PatientInfoVerical, DrugChart, GhoPop, GhoCalendar, AddInpatient],
   templateUrl: './inpatients.html',
   styleUrl: './inpatients.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,6 +95,7 @@ export class Inpatients implements OnInit {
   readonly viewInfo = computed(() => ADMISSION_VIEWS.find(v => v.key === this.view()) ?? ADMISSION_VIEWS[0]);
   readonly loading = signal(false);
   readonly error = signal('');
+  isAddInpatient: boolean = false
 
   // ---------------------------------------------------------------
   // Derived values
@@ -135,7 +137,7 @@ export class Inpatients implements OnInit {
   // Data
   // ---------------------------------------------------------------
 
-  async load() {    
+  async load() {
     this.loading.set(true);
     this.error.set('');
 
@@ -160,6 +162,14 @@ export class Inpatients implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  addInpatient() {
+    this.isAddInpatient = true;
+  }
+  closeInpatientAdmission(): void {
+    this.isAddInpatient = false;
+    this.load()
   }
 
   // ---------------------------------------------------------------

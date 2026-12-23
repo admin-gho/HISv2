@@ -1,10 +1,18 @@
-import { ChangeDetectorRef, Component, inject, Input, OnInit } from '@angular/core';
+import {
+    ChangeDetectorRef,
+    Component,
+    inject,
+    Input,
+    OnChanges,
+    OnDestroy,
+    SimpleChanges
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GHOService } from '../../../services/ghosrvs';
 import { GHOUtitity } from '../../../services/utilities';
 import { ghoresult, tags } from '../../../model/ghomodel';
 import { Payments } from "../../../core/controls/payment/payment";
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { ReusableDialogComponent } from '../../../core/controls/reusable-dialog/reusable-dialog';
 import { GhoIcon } from '../../../core/controls/ui/icon';
 import { GhoTabs, GhoTab, GhoTabLabel } from '../../../core/controls/ui/tabs';
@@ -13,11 +21,19 @@ import { GhoDialog } from '../../../core/controls/ui/dialog';
 @Component({
     standalone: true,
     selector: 'pharmacy-order-details',
-    imports: [GhoIcon, CommonModule, Payments, GhoTabs, GhoTab, GhoTabLabel],
+    imports: [
+        GhoIcon,
+        CommonModule,
+        Payments,
+        GhoTabs,
+        GhoTab,
+        GhoTabLabel
+    ],
     templateUrl: './pharmacy-order-details.html',
     styleUrls: ['./pharmacy-order-details.css']
 })
-export class OrderDetails implements OnInit {
+export class OrderDetails implements OnChanges, OnDestroy {
+
     @Input() pharmacyOrderID!: string;
 
     constructor(private cdr: ChangeDetectorRef) { }
@@ -30,24 +46,47 @@ export class OrderDetails implements OnInit {
     visitDate = new Date();
     idx: number = 0;
     orderDetails: any = null;
+    loading = false;
+
+    private loadSub?: Subscription;
+
     private dialog = inject(GhoDialog);
 
-    ngOnInit(): void {
-        if (this.pharmacyOrderID) {
+    // Detect pharmacy order ID changes
+    ngOnChanges(changes: SimpleChanges): void {
+        if (
+            changes['pharmacyOrderID'] &&
+            this.pharmacyOrderID &&
+            this.pharmacyOrderID !== '0'
+        ) {
             this.loadData();
         }
     }
 
-    loadData(): void {
-        this.tv = [];
-        this.tv.push({ T: 'dk1', V: this.pharmacyOrderID });
-        this.tv.push({ T: 'c10', V: '25' });
+    ngOnDestroy(): void {
+        this.loadSub?.unsubscribe();
+    }
 
-        this.srv.getdata('dworder', this.tv).subscribe({
+    // Load pharmacy order details
+    loadData(): void {
+        // Cancel any earlier request so an old response can't hide the new spinner
+        this.loadSub?.unsubscribe();
+
+        this.loading = true;
+        this.orderDetails = null;
+        this.cdr.markForCheck();
+
+        this.tv = [
+            { T: 'dk1', V: this.pharmacyOrderID },
+            { T: 'c10', V: '25' }
+        ];
+
+        this.loadSub = this.srv.getdata('dworder', this.tv).subscribe({
             next: (r: any) => {
+                this.loading = false;
                 this.res = r;
 
-                if (r.Status == 1) {
+                if (r.Status == 1 && r.Data?.[0]?.[0]) {
                     this.orderDetails = {
                         ...r.Data[0][0],
                         Details: (r.Data[1] ?? []).map((medicine: any) => ({
@@ -60,19 +99,25 @@ export class OrderDetails implements OnInit {
 
                     this.cdr.detectChanges();
                 } else {
+                    this.orderDetails = null;
+                    this.cdr.detectChanges();
+
                     this.srv.openDialog(
                         'Pharmacy Order',
                         'w',
-                        r.Info
+                        r.Info || 'No pharmacy order details found.'
                     );
                 }
             },
-            error: (err) => {
-                console.error('Error loading prescription order:', err);
+            error: (err: any) => {
+                this.loading = false;
+                this.cdr.detectChanges();
+                console.error('Error loading pharmacy order:', err);
             }
         });
     }
 
+    // Calculate medication total
     get medicationTotal(): number {
         return (this.orderDetails?.Details || []).reduce(
             (total: number, medicine: any) => {
@@ -82,7 +127,7 @@ export class OrderDetails implements OnInit {
         );
     }
 
-    // ---------- template helpers ----------
+    // Status helpers
     get isPending(): boolean {
         return String(this.orderDetails?.OrderStatus ?? '') === '0';
     }
@@ -110,7 +155,7 @@ export class OrderDetails implements OnInit {
         return !!g && g.toLowerCase() !== 'unknown';
     }
 
-    /** Doctor is "SELF" for walk-in / external prescriptions */
+    // Prescriber helpers
     get isSelf(): boolean {
         return String(this.orderDetails?.Doctor ?? '').trim().toUpperCase() === 'SELF';
     }
@@ -122,42 +167,54 @@ export class OrderDetails implements OnInit {
 
     get prescriberName(): string {
         const d = this.orderDetails;
+
         if (!d) return '—';
         if (this.hasExternalDoctor) return d.ExtDoctorName ? 'Dr. ' + d.ExtDoctorName : '—';
         if (this.isSelf) return 'Self / Walk-in';
+
         return d.Doctor ? 'Dr. ' + String(d.Doctor).trim() : '—';
     }
 
     get prescriberSub(): string {
         const d = this.orderDetails;
+
         if (this.hasExternalDoctor) return d?.ExtClinicName || 'External prescription';
         if (this.isSelf) return 'No prescribing doctor';
+
         return d?.Specialty || '';
     }
 
     get prescriberInitials(): string {
         if (this.hasExternalDoctor) return this.initials(this.orderDetails?.ExtDoctorName);
         if (this.isSelf) return 'S';
+
         return this.initials(this.orderDetails?.Doctor);
     }
 
     get prescriberPhone(): string {
-        return this.phone(this.hasExternalDoctor
-            ? this.orderDetails?.ExtDoctorPhone
-            : this.orderDetails?.DocPhone);
+        return this.phone(
+            this.hasExternalDoctor
+                ? this.orderDetails?.ExtDoctorPhone
+                : this.orderDetails?.DocPhone
+        );
     }
 
     initials(name: string | null | undefined): string {
         const w = String(name ?? '').trim().split(/\s+/).filter(Boolean);
-        return w.length ? w.slice(0, 2).map(x => x[0]).join('').toUpperCase() : '?';
+
+        return w.length
+            ? w.slice(0, 2).map(x => x[0]).join('').toUpperCase()
+            : '?';
     }
 
-    /** Hides empty or placeholder numbers like 0000000000 */
+    // Hide empty or placeholder numbers
     phone(v: string | null | undefined): string {
         const s = String(v ?? '').trim();
+
         return !s || /^0+$/.test(s) ? '—' : s;
     }
 
+    // Complete order confirmation
     completeOrder(): void {
         this.dialog.open(ReusableDialogComponent, {
             bare: true,
@@ -178,6 +235,7 @@ export class OrderDetails implements OnInit {
         });
     }
 
+    // Complete order API
     async completeOrderAPI(): Promise<boolean> {
         this.tv = [
             { T: 'dk1', V: this.pharmacyOrderID },

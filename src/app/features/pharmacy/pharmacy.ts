@@ -8,20 +8,22 @@ import { ActivatedRoute } from '@angular/router';
 import { OrderDetails } from './pharmacy-order-details/pharmacy-order-details';
 import { RXSchedule } from './rxschedule/rxschedule';
 import { GhoIcon } from '../../core/controls/ui/icon';
+import { GhoTab, GhoTabLabel, GhoTabs } from '../../core/controls/ui';
 
 @Component({
   standalone: true,
   selector: 'pharmacy',
-  imports: [GhoIcon, CommonModule, OrderDetails, RXSchedule],
+  imports: [GhoIcon, CommonModule, OrderDetails, RXSchedule, GhoTabs, GhoTab, GhoTabLabel],
   templateUrl: `./pharmacy.html`,
   styleUrls: ['./pharmacy.css'],
 })
+
 export class Pharmacy {
   private router = inject(Router);
   constructor(
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
-  ) {}
+  ) { }
   idx: number = 0;
   patientid: string = '0';
   srv = inject(GHOService);
@@ -45,8 +47,13 @@ export class Pharmacy {
     return `${month}/${day}/${year}`;
   }
 
+  // viewPharmacyDetails(row: any): void {
+  //   this.pharmacyOrderID = row.toString();
+  //   this.isPharmacyOrder = true;
+  // }
   viewPharmacyDetails(row: any): void {
     this.pharmacyOrderID = row.toString();
-    this.isPharmacyOrder = true;
+    this.idx = 1;
+    this.cdr.detectChanges();
   }
 }
