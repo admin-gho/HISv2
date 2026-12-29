@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, OnInit, input } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { EmergencyContact } from './emergency-contact.model';
 import { CommonModule } from '@angular/common';
@@ -12,7 +12,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 })
 export class EmergencyContactsComponent implements OnInit {
 
-  @Input() employeeId!: number;
+  readonly employeeId = input<number>();
 
   contacts: EmergencyContact[] = [];
 
@@ -87,11 +87,11 @@ export class EmergencyContactsComponent implements OnInit {
 
     // Serialize the whole array into one JSON string, saved to a single DB field
     const payload = {
-      employeeId: this.employeeId,
+      employeeId: this.employeeId(),
       emergencyContactsJson: JSON.stringify(this.contacts)
     };
 
-    this.http.post(`/api/employees/${this.employeeId}/emergency-contacts`, payload)
+    this.http.post(`/api/employees/${this.employeeId()}/emergency-contacts`, payload)
       .subscribe({
         next: () => {
           this.isSaving = false;

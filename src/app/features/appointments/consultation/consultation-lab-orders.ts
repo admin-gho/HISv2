@@ -3,11 +3,11 @@ import {
   Component,
   EventEmitter,
   inject,
-  Input,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -454,9 +454,9 @@ export class ConsultationLabOrders implements OnChanges, OnInit {
   utl = inject(GHOUtitity);
   tv: tags[] = [];
   res: ghoresult = new ghoresult();
-  @Input() aptid: string = '0';
-  @Input() handle: number = 0;
-  @Input() ordertype: string = '1';
+  readonly aptid = input<string>('0');
+  readonly handle = input<number>(0);
+  readonly ordertype = input<string>('1');
   @Output() actionclicked = new EventEmitter<[string | null, any]>();
   loading = false;
   labs: LabOrder[] = [];
@@ -469,8 +469,8 @@ export class ConsultationLabOrders implements OnChanges, OnInit {
   loadLabOrders(): void {
     this.loading = true;
     this.tv = [];
-    this.tv.push({ T: 'dk1', V: this.aptid });
-    this.tv.push({ T: 'c1', V: this.ordertype });
+    this.tv.push({ T: 'dk1', V: this.aptid() });
+    this.tv.push({ T: 'c1', V: this.ordertype() });
     this.tv.push({ T: 'c10', V: '5' });
     this.srv
       .getdata('dworder', this.tv)

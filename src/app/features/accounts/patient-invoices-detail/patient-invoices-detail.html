@@ -1,7 +1,7 @@
-<h3>{{invsrvs}}</h3>
+<h3>{{invsrvs()}}</h3>
 <table class="w100">
   <tr>
-    <td class="title">inv# {{ invid}}</td>
+    <td class="title">inv# {{ invid()}}</td>
     <td class="bold">{{ inv["InvDate"]}}</td>
     <td class="bold">Amount : {{ inv["Amount"]}}</td>
     @if(inv["Due"] <= 0 ) { <td class="right green bold"> Due : {{inv["Due"]}} </td>}
@@ -64,7 +64,7 @@
     </div>
 
     <div class="blade-content">
-        <payment [invoiceid]="invid"></payment>
+        <payment [invoiceid]="invid()"></payment>
     </div>
   </div>
 }

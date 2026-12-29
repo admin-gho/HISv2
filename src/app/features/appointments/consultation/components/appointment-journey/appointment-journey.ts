@@ -3,9 +3,9 @@ import {
   Component,
   ChangeDetectorRef,
   inject,
-  Input,
   OnChanges,
   SimpleChanges,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GHOService } from '../../../../../services/ghosrvs';
@@ -32,8 +32,8 @@ export interface JourneyStep {
 export class GHOAppointmentJourneyComponent implements OnChanges {
   private srv = inject(GHOService);
   private cdr = inject(ChangeDetectorRef);
-  @Input() appointmentId: any;
-  @Input() patientID: any;
+  readonly appointmentId = input<any>(undefined);
+  readonly patientID = input<any>(undefined);
   steps: JourneyStep[] = [];
   loading = false;
   res: ghoresult = new ghoresult();
@@ -41,8 +41,8 @@ export class GHOAppointmentJourneyComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (
       (changes['appointmentId'] || changes['patientID']) &&
-      this.appointmentId &&
-      this.patientID
+      this.appointmentId() &&
+      this.patientID()
     ) {
       this.loadAppointmentJourney();
     }
@@ -52,8 +52,8 @@ export class GHOAppointmentJourneyComponent implements OnChanges {
     this.loading = true;
     this.steps = [];
     const tv: tags[] = [
-      { T: 'dk1', V: this.appointmentId },
-      { T: 'dk2', V: this.patientID },
+      { T: 'dk1', V: this.appointmentId() },
+      { T: 'dk2', V: this.patientID() },
       { T: 'c10', V: '1' },
     ];
 

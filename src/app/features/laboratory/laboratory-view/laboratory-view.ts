@@ -4,11 +4,11 @@ import {
   Component,
   ElementRef,
   inject,
-  Input,
   OnChanges,
   OnDestroy,
   SimpleChanges,
   ViewChild,
+  input, model
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -46,7 +46,7 @@ export class LaboratoryView {
     throw new Error('Method not implemented.');
   }
   constructor(private cdr: ChangeDetectorRef) { }
-  @Input() labOrderID: string = "0";
+  readonly labOrderID = model<string>("0");
   @ViewChild('pdfFrame')
   pdfFrame?: ElementRef<HTMLIFrameElement>;
   patientid: string = '0';
@@ -55,7 +55,7 @@ export class LaboratoryView {
   displayedColumns = ['TestName', 'LabStatus', 'SampleNo',  'InHouse'];
 
   vieworderDetails(e: any) {
-    this.labOrderID = e
+    this.labOrderID.set(e)
     this.get();
   }
 
@@ -108,7 +108,7 @@ export class LaboratoryView {
     this.selectedTest = null;
     this.labStatus = 'Pending';
     this.tv = [
-      { T: 'dk1', V: this.labOrderID },
+      { T: 'dk1', V: this.labOrderID() },
       // { T: 'c1', V: '7' },
       { T: 'c10', V: '8' },
     ];

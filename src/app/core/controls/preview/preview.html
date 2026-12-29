@@ -1,14 +1,14 @@
 <section class="pv">
   <header class="pv-head">
-    <span class="pv-title">{{ title || 'Patient' }}</span>
+    <span class="pv-title">{{ title() || 'Patient' }}</span>
     <div class="pv-actions">
-      @if (refresh) {
+      @if (refresh()) {
         <button type="button" class="pv-icon" title="Refresh" aria-label="Refresh" [disabled]="loading" (click)="get()"><gho-icon>refresh</gho-icon></button>
       }
-      @if (add) {
+      @if (add()) {
         <button type="button" class="pv-btn soft"><gho-icon>add</gho-icon><span>Add</span></button>
       }
-      @if (edit && !isEdit) {
+      @if (edit() && !isEdit) {
         <button type="button" class="pv-btn light" (click)="isEdit = true"><gho-icon>edit</gho-icon><span>Edit</span></button>
       }
     </div>
@@ -16,7 +16,7 @@
 
   @if (isEdit) {
     <div class="pv-edit">
-      <gho-dw [key]="key" [tag]="tag" [title]="title" (closeedit)="closeedit()" (saveSuccess)="saved()" />
+      <gho-dw [key]="key()" [tag]="tag()" [title]="title()" (closeedit)="closeedit()" (saveSuccess)="saved()" />
     </div>
   } @else if (loading && ds.length === 0) {
     <div class="pv-grid">

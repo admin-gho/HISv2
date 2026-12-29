@@ -27,7 +27,7 @@
 }
 
 @if (showTelemedicine) {
-<app-telemedicine [appointmentId]="aptid" (callEnded)="onTelemedicineEnded()" (minimized)="onTelemedicineMinimized()">
+<app-telemedicine [appointmentId]="aptid()" (callEnded)="onTelemedicineEnded()" (minimized)="onTelemedicineMinimized()">
 </app-telemedicine>
 }
 
@@ -53,7 +53,7 @@
           AI Diagnosis
         </ng-template>
         <ng-template ghoTabContent>
-          <gho-ai-diagnosis-report [appointmentId]="aptid" [patientId]="patientid">
+          <gho-ai-diagnosis-report [appointmentId]="aptid()" [patientId]="patientid">
           </gho-ai-diagnosis-report>
         </ng-template>
       </gho-tab>
@@ -161,11 +161,11 @@
         </ng-template>
         <ng-template ghoTabContent>
           <div class="tab-content">
-            <consultation-lab-orders [aptid]="aptid" [handle]="labOrderHandle" (actionclicked)="laborderactions($event)"
+            <consultation-lab-orders [aptid]="aptid()" [handle]="labOrderHandle" (actionclicked)="laborderactions($event)"
               [ordertype]="'1'">
             </consultation-lab-orders>
 
-            <consultation-prescription-orders [aptid]="aptid" [handle]="prescriptionOrderHandle"
+            <consultation-prescription-orders [aptid]="aptid()" [handle]="prescriptionOrderHandle"
               (actionclicked)="prescriptionorderactions($event)"> </consultation-prescription-orders>
               <br>
             <div class="clinical-card">
@@ -348,11 +348,11 @@
 
 <div class="azure-blade-xl" [class.open]="islaborder">
   <div class="azure-header edit-header">
-    <span class="gho-label">Lab Order {{ aptid }} / {{ labOrderID }}</span>
+    <span class="gho-label">Lab Order {{ aptid() }} / {{ labOrderID }}</span>
     <gho-icon (click)="islaborder = false">close</gho-icon>
   </div>
   <div class="blade-content">
-    <lab-order [apptid]="aptid" [handle]="labOrderHandle" (close)="islaborder = false" [orderid]="labOrderID"
+    <lab-order [apptid]="aptid()" [handle]="labOrderHandle" (close)="islaborder = false" [orderid]="labOrderID"
       (saveSuccess)="onLabOrderSaveSuccess()" [showOrderTabs]="false"> </lab-order>
   </div>
 </div>
@@ -360,11 +360,11 @@
 @if (isprescription) {
 <div class="azure-blade-xl" [class.open]="isprescription">
   <div class="azure-header edit-header">
-    <span class="gho-label">Prescription Order {{ aptid }} / {{ prescriptionOrderID }}</span>
+    <span class="gho-label">Prescription Order {{ aptid() }} / {{ prescriptionOrderID }}</span>
     <gho-icon (click)="closePrescriptionSheet()">close</gho-icon>
   </div>
   <div class="blade-content">
-    <prescription-order [key]="aptid" (saveSuccess)="onPrescriptionSaveSuccess()"
+    <prescription-order [key]="aptid()" (saveSuccess)="onPrescriptionSaveSuccess()"
       (close)="closePrescriptionSheet()"></prescription-order>
   </div>
 </div>
@@ -376,18 +376,18 @@
     <gho-icon (click)="isAppointmentJourney = false"> close </gho-icon>
   </div>
   <div class="blade-content">
-    <gho-appointment-journey [appointmentId]="aptid" [patientID]="patientid"> </gho-appointment-journey>
+    <gho-appointment-journey [appointmentId]="aptid()" [patientID]="patientid"> </gho-appointment-journey>
   </div>
 </div>
 
-@if (isbooking && aptid != '0') {
+@if (isbooking && aptid() != '0') {
 <div class="azure-blade-xl" [class.open]="isbooking">
   <div class="azure-header edit-header">
     <span class="gho-label"> New Appointment </span>
     <gho-icon (click)="isbooking = false">close</gho-icon>
   </div>
   <div class="blade-content">
-    <appointment-booking [apptid]="aptid" [patientid]="patientid"> </appointment-booking>
+    <appointment-booking [apptid]="aptid()" [patientid]="patientid"> </appointment-booking>
   </div>
 </div>
 }
@@ -483,7 +483,7 @@
     <gho-icon (click)="isSummary = false">close</gho-icon>
   </div>
   <div class="blade-content">
-    <appointment-summary [appointmentID]="aptid"></appointment-summary>
+    <appointment-summary [appointmentID]="aptid()"></appointment-summary>
   </div>
 </div>
 }
@@ -552,5 +552,5 @@
 }
 
 @else {
-<doctor-consultations [aptid]="aptid"></doctor-consultations>
+<doctor-consultations [aptid]="aptid()"></doctor-consultations>
 }

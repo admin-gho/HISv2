@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { SafeResourceUrlPipe } from './safe-resource-url.pipe';
 
 @Component({
@@ -6,7 +6,7 @@ import { SafeResourceUrlPipe } from './safe-resource-url.pipe';
   standalone: true,
   imports: [SafeResourceUrlPipe],
   template: `
-    @for (u of frames; track u) {
+    @for (u of frames(); track u) {
       <iframe [src]="u | safeResourceUrl"
               style="width:100%; height:calc(100vh - 120px); border:0;"
               allow="clipboard-read; clipboard-write; microphone">
@@ -14,24 +14,11 @@ import { SafeResourceUrlPipe } from './safe-resource-url.pipe';
     }`
 })
 export class ScribeFrame {
-  protected baseUrlValue = 'https://scribe.ghoapps.com/';
-  private _aptid: string | null = null;
-  frames: string[] = [];
+  readonly aptid = input<string | number | null>(null);
+  readonly baseUrl = input('');
 
-  @Input() set aptid(v: string | number | null) {
-    this._aptid = v == null ? null : String(v).trim();
-    this.reload();
-  }
-  get aptid() { return this._aptid; }
-
-  @Input() set baseUrl(v: string) {
-    if (v) this.baseUrlValue = v;
-    this.reload();
-  }
-
-  reload(): void {
-    this.frames = this._aptid
-      ? [`${this.baseUrlValue}?id=${encodeURIComponent(this._aptid)}`]
-      : [];
-  }
+  readonly frames = computed(() => {
+    const id = this.aptid() == null ? '' : String(this.aptid()).trim();
+    return id ? [`${this.baseUrl() || 'https://scribe.ghoapps.com/'}?id=${encodeURIComponent(id)}`] : [];
+  });
 }

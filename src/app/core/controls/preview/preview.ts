@@ -3,11 +3,11 @@ import {
   Component,
   EventEmitter,
   inject,
-  Input,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
+  input
 } from '@angular/core';
 import { ghoresult, tags } from '../../../model/ghomodel';
 import { GHOService } from '../../../services/ghosrvs';
@@ -25,14 +25,14 @@ import { GHODataWindow } from "../datawindow/datawindow";
 })
 export class GHOPreView implements OnInit, OnChanges {
   constructor(private cdr: ChangeDetectorRef) {}
-  @Input() rows: any[] = [];
-  @Input() criteria: boolean = false;
-  @Input() title: string = '';
-  @Input() tag: string = '';
-  @Input() key: string = '0';
-  @Input() edit: boolean = false;
-  @Input() refresh: boolean = false;
-  @Input() add: boolean = false;
+  readonly rows = input<any[]>([]);
+  readonly criteria = input<boolean>(false);
+  readonly title = input<string>('');
+  readonly tag = input<string>('');
+  readonly key = input<string>('0');
+  readonly edit = input<boolean>(false);
+  readonly refresh = input<boolean>(false);
+  readonly add = input<boolean>(false);
   
   ds: any[] = [];
   srv = inject(GHOService);
@@ -54,7 +54,7 @@ export class GHOPreView implements OnInit, OnChanges {
     this.isEdit = false;
   }
   ngOnChanges(changes: SimpleChanges): void {
-    if (this.key=='0') return ;
+    if (this.key()=='0') return ;
     if (changes['key']) {
       if (changes['key'].currentValue != undefined && changes['key'].currentValue !== null) {
         if (changes['key'].currentValue != changes['key'].previousValue) {
@@ -74,10 +74,10 @@ export class GHOPreView implements OnInit, OnChanges {
   get() {
     this.loading = true;
     this.tv = [];
-    this.tv.push({ T: 'dk1', V: this.key });
+    this.tv.push({ T: 'dk1', V: this.key() });
     this.tv.push({ T: 'c8', V: "1" });
-    this.tv.push({ T: 'c9', V: this.tag });
-    if (this.criteria) {
+    this.tv.push({ T: 'c9', V: this.tag() });
+    if (this.criteria()) {
       this.tv.push({ T: 'c1', V: '1' });
     }
     this.tv.push({ T: 'c10', V: '1' });
@@ -87,7 +87,7 @@ export class GHOPreView implements OnInit, OnChanges {
         catchError((err) => {
           this.loading = false;
           this.cdr.detectChanges();
-          this.srv.openDialog(this.tag, 'e', this.res.Info);
+          this.srv.openDialog(this.tag(), 'e', this.res.Info);
           throw err;
         }),
       )
@@ -107,7 +107,7 @@ export class GHOPreView implements OnInit, OnChanges {
           this.cdr.detectChanges();
         } else {
           this.cdr.detectChanges();
-          this.srv.openDialog(this.tag, 'w', this.res.Info);
+          this.srv.openDialog(this.tag(), 'w', this.res.Info);
         }
       });
   }

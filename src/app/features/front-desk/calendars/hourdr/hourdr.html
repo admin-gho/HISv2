@@ -78,7 +78,7 @@
     <button type="button" class="gho-icon-btn" aria-label="Close" (click)="closenew()"><gho-icon>close</gho-icon></button>
   </div>
   <div class="blade-content">
-    <appointment-booking [drid]="doctorId.toString()"  (closeAppointment)="closenew()">
+    <appointment-booking [drid]="doctorId().toString()"  (closeAppointment)="closenew()">
     </appointment-booking>
   </div>
 </div>

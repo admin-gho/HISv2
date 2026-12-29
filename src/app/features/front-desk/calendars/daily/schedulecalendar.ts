@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnChanges, OnInit, SimpleChanges, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catchError, throwError } from 'rxjs';
 import { tags, ghoresult } from '../../../../model/ghomodel';
@@ -21,12 +21,12 @@ export class ScheduleCalendar implements OnChanges, OnInit {
   private router = inject(Router);
   srv = inject(GHOService);
   tv: tags[] = [];
-  @Input() drid: string = '0';
+  readonly drid = input<string>('0');
   res: ghoresult = new ghoresult();
-  @Input() selecteddate: string = ""
-  @Input() dayStart = '06:00 AM';
-  @Input() dayEnd = '11:30 PM';
-  @Input() stepMinutes = 0;
+  readonly selecteddate = input<string>("");
+  readonly dayStart = input('06:00 AM');
+  readonly dayEnd = input('11:30 PM');
+  readonly stepMinutes = input(0);
   loading = false;
   loadingmsg: string = "";
   slots: any[] = [];
@@ -46,7 +46,8 @@ export class ScheduleCalendar implements OnChanges, OnInit {
     }
   }
   get1() {
-    if (this.selecteddate == "") {
+    const selecteddate = this.selecteddate();
+    if (selecteddate == "") {
       this.slots = [];
       this.drs = [];
       this.drson = [];
@@ -56,13 +57,13 @@ export class ScheduleCalendar implements OnChanges, OnInit {
     //if ((this.selecteddate == this.datadate) && (this.stepMinutes ){
     // return;
     // }
-    this.datadate = this.selecteddate;
+    this.datadate = selecteddate;
     this.loading = true;
     this.slots = [];
 
     this.tv = [];
-    this.tv.push({ T: 'dk1', V: this.selecteddate });
-    this.tv.push({ T: 'dk2', V: this.stepMinutes.toString() });
+    this.tv.push({ T: 'dk1', V: selecteddate });
+    this.tv.push({ T: 'dk2', V: this.stepMinutes().toString() });
     this.tv.push({ T: 'c10', V: '2' });
     this.loadingmsg = "Loding schedule ..";
     this.srv

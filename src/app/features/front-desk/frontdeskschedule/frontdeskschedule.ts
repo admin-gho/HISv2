@@ -5,7 +5,6 @@ import {
   EventEmitter,
   inject,
   input,
-  Input,
   OnChanges,
   OnInit,
   Output,
@@ -36,7 +35,7 @@ export class FrontDeskSchedule implements OnInit, OnChanges {
   /** Why the last load failed; '' = it worked. */
   readonly loadError = signal('');
   @Output() rowclicked = new EventEmitter<any>();
-  @Input() date: Date = new Date();
+  readonly date = input<Date>(new Date());
   srv = inject(GHOService);
   private cdr = inject(ChangeDetectorRef);
   tv: tags[] = [];
@@ -95,8 +94,9 @@ export class FrontDeskSchedule implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['date']) {
-      console.log('Child received date:', this.date);
-      this.selectedDate.set(new Date(this.date));
+      const date = this.date();
+      console.log('Child received date:', date);
+      this.selectedDate.set(new Date(date));
       this.get();
     }
   }

@@ -1,10 +1,10 @@
 import {
-    ChangeDetectorRef,
-    Component,
-    inject,
-    Input,
-    OnChanges,
-    SimpleChanges
+  ChangeDetectorRef,
+  Component,
+  inject,
+  OnChanges,
+  SimpleChanges,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catchError, finalize, of } from 'rxjs';
@@ -95,7 +95,7 @@ interface PrescriptionOrder {
     styleUrl: './inpatient-discharge-summary.css'
 })
 export class InpatientDischargeSummary implements OnChanges {
-    @Input() admissionID: string = '0';
+    readonly admissionID = input<string>('0');
     private srv = inject(GHOService);
     private cdr = inject(ChangeDetectorRef);
     tv: { T: string; V: string }[] = [];
@@ -120,7 +120,7 @@ export class InpatientDischargeSummary implements OnChanges {
     }
 
     getDetails(): void {
-        const id = String(this.admissionID ?? '').trim();
+        const id = String(this.admissionID() ?? '').trim();
         if (!id || id === '0') {
             this.details = null;
             this.errorMessage = '';
@@ -202,7 +202,7 @@ export class InpatientDischargeSummary implements OnChanges {
     }
 
     getDischargeSummary(): void {
-        const id = String(this.admissionID ?? '').trim();
+        const id = String(this.admissionID() ?? '').trim();
         if (!id || id === '0') return;
         const tv = [
             { T: 'dk1', V: id },
@@ -246,7 +246,7 @@ export class InpatientDischargeSummary implements OnChanges {
     ];
 
     getLabOrders(): void {
-        const id = String(this.admissionID ?? '').trim();
+        const id = String(this.admissionID() ?? '').trim();
         if (!id || id === '0') {
             this.labs = [];
             return;
@@ -306,7 +306,7 @@ export class InpatientDischargeSummary implements OnChanges {
     }
 
     getPrescriptionOrders(): void {
-        const id = String(this.admissionID ?? '').trim();
+        const id = String(this.admissionID() ?? '').trim();
         if (!id || id === '0') {
             this.prescriptions = [];
             return;
@@ -399,7 +399,7 @@ export class InpatientDischargeSummary implements OnChanges {
                 );
                 heightLeft -= pageHeight;
             }
-            pdf.save(`discharge-summary-${this.admissionID}.pdf`);
+            pdf.save(`discharge-summary-${this.admissionID()}.pdf`);
         } catch (error) {
             console.error('PDF generation failed:', error);
         } finally {

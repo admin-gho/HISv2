@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import {
   Component,
-  Input,
   Output,
   EventEmitter,
   OnChanges,
@@ -10,6 +9,7 @@ import {
   inject,
   OnInit,
   viewChild,
+  input, model
 } from '@angular/core';
 
 import { GHOUtitity } from '../../../services/utilities';
@@ -34,10 +34,10 @@ import { GhoSpinner } from '../../../core/controls/ui/spinner';
 export class ApptBooking implements OnChanges, OnInit {
   private utl = inject(GHOUtitity);
   private cdr = inject(ChangeDetectorRef);
-  @Input() patientid: string = '0';
-  @Input() paxds: any = {};
-  @Input() apptid: string = '0';
-  @Input() drid: string = '0';
+  readonly patientid = model<string>('0');
+  readonly paxds = model<any>({});
+  readonly apptid = model<string>('0');
+  readonly drid = model<string>('0');
 
   @Output() edit = new EventEmitter<void>();
   @Output() add = new EventEmitter<void>();
@@ -58,7 +58,7 @@ export class ApptBooking implements OnChanges, OnInit {
   isSaving = false;
   patientoj = viewChild<GHODataWindow>('patientoj');
   patientPreviewUrl: string | null = null;
-  @Input() documentTypeId: string = '1';
+  readonly documentTypeId = input<string>('1');
   private loadedApptId = '';
 
   mode: 'choose' | 'new' | 'existing' = 'choose';
@@ -68,11 +68,11 @@ export class ApptBooking implements OnChanges, OnInit {
   searchDone = false;
 
   get hasPatient(): boolean {
-    return !!this.patientid && this.patientid !== '0';
+    return !!this.patientid() && this.patientid() !== '0';
   }
 
   get hasDoctor(): boolean {
-    return !!this.drid && this.drid !== '0';
+    return !!this.drid() && this.drid() !== '0';
   }
 
   private pick(obj: any, pattern: RegExp): string {
@@ -91,7 +91,7 @@ export class ApptBooking implements OnChanges, OnInit {
       d['Doctor'] ??
       d['Name'] ??
       d['name'] ??
-      (this.pick(this.paxds, /^doctor/i) ||
+      (this.pick(this.paxds(), /^doctor/i) ||
         this.slotinfo?.['n'] ||
         '')
     );
@@ -99,16 +99,16 @@ export class ApptBooking implements OnChanges, OnInit {
 
   get doctorSpecialty(): string {
     const d = this.dsdr ?? {};
-    return d['Specialty'] ?? d['Speciality'] ?? d['spec'] ?? this.pick(this.paxds, /special/i);
+    return d['Specialty'] ?? d['Speciality'] ?? d['spec'] ?? this.pick(this.paxds(), /special/i);
   }
 
   get doctorPhone(): string {
     const d = this.dsdr ?? {};
-    return d['dph'] ?? d['Phone'] ?? this.pick(this.paxds, /^(dph|doctorphone|drphone)/i);
+    return d['dph'] ?? d['Phone'] ?? this.pick(this.paxds(), /^(dph|doctorphone|drphone)/i);
   }
 
   get doctorImage(): string {
-    return this.dsdr?.['dimg'] || this.pick(this.paxds, /^dimg/i) || 'doctor-icon.png';
+    return this.dsdr?.['dimg'] || this.pick(this.paxds(), /^dimg/i) || 'doctor-icon.png';
   }
 
   chooseNew() {
@@ -167,11 +167,11 @@ export class ApptBooking implements OnChanges, OnInit {
   }
 
   selectPatient(p: any) {
-    this.patientid = p['ID'].toString();
+    this.patientid.set(p['ID'].toString());
     this.mode = 'choose';
     this.searchResults = [];
     this.searchText = '';
-    this.patdr(this.patientid, 'P');
+    this.patdr(this.patientid(), 'P');
     this.istimeslots = true;
     this.cdr.detectChanges();
   }
@@ -185,13 +185,13 @@ export class ApptBooking implements OnChanges, OnInit {
   }
 
   ngOnInit() {
-    if (this.apptid === '0') {
+    if (this.apptid() === '0') {
       if (this.hasPatient) {
-        this.patdr(this.patientid, 'P');
+        this.patdr(this.patientid(), 'P');
         this.istimeslots = !this.hasDoctor;
       }
       if (this.hasDoctor) {
-        this.patdr(this.drid, 'D');
+        this.patdr(this.drid(), 'D');
       }
     } else {
       this.getaptinfo();
@@ -208,17 +208,17 @@ export class ApptBooking implements OnChanges, OnInit {
       if (this.hasPatient) {
         this.ispatients = false;
         this.mode = 'choose';
-        this.patdr(this.patientid, 'P');
-      } else if (this.apptid === '0') {
+        this.patdr(this.patientid(), 'P');
+      } else if (this.apptid() === '0') {
         this.backToChoose();
       }
     }
 
-    if (changes['drid'] && this.apptid === '0' && this.hasDoctor) {
-      this.patdr(this.drid, 'D');
+    if (changes['drid'] && this.apptid() === '0' && this.hasDoctor) {
+      this.patdr(this.drid(), 'D');
     }
 
-    if (changes['apptid'] && this.apptid !== '0') {
+    if (changes['apptid'] && this.apptid() !== '0') {
       this.getaptinfo();
     }
   }
@@ -229,10 +229,10 @@ export class ApptBooking implements OnChanges, OnInit {
       console.error('Patient ID not found:', data);
       return;
     }
-    this.patientid = newPatientId.toString();
+    this.patientid.set(newPatientId.toString());
     this.ispatients = false;
     this.mode = 'choose';
-    this.patdr(this.patientid, 'P');
+    this.patdr(this.patientid(), 'P');
     this.istimeslots = true;
     this.cdr.detectChanges();
   }
@@ -261,7 +261,7 @@ export class ApptBooking implements OnChanges, OnInit {
         if (row) {
           if (ty === 'P') {
             this.dspat = row;
-          } else if (id === (this.drid ?? '').toString()) {
+          } else if (id === (this.drid() ?? '').toString()) {
             this.dsdr = row;
           }
         } else {
@@ -292,7 +292,7 @@ export class ApptBooking implements OnChanges, OnInit {
             ? list.find((x: any) => String(x['e']) === id)
             : null;
 
-          const stillSelected = id === (this.drid ?? '').toString();
+          const stillSelected = id === (this.drid() ?? '').toString();
           const empty = Object.keys(this.dsdr ?? {}).length === 0;
 
           if (doc && stillSelected && empty) {
@@ -312,16 +312,16 @@ export class ApptBooking implements OnChanges, OnInit {
   }
 
   getaptinfo(force: boolean = false) {
-    if (!this.apptid || this.apptid === '0') {
+    if (!this.apptid() || this.apptid() === '0') {
       return;
     }
 
-    if (!force && this.loadedApptId === this.apptid) {
+    if (!force && this.loadedApptId === this.apptid()) {
       return;
     }
-    this.loadedApptId = this.apptid;
+    this.loadedApptId = this.apptid();
     const tv: tags[] = [
-      { T: 'dk1', V: this.apptid },
+      { T: 'dk1', V: this.apptid() },
       { T: 'dk2', V: '3' },
       { T: 'c10', V: '10' },
     ];
@@ -348,21 +348,21 @@ export class ApptBooking implements OnChanges, OnInit {
 
         if (!appointment) {
           console.warn('Appointment data not found:', r);
-          this.paxds = {};
+          this.paxds.set({});
           this.dspat = {};
           this.dsdr = {};
-          this.patientid = '0';
-          this.drid = '0';
+          this.patientid.set('0');
+          this.drid.set('0');
           this.cdr.detectChanges();
           return;
         }
 
-        this.paxds = appointment;
+        this.paxds.set(appointment);
         this.slotinfo = null; 
         console.table(appointment);
 
-        this.patientid = appointment['i']?.toString() ?? '0';
-        this.drid = appointment['dr']?.toString() ?? '0';
+        this.patientid.set(appointment['i']?.toString() ?? '0');
+        this.drid.set(appointment['dr']?.toString() ?? '0');
 
         const dt = appointment['dt']?.toString();
         if (dt) {
@@ -372,11 +372,11 @@ export class ApptBooking implements OnChanges, OnInit {
         this.dspat = {};
         this.dsdr = {};
 
-        if (this.patientid !== '0') {
-          this.patdr(this.patientid, 'P');
+        if (this.patientid() !== '0') {
+          this.patdr(this.patientid(), 'P');
         }
-        if (this.drid !== '0') {
-          this.patdr(this.drid, 'D');
+        if (this.drid() !== '0') {
+          this.patdr(this.drid(), 'D');
         }
 
         this.cdr.detectChanges();
@@ -397,9 +397,9 @@ export class ApptBooking implements OnChanges, OnInit {
     this.isSaving = true;
 
     const tv: tags[] = [
-      { T: 'dk1', V: this.apptid },
+      { T: 'dk1', V: this.apptid() },
       { T: 'c1', V: this.slotinfo['d'] },
-      { T: 'c2', V: this.patientid },
+      { T: 'c2', V: this.patientid() },
       { T: 'c3', V: this.slotinfo['i'] },
       { T: 'c4', V: this.reason },
       { T: 'c5', V: this.notes },
@@ -424,8 +424,8 @@ export class ApptBooking implements OnChanges, OnInit {
           this.res = r;
 
           if (r.Status == 1) {
-            this.apptid = r.Data[0][0]['i'];
-            this.loadedApptId = this.apptid;
+            this.apptid.set(r.Data[0][0]['i']);
+            this.loadedApptId = this.apptid();
             this.slotinfo = null; 
             this.cdr.detectChanges();
             this.utl.snaksucess(r.Info);
@@ -447,7 +447,7 @@ export class ApptBooking implements OnChanges, OnInit {
   /** Common reasons offered as quick picks under "Reason for visit". */
   readonly reasonPicks = ['Fever', 'Cough / cold', 'Follow-up review', 'Lab results review', 'Pain', 'Prescription refill', 'Routine check-up'];
 
-  get isNew(): boolean { return !this.apptid || this.apptid === '0'; }
+  get isNew(): boolean { return !this.apptid() || this.apptid() === '0'; }
   /** True when apptdate is a real date (a slot id that does not parse is treated as no time yet). */
   get hasSlot(): boolean { return this.apptdate instanceof Date && !isNaN(this.apptdate.getTime()); }
   /** 1 patient → 2 doctor & time → 3 visit details. */
@@ -471,7 +471,7 @@ export class ApptBooking implements OnChanges, OnInit {
   /** New appointment only: pick a different patient. */
   changePatient() {
     if (!this.isNew) return;
-    this.patientid = '0';
+    this.patientid.set('0');
     this.dspat = {};
     this.patientPreviewUrl = null;
     this.backToChoose();
@@ -484,18 +484,18 @@ export class ApptBooking implements OnChanges, OnInit {
       return;
     }
 
-    this.drid = (this.slotinfo['d'] ?? '0').toString();
+    this.drid.set((this.slotinfo['d'] ?? '0').toString());
     this.apptdate = this.utl.parseCompactDateTime(this.slotinfo['i']);
     this.istimeslots = false;
 
     this.dsdr = this.slotinfo['n'] ? { Doctor: this.slotinfo['n'] } : {};
-    this.patdr(this.drid, 'D');
+    this.patdr(this.drid(), 'D');
 
     this.cdr.detectChanges();
   }
 
   get image() {
-    const data: any = this.paxds;
+    const data: any = this.paxds();
     if (data?.Img) {
       return data.Img;
     }

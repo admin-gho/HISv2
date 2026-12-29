@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Input, OnInit, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal, viewChild, input } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { GHODataWindow } from '../../../core/controls/datawindow/datawindow';
 import { FileUpload } from '../../../core/controls/file-upload/file-upload';
@@ -35,7 +35,7 @@ const TAG = 'tenantad';
 export class Advertisements implements OnInit {
   private utl = inject(GHOUtitity);
 
-  @Input() tenantId: string = '2';
+  readonly tenantId = input<string>('2');
 
   // ---------- list ----------
   readonly rows = signal<Row[]>([]);
@@ -121,7 +121,7 @@ export class Advertisements implements OnInit {
     this.loading.set(true);
     this.error.set('');
     try {
-      const obs = await this.utl.list(this.tenantId, TAG, '');
+      const obs = await this.utl.list(this.tenantId(), TAG, '');
       const r: any = await firstValueFrom(obs);
       this.rows.set(Array.isArray(r?.[0]) ? r[0] : []);
     } catch (err: any) {
@@ -138,7 +138,7 @@ export class Advertisements implements OnInit {
     const title = key === 'xx' ? 'Add Advertisement' : 'Edit Advertisement';
     this.activeEditTag.set(TAG);
     this.currentAdKey.set(key !== 'xx' ? key : null);
-    this.leaveedit()?.retrievedata(TAG, title, key, this.tenantId);
+    this.leaveedit()?.retrievedata(TAG, title, key, this.tenantId());
     this.edittitle.set(title);
     this.isLeave.set(true);
   }

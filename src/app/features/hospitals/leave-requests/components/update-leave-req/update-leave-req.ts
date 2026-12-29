@@ -1,13 +1,13 @@
 
 import {
-    ChangeDetectorRef,
-    Component,
-    EventEmitter,
-    inject,
-    Input,
-    OnChanges,
-    Output,
-    SimpleChanges,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  inject,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -41,7 +41,7 @@ export interface LeaveRequest {
 })
 export class UpdateLeaveReq implements OnChanges {
 
-    @Input() leaveRequest: LeaveRequest | null = null;
+    readonly leaveRequest = input<LeaveRequest | null>(null);
     @Output() updateSuccess = new EventEmitter<void>();
     private srv = inject(GHOService);
     private utl = inject(GHOUtitity);
@@ -54,20 +54,22 @@ export class UpdateLeaveReq implements OnChanges {
     });
 
     ngOnChanges(changes: SimpleChanges): void {
-        if (changes['leaveRequest'] && this.leaveRequest) {
+        const leaveRequest = this.leaveRequest();
+        if (changes['leaveRequest'] && leaveRequest) {
             this.leaveForm.patchValue({
-                status: this.leaveRequest.Status ?? 0,
-                approvalRemarks: this.leaveRequest.ApprovalRemarks ?? '',
+                status: leaveRequest.Status ?? 0,
+                approvalRemarks: leaveRequest.ApprovalRemarks ?? '',
             });
         }
     }
 
     updateLeaveRequest(): void {
-        if (!this.leaveRequest) {
+        const leaveRequest = this.leaveRequest();
+        if (!leaveRequest) {
             return;
         }
         const formValue = this.leaveForm.getRawValue();
-        const leaveRequestId = this.leaveRequest.ID;
+        const leaveRequestId = leaveRequest.ID;
         const status = formValue.status ?? 1;
         const approvalRemarks = formValue.approvalRemarks ?? '';
         this.tv = [];

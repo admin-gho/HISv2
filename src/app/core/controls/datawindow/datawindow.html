@@ -1,11 +1,11 @@
-<div class="dw" [class.crit]="criteria">
+<div class="dw" [class.crit]="criteria()">
   <div class="dw-grid">
-    @for (flds of ds; track flds['i']) {
+    @for (flds of ds(); track flds['i']) {
       <div class="dw-item" [class.wide]="flds['t'] == 1 && flds['s'] > 4" [class.bad]="tried && isMissing(flds)"
            [style.flexBasis]="basisFor(flds['s'])">
         <label class="dw-label">
           <span>{{ flds['n'] }}</span>
-          @if (flds['r'] == '1' && !criteria) { <span class="dw-req" title="Required">*</span> }
+          @if (flds['r'] == '1' && !criteria()) { <span class="dw-req" title="Required">*</span> }
         </label>
 
         @switch (flds['t']) {
@@ -17,7 +17,7 @@
               <prx-multiline [row]="flds" (itemchanged)="itemchanged($event)" />
             } @else {
               <input class="dw-input" type="text" autocomplete="off" [name]="flds['n']" [attr.aria-label]="flds['n']"
-                     [attr.aria-required]="flds['r'] == '1' && !criteria" [(ngModel)]="flds['v']" />
+                     [attr.aria-required]="flds['r'] == '1' && !criteria()" [(ngModel)]="flds['v']" />
             }
           }
           @case (2) {
@@ -34,7 +34,7 @@
             <prx-date [row]="flds" [v]="random" (itemchanged)="datechanged($event)" />
           }
           @case (13) {
-            <prx-date [row]="flds" [v]="random" [hidetime]="criteria" (itemchanged)="datechanged($event)" />
+            <prx-date [row]="flds" [v]="random" [hidetime]="criteria()" (itemchanged)="datechanged($event)" />
           }
           @default {
             <div class="dw-read">{{ flds['v'] }}</div>
@@ -46,17 +46,17 @@
     }
   </div>
 
-  @if (!criteria) {
+  @if (!criteria()) {
     <div class="dw-foot">
       @if (tried && missingCount > 0) {
         <span class="dw-note"><gho-icon>info</gho-icon> {{ missingCount }} required {{ missingCount === 1 ? 'field' : 'fields' }} empty</span>
       }
       <span class="dw-gap"></span>
-      @if (showcancel) {
+      @if (showcancel()) {
         <button type="button" class="dw-btn light" [disabled]="saving" (click)="close()">Cancel</button>
       }
       <button type="button" class="dw-btn primary" [disabled]="saving" (click)="save()">
-        @if (saving) { <gho-spinner [diameter]="16" /> Saving… } @else { <gho-icon>check</gho-icon> {{ savetext }} }
+        @if (saving) { <gho-spinner [diameter]="16" /> Saving… } @else { <gho-icon>check</gho-icon> {{ savetext() }} }
       </button>
     </div>
   }

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input, linkedSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GHODataTable } from '../../../core/controls/table/table';
 import { WorkSchedulesComponent } from '../work-schedules/work-schedules';
@@ -17,16 +17,18 @@ export interface EditRequest {
   templateUrl: './employee-side-tabs.html',
 })
 export class EmployeeSideTabs {
-  @Input() employeeId: string | null = null;
-  @Input() isDoctor: boolean = false;
+  readonly employeeId = input<string | null>(null);
+  readonly isDoctor = input<boolean>(false);
 
-  @Input() leavehandle: number = 0;
-  @Input() shifthandle: number = 0;
-  @Input() experiencehandle: number = 0;
-  @Input() educationhandle: number = 0;
-  @Input() specialityhandle: number = 0;
+  readonly leavehandle = input<number>(0);
+  readonly shifthandle = input<number>(0);
+  readonly experiencehandle = input<number>(0);
+  readonly educationhandle = input<number>(0);
+  readonly specialityhandle = input<number>(0);
 
-  @Input() sideTabIndex: number = 0;
+  readonly sideTabIndexInput = input<number>(0, { alias: 'sideTabIndex' });
+  /** Starts from the input; this component can change it. */
+  readonly sideTabIndex = linkedSignal(() => this.sideTabIndexInput());
   @Output() sideTabIndexChange = new EventEmitter<number>();
 
   @Output() edit = new EventEmitter<EditRequest>();
@@ -40,7 +42,7 @@ export class EmployeeSideTabs {
   }
 
   onIndexChange(index: number) {
-    this.sideTabIndex = index;
+    this.sideTabIndex.set(index);
     this.sideTabIndexChange.emit(index);
   }
 }

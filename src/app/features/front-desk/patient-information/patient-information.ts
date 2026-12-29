@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, inject, OnChanges, Output, SimpleChanges, viewChild, input, linkedSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { tags } from '../../../model/ghomodel';
 import { catchError, throwError } from 'rxjs';
@@ -36,7 +36,7 @@ export interface PatientData {
   styleUrl: './patient-information.scss',
 })
 export class PatientInformation implements OnChanges {
-  @Input() appointmentId: number | null = null;
+  readonly appointmentId = input<number | null>(null);
   @Output() patientChange = new EventEmitter<PatientData>();
   patientId: string | number | null = null;
   srv = inject(GHOService);
@@ -45,7 +45,7 @@ export class PatientInformation implements OnChanges {
   edittitle: string = '';
   editoj = viewChild<GHODataWindow>('editoj');
 
-  @Input() patient: PatientData = {
+  readonly patientInput = input<PatientData>({
     id: "pat-123",
     name: 'John Doe',
     status: 'Checked In',
@@ -59,24 +59,27 @@ export class PatientInformation implements OnChanges {
     address: '123 Main St, Houston, TX 77002',
     insurance: 'Blue Cross Blue Shield - PPO',
     emergencyContact: {
-      name: 'Jane Doe',
-      relation: 'Wife',
-      phone: '(281) 555-5678',
+        name: 'Jane Doe',
+        relation: 'Wife',
+        phone: '(281) 555-5678',
     },
     isVerified: true,
-  };
+}, { alias: 'patient' });
+  /** Starts from the input; this component can change it. */
+  readonly patient = linkedSignal(() => this.patientInput());
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['appointmentId'] && this.appointmentId) {
+    if (changes['appointmentId'] && this.appointmentId()) {
       this.loadPatientInfo();
     }
   }
 
   private loadPatientInfo(): void {
-    if (!this.appointmentId) return;
+    const appointmentId = this.appointmentId();
+    if (!appointmentId) return;
 
     const tv: tags[] = [
-      { T: 'dk1', V: this.appointmentId.toString() },
+      { T: 'dk1', V: appointmentId.toString() },
       { T: 'c10', V: '15' }
     ];
 
@@ -94,7 +97,7 @@ export class PatientInformation implements OnChanges {
 
           this.patientId = p.PatientID ?? p.ID;
 
-          this.patient = {
+          this.patient.set({
             id: p.ID,
             name: p.Patient,
             status: p.AppointmentStatus,
@@ -113,15 +116,15 @@ export class PatientInformation implements OnChanges {
               phone: ''
             },
             isVerified: true
-          };
-          this.patientChange.emit(this.patient);
+          });
+          this.patientChange.emit(this.patient());
           this.cdr.detectChanges();
         }
       });
   }
 
   onEdit(): void {
-    const key = (this.patientId ?? this.patient?.id ?? '0').toString();
+    const key = (this.patientId ?? this.patient()?.id ?? '0').toString();
     this.edittitle = 'Edit Patient Information';
     this.editoj()?.retrievedata('patient', this.edittitle, key, key);
     this.isEdit = true;

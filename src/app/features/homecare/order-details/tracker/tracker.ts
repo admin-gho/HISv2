@@ -1,6 +1,6 @@
 
 import { CommonModule } from '@angular/common';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Output, EventEmitter, input } from '@angular/core';
 import { tags } from '../../../../model/ghomodel';
 import { catchError, of } from 'rxjs';
 import { GHOService } from '../../../../services/ghosrvs';
@@ -22,9 +22,9 @@ export interface TrackingEvent {
   styleUrls: ['./tracker.scss']
 })
 export class Tracker {
-  @Input() events: TrackingEvent[] = [];
-  @Input() subtitle = 'Complete service activity';
-  @Input() requestId!: string;
+  readonly events = input<TrackingEvent[]>([]);
+  readonly subtitle = input('Complete service activity');
+  readonly requestId = input<string>();
 
   @Output() reassign = new EventEmitter<void>();
 
@@ -33,12 +33,12 @@ export class Tracker {
   constructor(private srv: GHOService) {}
 
   get eventsCountLabel(): string {
-    const count = this.events.length;
+    const count = this.events().length;
     return `${count} Event${count === 1 ? '' : 's'}`;
   }
 
   get canReassign(): boolean {
-    const lastEvent = this.events[this.events.length - 1];
+    const lastEvent = this.events()[this.events().length - 1];
     const action = lastEvent?.title?.toLowerCase() ?? '';
 
     return action.includes('provider rejected');
@@ -50,7 +50,7 @@ export class Tracker {
 
   onMarkAsCompleted(): void {
     const tv: tags[] = [
-      { T: 'dk1', V: this.requestId },
+      { T: 'dk1', V: this.requestId() },
       { T: 'c8', V: '13' },
       { T: 'c10', V: '2' }
     ];

@@ -1,7 +1,7 @@
 <div class="dt" [class.with-time]="showTime">
   <div #field class="dt-field" [class.open]="isOpen()"
        tabindex="0" role="button" aria-haspopup="dialog" [attr.aria-expanded]="isOpen()"
-       [attr.aria-label]="(row?.['n'] || 'Date') + (display ? ': ' + display : '')"
+       [attr.aria-label]="(row()?.['n'] || 'Date') + (display ? ': ' + display : '')"
        (click)="open()" (keydown.enter)="open()" (keydown.space)="$event.preventDefault(); open()" (keydown.arrowdown)="open()">
     <gho-icon class="dt-ic">{{ isBirth ? 'cake' : 'calendar_month' }}</gho-icon>
     <span class="dt-text" [class.ph]="!display">{{ display || (isBirth ? 'Date of birth' : 'Pick a date') }}</span>
@@ -31,7 +31,7 @@
 
 <gho-pop modal [anchor]="field" [(open)]="isOpen">
   @if (isOpen()) {
-  <div class="dt-panel" role="dialog" [attr.aria-label]="row?.['n'] || 'Choose date'">
+  <div class="dt-panel" role="dialog" [attr.aria-label]="row()?.['n'] || 'Choose date'">
     @if (isBirth) {
       <gho-dob [value]="selectedDate" (picked)="dateChanged($event)" />
     } @else {

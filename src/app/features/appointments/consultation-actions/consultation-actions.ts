@@ -3,13 +3,13 @@ import {
   Component,
   EventEmitter,
   inject,
-  Input,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
   signal,
-  viewChild
+  viewChild,
+  input
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -73,13 +73,13 @@ export class ConsultationActions implements OnChanges, OnInit {
   apttime = '';
   ins: any[] = [];
   con: any[] = [];
-  @Input() pathandle: any = 0;
-  @Input() patid: string = '0';
-  @Input() aptid: string = "0";
-  @Input() drid: string = "0";
-  @Input() patname: string = "<< invalid patient >>";
-  @Input() admissionid: string = "0";
-  @Input() isInpatient: boolean = false;
+  readonly pathandle = input<any>(0);
+  readonly patid = input<string>('0');
+  readonly aptid = input<string>("0");
+  readonly drid = input<string>("0");
+  readonly patname = input<string>("<< invalid patient >>");
+  readonly admissionid = input<string>("0");
+  readonly isInpatient = input<boolean>(false);
   @Output() quickactions = new EventEmitter<string>();
   @Output() messagePatientEvent = new EventEmitter<void>();
 
@@ -123,7 +123,7 @@ export class ConsultationActions implements OnChanges, OnInit {
   isRadiologyBooking: boolean = false;
 
   get pataltString(): string {
-    return String(this.patid ?? '');
+    return String(this.patid() ?? '');
   }
 
   get bookingPatientId(): string {
@@ -132,7 +132,7 @@ export class ConsultationActions implements OnChanges, OnInit {
       this.pat?.['Patient ID'] ??
       this.pat?.['PatientID'] ??
       this.pat?.['Patient Id'] ??
-      this.patid ??
+      this.patid() ??
       '0'
     );
   }
@@ -184,7 +184,7 @@ export class ConsultationActions implements OnChanges, OnInit {
 
   async completeAppointmentAPI(): Promise<boolean> {
     this.tv = [
-      { T: 'dk1', V: this.aptid },
+      { T: 'dk1', V: this.aptid() },
       { T: 'c10', V: '14' }
     ];
     try {
@@ -220,7 +220,7 @@ export class ConsultationActions implements OnChanges, OnInit {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['patid']) {
-      const id = String(this.patid ?? '').trim();
+      const id = String(this.patid() ?? '').trim();
       if (id && id !== '0') {
         //this.getp();
         this.cdr.detectChanges();
@@ -233,7 +233,7 @@ export class ConsultationActions implements OnChanges, OnInit {
       }
     }
 
-    if (changes['pathandle'] && this.pathandle) {
+    if (changes['pathandle'] && this.pathandle()) {
       this.cdr.detectChanges();
     }
   }
@@ -244,14 +244,16 @@ export class ConsultationActions implements OnChanges, OnInit {
     this.con = [];
     this.ins = [];
     this.aptinfo = [];
-    if ((this.patid == undefined || this.patid == null || this.patid == "" || this.patid == "0") &&
-      (this.aptid == undefined || this.aptid == null || this.aptid == "" || this.aptid == "0")) {
+    const patid = this.patid();
+    const aptid = this.aptid();
+    if ((patid == undefined || patid == null || patid == "" || patid == "0") &&
+      (aptid == undefined || aptid == null || aptid == "" || aptid == "0")) {
       this.cdr.detectChanges();
       return;
     }
     this.tv = [
-      { T: 'dk1', V: this.patid },
-      { T: 'dk2', V: this.aptid },
+      { T: 'dk1', V: patid },
+      { T: 'dk2', V: aptid },
       { T: 'c10', V: '19' },
       { T: 'c2', V: '1' }
     ];
@@ -264,7 +266,7 @@ export class ConsultationActions implements OnChanges, OnInit {
           this.ins = r.Data[2] ?? [];
           this.aptinfo = r.Data[3][0];
           this.image = this.pat?.['Img'] ?? null;
-          if (this.aptid.length > 2 || this.admissionid != '0') {
+          if (this.aptid().length > 2 || this.admissionid() != '0') {
           }
           else {
           }
@@ -289,7 +291,7 @@ export class ConsultationActions implements OnChanges, OnInit {
   editProfile(): void {
     const id = String(
       this.pat?.['ID'] ??
-      this.patid ??
+      this.patid() ??
       '0'
     );
     this.openSheet(
@@ -348,7 +350,7 @@ export class ConsultationActions implements OnChanges, OnInit {
   ): void {
     const patientId = String(
       this.pat?.['ID'] ??
-      this.patid ??
+      this.patid() ??
       '0'
     );
     this.edittitle = title;
@@ -448,7 +450,8 @@ export class ConsultationActions implements OnChanges, OnInit {
   }
 
   openDischargeProposal(): void {
-    if (!this.admissionid || this.admissionid === '0') {
+    const admissionid = this.admissionid();
+    if (!admissionid || admissionid === '0') {
       this.srv.openDialog('Discharge', 'w', 'Invalid admission ID');
       return;
     }

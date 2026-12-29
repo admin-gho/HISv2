@@ -1,9 +1,9 @@
 import {
-    Component,
-    Input,
-    OnInit,
-    inject,
-    ChangeDetectorRef
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectorRef,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GHOService } from '../../../services/ghosrvs';
@@ -21,9 +21,9 @@ import { GhoIcon } from '../../../core/controls/ui/icon';
 })
 export class PrintLabResult implements OnInit {
 
-    @Input() patientid: string | number | null = null;
-    @Input() orderid: string = '0';
-    @Input() labReportInfo: any = {};
+    readonly patientid = input<string | number | null>(null);
+    readonly orderid = input<string>('0');
+    readonly labReportInfo = input<any>({});
 
     srv = inject(GHOService);
     utl = inject(GHOUtitity);
@@ -54,7 +54,8 @@ export class PrintLabResult implements OnInit {
 
     getLabReport(): void {
         this.tv = [];
-        if (!this.orderid || this.orderid === '0') {
+        const orderid = this.orderid();
+        if (!orderid || orderid === '0') {
             this.isLoading = false;
             this.cdr.detectChanges();
             return;
@@ -65,7 +66,7 @@ export class PrintLabResult implements OnInit {
 
         this.tv.push({
             T: 'dk1',
-            V: this.orderid
+            V: orderid
         });
 
         this.tv.push({
@@ -111,7 +112,7 @@ export class PrintLabResult implements OnInit {
                             Patient: report.Patient || '',
                             Doctor: report.Doctor || '',
                             CreatedAt: report.CreatedAt || '',
-                            LabOrderID: report.ID || this.orderid,
+                            LabOrderID: report.ID || this.orderid(),
                             Age: report.Age || '',
                             Gender: report.Gender || '',
                             PatientPhone: report.PatientPhone || '',

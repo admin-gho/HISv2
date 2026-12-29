@@ -1,4 +1,4 @@
-import { Component, Input, SimpleChanges } from '@angular/core';
+import { Component, SimpleChanges, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
  // Import MatFormFieldModule
 import { PatientData } from '../patient-information/patient-information';
@@ -24,8 +24,8 @@ export interface AppointmentData {
   styleUrl: './appointment-details.scss',
 })
 export class AppointmentDetails {
-  @Input() appointment: any = null;
-  @Input() patient: PatientData | null = null;
+  readonly appointment = input<any>(null);
+  readonly patient = input<PatientData | null>(null);
 
   isbooking: boolean = false;
 

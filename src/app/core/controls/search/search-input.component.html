@@ -1,6 +1,6 @@
 <div #box class="si" [class.open]="isOpen()">
   <gho-icon class="si-ic">person_search</gho-icon>
-  <input name="__psearch" class="si-input" type="search" autocomplete="off" [placeholder]="placeholder"
+  <input name="__psearch" class="si-input" type="search" autocomplete="off" [placeholder]="placeholder()"
          aria-label="Search patients" [(ngModel)]="value" (keydown)="onKey($event)" />
   @if (value) {
     <button type="button" class="si-x" aria-label="Clear search" title="Clear" (click)="clearSearch()"><gho-icon>close</gho-icon></button>

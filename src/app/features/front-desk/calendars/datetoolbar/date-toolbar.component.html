@@ -14,7 +14,7 @@
       &#8250;
     </button>
 
-    <gho-date-pop [anchor]="dateLabel" [(open)]="calOpen" [value]="selectedDate" (picked)="onDatePicked($event)" />
+    <gho-date-pop [anchor]="dateLabel" [(open)]="calOpen" [value]="selectedDate()" (picked)="onDatePicked($event)" />
   </div>
 
   <!-- View buttons (single-select, highlighted when active) -->
@@ -23,7 +23,7 @@
       <button
         type="button"
         class="view-btn"
-        [class.view-btn--active]="selectedView === opt.key"
+        [class.view-btn--active]="selectedView() === opt.key"
         (click)="onViewSelect(opt.key)"
       >
         <gho-icon>{{ opt.icon }}</gho-icon>
@@ -33,7 +33,7 @@
   </div>
 
   <!-- Interval radio group — only meaningful in Daily view -->
-  @if (selectedView === 'daily') {
+  @if (selectedView() === 'daily') {
     <fieldset class="group group--right">
       <legend>Interval</legend>
       @for (opt of intervalOptions; track opt) {
@@ -42,7 +42,7 @@
             type="radio"
             name="interval"
             [value]="opt"
-            [checked]="intervalMinutes === opt"
+            [checked]="intervalMinutes() === opt"
             (change)="onIntervalChange(opt)"
           />
           {{ opt }} min

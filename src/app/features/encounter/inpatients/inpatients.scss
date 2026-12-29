@@ -173,3 +173,12 @@
   ::ng-deep .ip-cal-panel { flex-direction: column; }
   ::ng-deep .ip-cal-quick { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid #eef0f3; .ip-cal-quick-title { display: none; } }
 }
+.ip-add {
+  all: unset; box-sizing: border-box; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px 0 12px;
+  border-radius: 999px; background: #11756b; color: #fff;
+  font-size: 13px; font-weight: 650; white-space: nowrap;
+  gho-icon { font-size: 18px; width: 18px; height: 18px; }
+  &:hover { background: #0d5f57; }
+  &:focus-visible { outline: 2px solid #11756b; outline-offset: 2px; }
+}

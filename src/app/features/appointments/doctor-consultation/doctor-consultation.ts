@@ -2,13 +2,13 @@ import {
   ChangeDetectorRef,
   Component,
   inject,
-  Input,
   OnChanges,
   OnInit,
   SimpleChanges,
   TemplateRef,
   ViewChild,
   viewChild,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -93,7 +93,7 @@ export class DoctorConsultations implements OnInit, OnChanges {
   selectedIndex = 0;
   consultationKey = '0';
   patientid: string = '0';
-  @Input() aptid: string = '0';
+  readonly aptid = input<string>('0');
   loading: boolean = false;
   labOrderHandle: number = 0;
   visitkey: string = '0';
@@ -185,7 +185,7 @@ export class DoctorConsultations implements OnInit, OnChanges {
   async loadData() {
     try {
       this.loading = true;
-      const obs = await this.utl.view(this.aptid, 'visits', '1');
+      const obs = await this.utl.view(this.aptid(), 'visits', '1');
       obs.subscribe({
         next: (res: any) => {
           const data = res?.[0]?.[0];
@@ -317,7 +317,7 @@ export class DoctorConsultations implements OnInit, OnChanges {
 
   savenote() {
     this.tv = [];
-    this.tv.push({ T: 'dk1', V: this.aptid });
+    this.tv.push({ T: 'dk1', V: this.aptid() });
     this.tv.push({ T: 'dk2', V: '9' });
     this.tv.push({ T: 'c1', V: this.currentnote });
     this.tv.push({ T: 'c2', V: this.notes[this.currentnote] });
@@ -474,7 +474,7 @@ export class DoctorConsultations implements OnInit, OnChanges {
 
   getLabOrderList() {
     this.tv = [];
-    this.tv.push({ T: 'dk1', V: this.aptid });
+    this.tv.push({ T: 'dk1', V: this.aptid() });
     this.tv.push({ T: 'c2', V: '5' });
     this.tv.push({ T: 'c10', V: '17' });
     this.srv
@@ -560,7 +560,7 @@ export class DoctorConsultations implements OnInit, OnChanges {
 
   async completeAppointmentAPI(): Promise<boolean> {
     this.tv = [
-      { T: 'dk1', V: this.aptid },
+      { T: 'dk1', V: this.aptid() },
       { T: 'c10', V: '14' }
     ];
 

@@ -1,11 +1,11 @@
 import {
   Component,
-  Input,
   inject,
   ChangeDetectorRef,
   OnChanges,
   SimpleChanges,
-  viewChild
+  viewChild,
+  input
 } from '@angular/core';
 
 import { GHODataWindow } from '../../../core/controls/datawindow/datawindow';
@@ -30,9 +30,9 @@ import { GhoLoadError } from '../../../core/controls/ui/load-error';
 })
 export class TenantDetails implements OnChanges {
 
-  @Input() tenantId: string = '';
+  readonly tenantId = input<string>('');
   /** Doctors section under the form (off on the single-tenant settings page). */
-  @Input() showDoctors: boolean = true;
+  readonly showDoctors = input<boolean>(true);
   readonly maxBanners = 3;
 
   srv = inject(GHOService);
@@ -54,7 +54,7 @@ export class TenantDetails implements OnChanges {
   editoj = viewChild<GHODataWindow>('editoj');
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['tenantId'] && this.tenantId) {
+    if (changes['tenantId'] && this.tenantId()) {
       this.tenantData = {};
       this.selectedTenantAltId = '';
       this.loadTenantData();
@@ -69,18 +69,19 @@ export class TenantDetails implements OnChanges {
   loadError = '';
 
   loadTenantData(): void {
-    if (!this.tenantId) return;
-    const id = this.tenantId;
+    const tenantId = this.tenantId();
+    if (!tenantId) return;
+    const id = tenantId;
     this.loadError = '';
 
     this.tv = [
-      { T: 'dk1', V: this.tenantId },
+      { T: 'dk1', V: tenantId },
       { T: 'c10', V: '11' }
     ];
 
     this.srv.getdata('Tenants', this.tv).pipe(
       catchError((err) => {
-        if (id === this.tenantId) this.loadError = 'Check the connection and try again.';
+        if (id === this.tenantId()) this.loadError = 'Check the connection and try again.';
         this.cdr.markForCheck();
         this.srv.openDialog(
           'Tenant',
@@ -90,7 +91,7 @@ export class TenantDetails implements OnChanges {
         return throwError(() => err);
       })
     ).subscribe((r: any) => {
-      if (id !== this.tenantId) return;          // another hospital was opened meanwhile
+      if (id !== this.tenantId()) return;          // another hospital was opened meanwhile
       if (r?.Status !== 1) this.loadError = r?.Info || 'The server did not return this hospital.';
       if (r?.Status === 1 && r?.Data?.[0]?.[0]) {
         const tenant = r.Data[0][0];
@@ -217,7 +218,7 @@ export class TenantDetails implements OnChanges {
     documentTypeId: string
   ): Promise<void> {
 
-    if (!this.tenantId) {
+    if (!this.tenantId()) {
       this.srv.openDialog('File Upload', 'w', 'Tenant ID is missing.');
       return;
     }
@@ -239,7 +240,7 @@ export class TenantDetails implements OnChanges {
 
     try {
       const success = await this.fileUpload.upload(
-        this.tenantId,
+        this.tenantId(),
         file,
         documentTypeId
       );

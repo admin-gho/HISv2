@@ -2,13 +2,13 @@ import {
   ChangeDetectorRef,
   Component,
   EventEmitter,
-  Input,
   OnChanges,
   Output,
   SimpleChanges,
   ElementRef,
   ViewChild,
   inject,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -32,9 +32,9 @@ export class AppointmentNotes implements OnChanges {
   tv: tags[] = [];
   res: ghoresult = new ghoresult();
 
-  @Input() ds: Record<string, any> = {};
-  @Input() handle = 0;
-  @Input() saveSuccessHandle = 0;
+  readonly ds = input<Record<string, any>>({});
+  readonly handle = input(0);
+  readonly saveSuccessHandle = input(0);
   @Output() openedit = new EventEmitter<{ note: string; value: string }>();
   @ViewChild('noteTextarea') noteTextarea?: ElementRef<HTMLTextAreaElement>;
 
@@ -57,7 +57,7 @@ export class AppointmentNotes implements OnChanges {
 
   edit(note: string): void {
     this.editingNote = note;
-    this.originalNote = this.ds?.[note] ?? '';
+    this.originalNote = this.ds()?.[note] ?? '';
     this.editdata = this.originalNote;
 
     this.cdr.detectChanges();

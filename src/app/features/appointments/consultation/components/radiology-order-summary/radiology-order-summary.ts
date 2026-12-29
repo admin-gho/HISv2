@@ -1,9 +1,9 @@
 import {
-    Component,
-    Input,
-    ChangeDetectorRef,
-    inject,
-    OnInit
+  Component,
+  ChangeDetectorRef,
+  inject,
+  OnInit,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import html2canvas from 'html2canvas';
@@ -28,8 +28,8 @@ export class RadiologyOrderSummary implements OnInit {
     utl = inject(GHOUtitity);
     tv: tags[] = [];
     res: ghoresult = new ghoresult();
-    @Input() appointmentID!: any;
-    @Input() orderid: string = "0";
+    readonly appointmentID = input<any>();
+    readonly orderid = input<string>("0");
     isPdfLoading = false;
     ord: [] = [];
     orddtl: any[] = [];
@@ -41,7 +41,7 @@ export class RadiologyOrderSummary implements OnInit {
     
     get() {
         this.tv = [];
-        this.tv.push({ T: 'dk1', V: this.orderid });
+        this.tv.push({ T: 'dk1', V: this.orderid() });
         this.tv.push({ T: 'c10', V: '30' });
         this.srv
             .getdata('dworder', this.tv)

@@ -3,11 +3,11 @@ import {
   Component,
   ElementRef,
   inject,
-  Input,
   OnChanges,
   OnDestroy,
   SimpleChanges,
   ViewChild,
+  input, model
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -40,7 +40,7 @@ import { GhoTabs, GhoTab } from '../../../core/controls/ui/tabs';
 export class LaboratoryOrderDetails implements OnChanges, OnDestroy {
   constructor(private cdr: ChangeDetectorRef) { }
 
-  @Input() labOrderID!: string;
+  readonly labOrderID = model<string>();
 
   @ViewChild('pdfFrame')
   pdfFrame?: ElementRef<HTMLIFrameElement>;
@@ -110,10 +110,10 @@ export class LaboratoryOrderDetails implements OnChanges, OnDestroy {
       currentValue !== '' &&
       String(currentValue) !== '0'
     ) {
-      this.labOrderID = String(currentValue);
+      this.labOrderID.set(String(currentValue));
       this.get();
     } else {
-      this.labOrderID = '0';
+      this.labOrderID.set('0');
       this.isLoading = false;
     }
 
@@ -366,7 +366,7 @@ export class LaboratoryOrderDetails implements OnChanges, OnDestroy {
 
   createBill(): void {
     this.tv = [
-      { T: 'dk1', V: this.labOrderID },
+      { T: 'dk1', V: this.labOrderID() },
       { T: 'c10', V: '5' },
     ];
 
@@ -479,7 +479,7 @@ export class LaboratoryOrderDetails implements OnChanges, OnDestroy {
     this.clearPdf();
     this.labStatus = 'Pending';
     this.tv = [
-      { T: 'dk1', V: this.labOrderID },
+      { T: 'dk1', V: this.labOrderID() },
       { T: 'c10', V: '8' },
     ];
 

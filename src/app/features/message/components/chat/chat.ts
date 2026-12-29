@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GhoIcon } from '../../../../core/controls/ui/icon';
@@ -11,7 +11,7 @@ import { GhoIcon } from '../../../../core/controls/ui/icon';
   styleUrl: './chat.css'
 })
 export class ChatComponent {
-  @Input() message: any = null;
+  readonly message = input<any>(null);
 
   @Output() close = new EventEmitter<void>();
 

@@ -1,4 +1,4 @@
-
+<!-- 
 <div class="main">
   <rx-schedule  (rowclicked)="viewPharmacyDetails($event)"> </rx-schedule>
 @if (isPharmacyOrder) {
@@ -12,4 +12,15 @@
   </div>
 </div>
 }
+</div> -->
+
+<div class="page">
+  <gho-tabs class="azure-tabsx" [(selectedIndex)]="idx">
+    <gho-tab label="Orders">
+      <rx-schedule (rowclicked)="viewPharmacyDetails($event)"> </rx-schedule>
+    </gho-tab>
+    <gho-tab label="Detail" [disabled]="pharmacyOrderID=='0'">
+      <pharmacy-order-details [pharmacyOrderID]="pharmacyOrderID"></pharmacy-order-details>
+    </gho-tab>
+  </gho-tabs>
 </div>

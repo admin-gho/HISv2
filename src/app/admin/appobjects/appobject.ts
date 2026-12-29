@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, inject, Input, OnInit, Output, SimpleChanges, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, inject, OnInit, Output, SimpleChanges, signal, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catchError } from 'rxjs';
 import { tags, ghoresult } from '../../model/ghomodel';
@@ -14,7 +14,7 @@ import { GhoGrid } from '../../core/controls/ui/grid';
 export class AppObject implements OnInit {
   constructor(private cdr: ChangeDetectorRef) { }
   srv = inject(GHOService);
-  @Input() key: string = '0';
+  readonly key = input<string>('0');
   obj: Object[] = [];
   objrow: [] = [];
 
@@ -162,7 +162,7 @@ export class AppObject implements OnInit {
   getobj() {
     this.tv = [];
     this.rows.set([]);
-    this.tv.push({ T: 'dk1', V: this.key });
+    this.tv.push({ T: 'dk1', V: this.key() });
     this.tv.push({ T: 'c10', V: '4' });
     this.srv
       .getdata('prxadmin', this.tv)
@@ -192,7 +192,7 @@ export class AppObject implements OnInit {
   createobj() {
     this.tv = [];
     this.rows.set([]);
-    this.tv.push({ T: 'dk1', V: this.key });
+    this.tv.push({ T: 'dk1', V: this.key() });
     this.tv.push({ T: 'c10', V: '20' });
     this.srv
       .getdata('prxadmin', this.tv)
@@ -264,7 +264,7 @@ export class AppObject implements OnInit {
 
   refreshDbobj() {
     this.tv = [];
-    this.tv.push({ T: 'dk1', V: this.key });
+    this.tv.push({ T: 'dk1', V: this.key() });
     this.tv.push({ T: 'c11', V: '8' });
     this.srv
       .getdata('prxadmin', this.tv)

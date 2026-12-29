@@ -8,14 +8,14 @@
   <section class="panel">
     @if (loadingList) { <p>Loading invoices...</p> }
     @else {
-    <gho-table (clear)="clear()" [ds]="invoices" [rowonclick]="true" [hidepagesize]="true" [perpagecount]="15"
+    <gho-table (clear)="clear()" [ds]="invoices()" [rowonclick]="true" [hidepagesize]="true" [perpagecount]="15"
       [dataoninit]="false" (rowclicked)="openInvoice($event)">
     </gho-table>
     }
   </section>
 
   <section class="panel details">
-    <patient-invoices-dtl   [invsrvs]="invdesc" [pat]="pat"  [invid]="invoiceNumber"></patient-invoices-dtl>
+    <patient-invoices-dtl   [invsrvs]="invdesc" [pat]="pat()"  [invid]="invoiceNumber"></patient-invoices-dtl>
   </section>
 </div>
 

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
+import { Component, Output, EventEmitter, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GHOService } from '../../../services/ghosrvs';
 import { FormsModule } from '@angular/forms';
@@ -15,15 +15,15 @@ import { GhoIcon } from '../../../core/controls/ui/icon';
 export class EmployeeDetails {
   private srv = inject(GHOService);
 
-  @Input() employeeId: string | null = null;
-  @Input() tenantId: string = '0';
-  @Input() employeeData: any = null;
-  @Input() showAddButton: boolean = true;
-  @Input() showCameraIcon: boolean = true;
-  @Input() showKeyButton: boolean = true;
-  @Input() documentTypeId: string = '57';
-  @Input() signatureDocumentTypeId: string = '58';
-  @Input() isMulti: boolean = false;
+  readonly employeeId = input<string | null>(null);
+  readonly tenantId = input<string>('0');
+  readonly employeeData = input<any>(null);
+  readonly showAddButton = input<boolean>(true);
+  readonly showCameraIcon = input<boolean>(true);
+  readonly showKeyButton = input<boolean>(true);
+  readonly documentTypeId = input<string>('57');
+  readonly signatureDocumentTypeId = input<string>('58');
+  readonly isMulti = input<boolean>(false);
 
   @Output() addRequested = new EventEmitter<void>();
   @Output() editRequested = new EventEmitter<string>();
@@ -38,7 +38,7 @@ export class EmployeeDetails {
   };
 
   get employee(): any {
-    return this.employeeData ?? {};
+    return this.employeeData() ?? {};
 
   }
 
@@ -57,8 +57,9 @@ export class EmployeeDetails {
   }
 
   onEdit(): void {
-    if (this.employeeId) {
-      this.editRequested.emit(this.employeeId);
+    const employeeId = this.employeeId();
+    if (employeeId) {
+      this.editRequested.emit(employeeId);
     }
   }
 
@@ -77,13 +78,14 @@ export class EmployeeDetails {
       return;
     }
 
-    if (!this.employeeId) {
+    const employeeId = this.employeeId();
+    if (!employeeId) {
       this.srv.openDialog('Password', 'w', 'Employee ID missing');
       return;
     }
 
     this.tv = [
-      { T: 'dk1', V: this.employeeId },
+      { T: 'dk1', V: employeeId },
       { T: 'c1', V: this.password.new },
       { T: 'c10', V: '11' }
     ];

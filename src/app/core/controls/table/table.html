@@ -1,25 +1,25 @@
 <div class="gt">
-  @if (criteriads.length > 0) {
+  @if (criteriads().length > 0) {
     <section class="gt-crit" aria-label="Search criteria">
-      <gho-dw [tag]="tag" #criteria [criteria]="true" [ds]="criteriads" [handle]="handle" />
+      <gho-dw [tag]="tag()" #criteria [criteria]="true" [ds]="criteriads()" [handle]="handle()" />
       <div class="gt-crit-actions">
         <button type="button" class="gt-btn primary" (click)="search()"><gho-icon>search</gho-icon><span>Search</span></button>
         <button type="button" class="gt-btn light" (click)="refresh()"><gho-icon>restart_alt</gho-icon><span>Clear</span></button>
         <span class="gt-gap"></span>
-        <button type="button" class="gt-btn soft" (click)="addnewrecord()"><gho-icon>add</gho-icon><span>Add {{ title }}</span></button>
+        <button type="button" class="gt-btn soft" (click)="addnewrecord()"><gho-icon>add</gho-icon><span>Add {{ title() }}</span></button>
       </div>
     </section>
   }
 
-  @if (!hideactions && showtitle) {
+  @if (!hideactions() && showtitle()) {
     <header class="gt-head">
       <div class="gt-title">
-        <span class="gt-name">{{ title }}</span>
+        <span class="gt-name">{{ title() }}</span>
         @if (dataSource.data.length > 0) {
           <span class="gt-count">{{ filtering ? dataSource.filteredData.length + ' of ' : '' }}{{ dataSource.data.length }}</span>
         }
       </div>
-      @if (ds.length > 10) {
+      @if (ds().length > 10) {
         <label class="gt-filter">
           <gho-icon>filter_list</gho-icon>
           <input type="text" placeholder="Filter rows" aria-label="Filter rows" [(ngModel)]="filtertext" (keyup)="applyFilter($event)" />
@@ -29,7 +29,7 @@
         </label>
       }
       <span class="gt-gap"></span>
-      @if (allowadd) {
+      @if (allowadd()) {
         <button type="button" class="gt-icon" title="Refresh" aria-label="Refresh" (click)="refreshdata()"><gho-icon>refresh</gho-icon></button>
         <button type="button" class="gt-btn soft sm" (click)="addnewrecord()"><gho-icon>add</gho-icon><span>Add</span></button>
       }
@@ -52,7 +52,7 @@
         </thead>
         <tbody>
           @for (row of dataSource.pageData; track $index) {
-            <tr tabindex="0" [class.sel]="rowselector && selectedRow === row" (click)="onRowClick(row)" (keydown.enter)="onRowClick(row)">
+            <tr tabindex="0" [class.sel]="rowselector() && selectedRow === row" (click)="onRowClick(row)" (keydown.enter)="onRowClick(row)">
               @for (col of cols; track col; let first = $first) {
                 <td [attr.data-label]="col" [class.num]="isNumericCol(col)" [class.lead]="first">
                   @if (isStatusCol(col) && row[col]) {
@@ -64,16 +64,16 @@
               }
             </tr>
           } @empty {
-            <tr class="gt-none"><td [attr.colspan]="cols.length">No rows match “{{ filtertext }}”.</td></tr>
+            <tr class="gt-none"><td [attr.colspan]="cols.length">No rows match “{{ filtertext() }}”.</td></tr>
           }
         </tbody>
       </table>
     } @else if (failed && !loading) {
-      <gho-load-error [what]="title || 'this list'" (retry)="get()" />
+      <gho-load-error [what]="title() || 'this list'" (retry)="get()" />
     } @else if (!loading) {
       <div class="gt-empty">
         <gho-icon>inbox</gho-icon>
-        <span>{{ criteriads.length > 0 ? 'Set the criteria and press Search.' : 'No records yet.' }}</span>
+        <span>{{ criteriads().length > 0 ? 'Set the criteria and press Search.' : 'No records yet.' }}</span>
       </div>
     }
 
@@ -82,8 +82,8 @@
     }
   </div>
 
-  @if (dataSource.filteredData.length > perpagecount) {
+  @if (dataSource.filteredData.length > perpagecount()) {
     <gho-pager [length]="dataSource.filteredData.length" [pageIndex]="paginator.pageIndex" [pageSize]="paginator.pageSize"
-               [pageSizeOptions]="[5, 10, 15, 25, 50]" [hidePageSize]="hidepagesize" (page)="onPage($event)" />
+               [pageSizeOptions]="[5, 10, 15, 25, 50]" [hidePageSize]="hidepagesize()" (page)="onPage($event)" />
   }
 </div>

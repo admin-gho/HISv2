@@ -1,10 +1,10 @@
 
 import {
-    Component,
-    Input,
-    ChangeDetectorRef,
-    inject,
-    OnInit
+  Component,
+  ChangeDetectorRef,
+  inject,
+  OnInit,
+  input
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -36,7 +36,7 @@ export class ExternalPharmacyOrderSummary implements OnInit {
     tv: tags[] = [];
     res: ghoresult = new ghoresult();
 
-    @Input() orderid: string = '0';
+    readonly orderid = input<string>('0');
 
     isPdfLoading = false;
 
@@ -49,7 +49,7 @@ export class ExternalPharmacyOrderSummary implements OnInit {
 
     loadData(): void {
         this.tv = [];
-        this.tv.push({ T: 'dk1', V: this.orderid });
+        this.tv.push({ T: 'dk1', V: this.orderid() });
         this.tv.push({ T: 'c10', V: '25' });
 
         this.srv
@@ -188,7 +188,7 @@ export class ExternalPharmacyOrderSummary implements OnInit {
                 heightLeft -= pageHeight;
             }
 
-            pdf.save(`external-pharmacy-order-${this.orderid || 'order'}.pdf`);
+            pdf.save(`external-pharmacy-order-${this.orderid() || 'order'}.pdf`);
 
         } catch (error) {
             console.error('External pharmacy PDF generation failed:', error);

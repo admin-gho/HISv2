@@ -3,16 +3,16 @@
   <div class="chat-patient">
 
     <div class="chat-avatar">
-      {{ message?.name?.charAt(0) | uppercase }}
+      {{ message()?.name?.charAt(0) | uppercase }}
 
-      @if (message?.online) {
+      @if (message()?.online) {
         <span class="online-indicator"></span>
       }
     </div>
 
     <div class="chat-patient-info">
-      <h3>{{ message?.name }}</h3>
-      <span>{{ message?.online ? 'Online' : 'Patient' }}</span>
+      <h3>{{ message()?.name }}</h3>
+      <span>{{ message()?.online ? 'Online' : 'Patient' }}</span>
     </div>
 
   </div>
@@ -25,11 +25,11 @@
 
     <div class="chat-message received">
       <div class="chat-bubble">
-        {{ message?.message }}
+        {{ message()?.message }}
       </div>
 
       <span class="chat-time">
-        {{ message?.time }}
+        {{ message()?.time }}
       </span>
     </div>
 

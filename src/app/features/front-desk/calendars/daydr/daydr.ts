@@ -1,5 +1,5 @@
 import { CommonModule, formatDate } from '@angular/common';
-import { Component, computed, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, output, signal, SimpleChanges } from '@angular/core';
+import { Component, computed, EventEmitter, inject, OnChanges, OnDestroy, OnInit, Output, output, signal, SimpleChanges, input } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { tags } from '../../../../model/ghomodel';
 import { GHOService } from '../../../../services/ghosrvs';
@@ -29,8 +29,8 @@ export interface DaySlot { date: string; time: string; }
 })
 export class DoctorDay implements OnInit, OnChanges, OnDestroy {
   readonly calOpen = signal(false);
-  @Input() doctorName = 'Doctor';
-  @Input() defaultdocid = '0';  
+  readonly doctorName = input('Doctor');
+  readonly defaultdocid = input('0');  
   @Output() aptselected = new EventEmitter<string>();
   appointmentClick = output<DoctorVisit>();
   slotClick = output<DaySlot>();
@@ -102,7 +102,7 @@ export class DoctorDay implements OnInit, OnChanges, OnDestroy {
 
     const params: tags[] = [
       { T: 'dk1', V: formatDate(this.selectedDate(), 'MM/dd/yyyy', 'en-US') },
-      { T: 'dk2', V: this.defaultdocid },
+      { T: 'dk2', V: this.defaultdocid() },
       { T: 'c10', V: '1.1' }
     ];
 

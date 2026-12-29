@@ -3,11 +3,11 @@ import {
   Component,
   EventEmitter,
   inject,
-  Input,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -34,12 +34,12 @@ export class PrescriptionOrder implements OnChanges, OnInit {
   tv: tags[] = [];
   res: ghoresult = new ghoresult();
 
-  @Input() key: string = '0';
-  @Input() orderType: 'appointment' | 'inpatient' | 'external' = 'appointment';
-  @Input() doctorName: string = '';
-  @Input() doctorPhone: string = '';
-  @Input() handle: number = 0;
-  @Input() isEdit: boolean = false;
+  readonly key = input<string>('0');
+  readonly orderType = input<'appointment' | 'inpatient' | 'external'>('appointment');
+  readonly doctorName = input<string>('');
+  readonly doctorPhone = input<string>('');
+  readonly handle = input<number>(0);
+  readonly isEdit = input<boolean>(false);
 
   @Output() openedit = new EventEmitter<any>();
   @Output() saveSuccess = new EventEmitter<void>();
@@ -106,7 +106,7 @@ export class PrescriptionOrder implements OnChanges, OnInit {
   }
 
   private getOrderTypeCode(): string {
-    switch (this.orderType) {
+    switch (this.orderType()) {
       case 'appointment':
         return '1';
       case 'inpatient':
@@ -146,13 +146,14 @@ export class PrescriptionOrder implements OnChanges, OnInit {
   }
 
   getPrescriptionOrders(): void {
-    if (!this.key || this.key === '0') {
+    const key = this.key();
+    if (!key || key === '0') {
       this.dsitems = [];
       this.cdr.detectChanges();
       return;
     }
     this.tv = [
-      { T: 'dk1', V: this.key },
+      { T: 'dk1', V: key },
       { T: 'c2', V: '4' },
       { T: 'c10', V: '16' },
       { T: 'c1', V: this.getOrderTypeCode() },
@@ -189,7 +190,8 @@ export class PrescriptionOrder implements OnChanges, OnInit {
       return;
     }
 
-    if (!this.key || this.key === '0') {
+    const key = this.key();
+    if (!key || key === '0') {
       this.srv.openDialog(
         'Prescription',
         'w',
@@ -200,16 +202,17 @@ export class PrescriptionOrder implements OnChanges, OnInit {
     }
     this.creatingOrder = true;
     this.tv = [
-      { T: 'dk1', V: this.key },
+      { T: 'dk1', V: key },
       { T: 'c2', V: '2' },
       { T: 'c10', V: '16' },
     ];
-    if (this.orderType === 'inpatient') {
+    const orderType = this.orderType();
+    if (orderType === 'inpatient') {
       this.tv.push({ T: 'c6', V: '1' });
-    } else if (this.orderType === 'external') {
+    } else if (orderType === 'external') {
       this.tv.push({ T: 'c6', V: '2' });
-      this.tv.push({ T: 'c3', V: this.doctorName });
-      this.tv.push({ T: 'c5', V: this.doctorPhone });
+      this.tv.push({ T: 'c3', V: this.doctorName() });
+      this.tv.push({ T: 'c5', V: this.doctorPhone() });
     }
 
     this.srv.getdata('dworder', this.tv).subscribe({

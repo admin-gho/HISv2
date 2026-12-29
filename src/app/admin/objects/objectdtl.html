@@ -1,7 +1,7 @@
 <div class="bt">
   <table class="p10">
     <tr>
-      <td class="subtitle">({{key}}) {{tname}} : {{ rows().length }} Columns </td>
+      <td class="subtitle">({{key()}}) {{tname()}} : {{ rows().length }} Columns </td>
       <td style="padding-left:50px ;"> <span class="gho-label value">Filter</span>
       </td>
       <td><input class="gho-input " aria-label="Filter" placeholder="enter column name" [value]="filter()" (input)="filter.set($any($event.target).value)" />

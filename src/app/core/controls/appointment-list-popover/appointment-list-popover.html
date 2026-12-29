@@ -1,16 +1,16 @@
-@if (open) {
+@if (open()) {
   <div class="lp-backdrop" (click)="close()"></div>
 
-  <div class="lp" role="dialog" [attr.aria-label]="(doctorName || 'Doctor') + ' appointments'"
-       [style.left.px]="x" [style.top.px]="y" (click)="stopPropagation($event)">
+  <div class="lp" role="dialog" [attr.aria-label]="(doctorName() || 'Doctor') + ' appointments'"
+       [style.left.px]="x()" [style.top.px]="y()" (click)="stopPropagation($event)">
 
     <header class="lp-head">
       <span class="lp-grip" aria-hidden="true"></span>
       <div class="lp-who">
         <span class="lp-doc-ic" aria-hidden="true"><gho-icon>medical_services</gho-icon></span>
         <div class="lp-who-txt">
-          <strong>{{ doctorName || 'Doctor' }}</strong>
-          <small><gho-icon>event</gho-icon>{{ date }}@if (time) { · {{ time }} }</small>
+          <strong>{{ doctorName() || 'Doctor' }}</strong>
+          <small><gho-icon>event</gho-icon>{{ date() }}@if (time()) { · {{ time() }} }</small>
         </div>
       </div>
       <button type="button" class="lp-add" (click)="createAppointment($event)"><gho-icon>add</gho-icon><span>New</span></button>
@@ -26,11 +26,11 @@
           <button type="button" class="lp-fx" aria-label="Clear filter" (click)="onFilterChange('')"><gho-icon>close</gho-icon></button>
         }
       </label>
-      @if (!loading) { <span class="lp-count">{{ filteredAppointments.length }} {{ filteredAppointments.length === 1 ? 'appointment' : 'appointments' }}</span> }
+      @if (!loading()) { <span class="lp-count">{{ filteredAppointments.length }} {{ filteredAppointments.length === 1 ? 'appointment' : 'appointments' }}</span> }
     </div>
 
     <div class="lp-body">
-      @if (loading) {
+      @if (loading()) {
         <div class="lp-state"><gho-spinner [diameter]="26" /><span>Loading appointments…</span></div>
       } @else if (paginatedAppointments.length > 0) {
         <ul class="lp-list" role="list">
@@ -60,7 +60,7 @@
       }
     </div>
 
-    @if (!loading && filteredAppointments.length > pageSize) {
+    @if (!loading() && filteredAppointments.length > pageSize) {
       <div class="lp-foot">
         <gho-pager [length]="filteredAppointments.length" [pageIndex]="pageIndex" [pageSize]="pageSize"
                    [pageSizeOptions]="[10, 20, 50]" (page)="onPageChange($event)" />
@@ -76,7 +76,7 @@
       <button type="button" class="lp-x" aria-label="Close" (click)="closeBooking()"><gho-icon>close</gho-icon></button>
     </div>
     <div class="blade-content">
-      <appointment-booking [drid]="doctorId" (closeAppointment)="closeBooking()"></appointment-booking>
+      <appointment-booking [drid]="doctorId()" (closeAppointment)="closeBooking()"></appointment-booking>
     </div>
   </div>
 }

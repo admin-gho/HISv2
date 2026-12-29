@@ -1,11 +1,11 @@
 import {
   Component,
   EventEmitter,
-  Input,
   Output,
   OnChanges,
   OnInit,
   SimpleChanges,
+  input
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -20,12 +20,12 @@ import { GhoIcon } from '../../../core/controls/ui/icon';
   styleUrl: './expandable-lab-card.css',
 })
 export class GHOExpandableTestCardComponent implements OnInit, OnChanges {
-  @Input() ds: any[] = [];
+  readonly ds = input<any[]>([]);
 
-  @Input() groupKey = 'ID';
-  @Input() dateKey = 'Date';
-  @Input() doctorKey = 'Doctor';
-  @Input() testNameKey = 'TestName';
+  readonly groupKey = input('ID');
+  readonly dateKey = input('Date');
+  readonly doctorKey = input('Doctor');
+  readonly testNameKey = input('TestName');
 
   @Output()
   rowclicked = new EventEmitter<any>();
@@ -48,7 +48,7 @@ export class GHOExpandableTestCardComponent implements OnInit, OnChanges {
   }
 
   prepareData() {
-    this.groupedData = this.groupTests(this.ds);
+    this.groupedData = this.groupTests(this.ds());
 
     this.updatePagedItems();
   }

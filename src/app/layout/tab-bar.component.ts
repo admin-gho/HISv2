@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import { AppTab } from './tabs.service';
 import { GhoIcon } from '../core/controls/ui/icon';
 
@@ -8,9 +8,9 @@ import { GhoIcon } from '../core/controls/ui/icon';
   imports: [GhoIcon],
   template: `
     <nav class="tabs" aria-label="Open pages">
-      @for (tab of tabs; track tab.id) {
-        <div class="tab" [class.active]="tab.id === activeId">
-          <button type="button" class="tab-open" [title]="tab.label" [attr.aria-current]="tab.id === activeId ? 'page' : null" (click)="tabClick.emit(tab)">
+      @for (tab of tabs(); track tab.id) {
+        <div class="tab" [class.active]="tab.id === activeId()">
+          <button type="button" class="tab-open" [title]="tab.label" [attr.aria-current]="tab.id === activeId() ? 'page' : null" (click)="tabClick.emit(tab)">
             @if (tab.icon) { <gho-icon>{{ tab.icon }}</gho-icon> }
             <span>{{ tab.label }}</span>
           </button>
@@ -41,8 +41,8 @@ import { GhoIcon } from '../core/controls/ui/icon';
   `]
 })
 export class TabBarComponent {
-  @Input() tabs: AppTab[] = [];
-  @Input() activeId: string | null = null;
+  readonly tabs = input<AppTab[]>([]);
+  readonly activeId = input<string | null>(null);
 
   @Output() tabClick = new EventEmitter<AppTab>();
   @Output() tabClose = new EventEmitter<AppTab>();

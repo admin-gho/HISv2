@@ -1,5 +1,5 @@
-<div class="file-upload-wrapper" [class.compact]="compact">
-    @if (mode === 'avatar' || mode === 'both' || mode === 'all') {
+<div class="file-upload-wrapper" [class.compact]="compact()">
+    @if (mode() === 'avatar' || mode() === 'both' || mode() === 'all') {
     <div class="avatar-container">
         <div class="avatar-circle">
             @if (previewUrl) {
@@ -8,10 +8,10 @@
             <gho-icon>person</gho-icon>
             }
         </div>
-        <input #imageInput type="file" accept="image/*" [multiple]="isMulti" [attr.capture]="captureMode"
+        <input #imageInput type="file" accept="image/*" [multiple]="isMulti()" [attr.capture]="captureMode"
             style="display:none" (change)="onFileSelected($event)" />
 
-        @if (showCameraIcon) {
+        @if (showCameraIcon()) {
         <gho-menu label="Change photo">
         <button trigger type="button" class="avatar-upload-btn" [class.uploading]="isUploading" [disabled]="isUploading"
             [title]="isUploading ? 'Uploading...' : 'Change Photo'">
@@ -32,7 +32,7 @@
     </div>
     }
 
-    @if (mode === 'action-buttons' || mode === 'both' || mode === 'all') {
+    @if (mode() === 'action-buttons' || mode() === 'both' || mode() === 'all') {
     <div class="photo-picker">
         <div class="photo-wrapper">
 
@@ -51,7 +51,7 @@
                 }
             </div>
 
-            <input #actionImageInput type="file" accept="image/*" [multiple]="isMulti" [attr.capture]="captureMode"
+            <input #actionImageInput type="file" accept="image/*" [multiple]="isMulti()" [attr.capture]="captureMode"
                 style="display:none" (change)="onFileSelected($event)" />
 
             <!-- Icons on the avatar -->
@@ -68,18 +68,18 @@
         </div>
     </div>
     }
-    @if (mode === 'document' || mode === 'both' || mode === 'all') {
+    @if (mode() === 'document' || mode() === 'both' || mode() === 'all') {
     <div class="document-upload-section">
         @if (uploadedFiles.length === 0) {
 
-        @if (compact) {
+        @if (compact()) {
         <!-- Small button: click or drop a file on it -->
         <button type="button" class="upload-btn" [class.dragover]="isDragOver" [disabled]="isUploading"
             (click)="compactInput.click()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
             (drop)="onDrop($event)">
             {{ isUploading ? 'Uploading…' : 'Upload' }}
         </button>
-        <input #compactInput type="file" [accept]="allowedTypes" [multiple]="false" style="display:none"
+        <input #compactInput type="file" [accept]="allowedTypes()" [multiple]="false" style="display:none"
             (change)="onFileSelected($event)" />
 
         } @else {
@@ -90,7 +90,7 @@
         <div class="dropzone" [class.dragover]="isDragOver" [class.disabled]="isUploading"
             (click)="!isUploading && docInput.click()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
             (drop)="onDrop($event)" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
-            <input #docInput type="file" [accept]="allowedTypes" [multiple]="false" style="display:none"
+            <input #docInput type="file" [accept]="allowedTypes()" [multiple]="false" style="display:none"
                 (change)="onFileSelected($event)" />
             @if (isUploading) {
             <gho-icon class="dropzone-icon spinning">
@@ -204,7 +204,7 @@
             </gho-menu>
 
             <!-- Hidden input used by Replace -->
-            <input #replaceInput type="file" [accept]="allowedTypes" [multiple]="false" style="display:none"
+            <input #replaceInput type="file" [accept]="allowedTypes()" [multiple]="false" style="display:none"
                 (change)="onReplaceSelected($event, i)" />
 
         </div>

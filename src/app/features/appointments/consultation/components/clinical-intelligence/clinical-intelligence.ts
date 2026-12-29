@@ -1,11 +1,11 @@
 import {
-    ChangeDetectorRef,
-    Component,
-    Inject,
-    Input,
-    OnChanges,
-    SimpleChanges,
-    inject
+  ChangeDetectorRef,
+  Component,
+  Inject,
+  OnChanges,
+  SimpleChanges,
+  inject,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GHOService } from '../../../../../services/ghosrvs';
@@ -174,7 +174,7 @@ export class ClinicalDiagnosisDialogComponent {
     styleUrl: './clinical-intelligence.css'
 })
 export class ClinicalIntelligenceComponent implements OnChanges {
-    @Input() patientId = '0';
+    readonly patientId = input('0');
 
     private http = inject(HttpClient);
     private dialog = inject(GhoDialog);
@@ -200,7 +200,8 @@ export class ClinicalIntelligenceComponent implements OnChanges {
 
     ngOnChanges(changes: SimpleChanges): void {
         if (changes['patientId']) {
-            if (this.patientId && String(this.patientId) !== '0') {
+            const patientId = this.patientId();
+            if (patientId && String(patientId) !== '0') {
                 this.getClinicalIntelligence();
             } else {
                 this.clinicalReport = '';
@@ -219,18 +220,20 @@ export class ClinicalIntelligenceComponent implements OnChanges {
 
         this.selectedRange = days;
 
-        if (this.patientId && String(this.patientId) !== '0') {
+        const patientId = this.patientId();
+        if (patientId && String(patientId) !== '0') {
             this.getClinicalIntelligence();
         }
     }
 
     getClinicalIntelligence(): void {
-        if (!this.patientId || String(this.patientId) === '0') {
+        const patientId = this.patientId();
+        if (!patientId || String(patientId) === '0') {
             return;
         }
 
         const tv: tags[] = [
-            { T: 'dk1', V: String(this.patientId) },
+            { T: 'dk1', V: String(patientId) },
             { T: 'c1', V: String(this.selectedRange) },
             { T: 'c10', V: '100' }
         ];

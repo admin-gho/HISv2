@@ -1,11 +1,11 @@
 import {
-    Component,
-    inject,
-    Input,
-    SimpleChanges,
-    NgZone,
-    OnDestroy,
-    ChangeDetectorRef
+  Component,
+  inject,
+  SimpleChanges,
+  NgZone,
+  OnDestroy,
+  ChangeDetectorRef,
+  input
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
@@ -107,8 +107,7 @@ export class UpdateButtonComponent
 
     message = '';
 
-    @Input()
-    update: UpdateInfo | null = null;
+    readonly update = input<UpdateInfo | null>(null);
 
     private zone =
         inject(NgZone);
@@ -144,7 +143,7 @@ export class UpdateButtonComponent
 
         if (
             changes['update'] &&
-            this.update
+            this.update()
         ) {
 
             this.startUpdate();
@@ -155,7 +154,7 @@ export class UpdateButtonComponent
 
     private async startUpdate() {
         this.cdr.detectChanges();
-        if (!this.update) {
+        if (!this.update()) {
             this.cdr.detectChanges();
             return;
         }
@@ -190,7 +189,7 @@ export class UpdateButtonComponent
 
             await window.electronAPI
                 .forceUpdate(
-                    this.update
+                    this.update()
                 );
             this.cdr.detectChanges();
 

@@ -1,6 +1,5 @@
 import {
   Component,
-  Input,
   Output,
   EventEmitter,
   inject,
@@ -9,7 +8,8 @@ import {
   SimpleChanges,
   ViewChild,
   ElementRef,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  input
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FileUploadController } from '../../../services/file-upload.controller';
@@ -40,16 +40,16 @@ export class FileUpload implements OnDestroy, OnChanges {
   private cdr = inject(ChangeDetectorRef);
   private srv = inject(GHOService);
 
-  @Input() mode: UploadMode = 'avatar';
-  @Input() detailKey: string | null = null;
-  @Input() documentTypeId: string = '57';
-  @Input() isMulti: boolean = false;
-  @Input() imageUrl: string | null = null;
-  @Input() showCameraIcon: boolean = true;
-  @Input() allowedTypes: string = '.pdf,.doc,.docx,.jpg,.png';
-  @Input() existingFileUrl: string | null = null;
-  @Input() existingFileName: string = 'Uploaded File';
-  @Input() compact: boolean = false; // small Upload button instead of the large drop box
+  readonly mode = input<UploadMode>('avatar');
+  readonly detailKey = input<string | null>(null);
+  readonly documentTypeId = input<string>('57');
+  readonly isMulti = input<boolean>(false);
+  readonly imageUrl = input<string | null>(null);
+  readonly showCameraIcon = input<boolean>(true);
+  readonly allowedTypes = input<string>('.pdf,.doc,.docx,.jpg,.png');
+  readonly existingFileUrl = input<string | null>(null);
+  readonly existingFileName = input<string>('Uploaded File');
+  readonly compact = input<boolean>(false); // small Upload button instead of the large drop box
 
   @Output() uploadCompleted = new EventEmitter<boolean>();
   @Output() previewChanged = new EventEmitter<string | null>();
@@ -72,11 +72,11 @@ export class FileUpload implements OnDestroy, OnChanges {
   private objectUrls: string[] = [];
 
   get previewUrl(): string | null {
-    return this.localPreview || this.imageUrl || null;
+    return this.localPreview || this.imageUrl() || null;
   }
 
   get allowedTypesHint(): string {
-    return this.allowedTypes
+    return this.allowedTypes()
       .split(',')
       .map((t) => t.trim().replace('.', '').toUpperCase())
       .filter(Boolean)
@@ -91,14 +91,15 @@ export class FileUpload implements OnDestroy, OnChanges {
     });
 
     this.uploadedFiles = [];
-    if (!this.existingFileUrl) {
+    const existingFileUrl = this.existingFileUrl();
+    if (!existingFileUrl) {
       this.cdr.detectChanges();
       return;
     }
 
     const fileName =
-      this.existingFileName ||
-      this.existingFileUrl.split('/').pop()?.split('?')[0] ||
+      this.existingFileName() ||
+      existingFileUrl.split('/').pop()?.split('?')[0] ||
       'Uploaded File';
 
     const extension =
@@ -119,8 +120,8 @@ export class FileUpload implements OnDestroy, OnChanges {
         type: isImage
           ? `image/${extension === 'jpg' ? 'jpeg' : extension}`
           : '',
-        previewUrl: isImage ? this.existingFileUrl : null,
-        fileUrl: this.existingFileUrl
+        previewUrl: isImage ? existingFileUrl : null,
+        fileUrl: existingFileUrl
       }
     ];
     this.cdr.detectChanges();
@@ -314,7 +315,7 @@ export class FileUpload implements OnDestroy, OnChanges {
   }
 
   private async handleFiles(files: File[]): Promise<void> {
-    if (!this.detailKey) {
+    if (!this.detailKey()) {
       this.srv.openDialog(
         'File Upload',
         'w',
@@ -323,7 +324,7 @@ export class FileUpload implements OnDestroy, OnChanges {
       return;
     }
 
-    if (!this.isMulti) {
+    if (!this.isMulti()) {
       files = files.slice(0, 1);
     }
     const previousLocalPreview = this.localPreview;
@@ -333,22 +334,22 @@ export class FileUpload implements OnDestroy, OnChanges {
       let uploadCount = 0;
       for (const file of files) {
 
-        if (!this.isMulti &&
+        if (!this.isMulti() &&
           file.type.startsWith('image/') &&
-          this.mode !== 'document') {
+          this.mode() !== 'document') {
 
           await this.setLocalPreview(file);
         }
 
         const success = await this.fileUpload.upload(
-          this.detailKey,
+          this.detailKey(),
           file,
-          this.documentTypeId
+          this.documentTypeId()
         );
 
         if (success) {
           const uploadedFile = this.buildUploadedFile(file);
-          if (!this.isMulti) {
+          if (!this.isMulti()) {
             this.uploadedFiles.forEach(oldFile => {
               if (oldFile.fileUrl?.startsWith('blob:')) {
                 URL.revokeObjectURL(oldFile.fileUrl);

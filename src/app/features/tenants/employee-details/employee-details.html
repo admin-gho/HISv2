@@ -1,7 +1,7 @@
 <section class="g-card hd">
   <!-- Photo -->
-  <app-file-upload [detailKey]="employeeId" [imageUrl]="profileImageUrl" [showCameraIcon]="showCameraIcon"
-    [documentTypeId]="documentTypeId" [isMulti]="isMulti" (uploadCompleted)="onUploadCompleted($event)">
+  <app-file-upload [detailKey]="employeeId()" [imageUrl]="profileImageUrl" [showCameraIcon]="showCameraIcon()"
+    [documentTypeId]="documentTypeId()" [isMulti]="isMulti()" (uploadCompleted)="onUploadCompleted($event)">
   </app-file-upload>
 
   <!-- Name and details -->
@@ -14,7 +14,7 @@
     <div class="hd-row hd-meta">
       @if (dept) { <strong>{{ dept }}</strong> }
       @if (role) { <span>{{ role }}</span> }
-      <span>ID {{ employeeId || employee['ID'] || '—' }}</span>
+      <span>ID {{ employeeId() || employee['ID'] || '—' }}</span>
       @if (phone) { <a [href]="'tel:' + phone">{{ phone }}</a> }
       @if (email) { <a [href]="'mailto:' + email">{{ email }}</a> }
       @if (!phone && !email) { <span>No phone or email on file</span> }
@@ -22,7 +22,7 @@
   </div>
 
   <!-- Signature (doctors only) -->
-  @if (employeeId && isDoctor) {
+  @if (employeeId() && isDoctor) {
   <div class="hd-sign">
     <gho-icon aria-hidden="true">draw</gho-icon>
     <div class="hd-sign-text">
@@ -30,7 +30,7 @@
       <span>{{ signatureUrl ? 'Used on prescriptions and reports' : 'JPG or PNG, for prescriptions and reports'
         }}</span>
     </div>
-    <app-file-upload mode="document" [compact]="true" [detailKey]="employeeId" [documentTypeId]="signatureDocumentTypeId"
+    <app-file-upload mode="document" [compact]="true" [detailKey]="employeeId()" [documentTypeId]="signatureDocumentTypeId()"
       [isMulti]="false" [showCameraIcon]="false" allowedTypes=".jpg,.jpeg,.png" [existingFileUrl]="signatureUrl"
       [existingFileName]="signatureFileName" (uploadCompleted)="onSignatureUploaded($event)">
     </app-file-upload>
@@ -39,9 +39,9 @@
 
   <!-- Actions -->
   <div class="hd-row">
-    @if (showAddButton) { <button type="button" class="g-btn" (click)="onAdd()">Add new</button> }
-    @if (showKeyButton) { <button type="button" class="g-btn" (click)="openPassword()">Password</button> }
-    <button type="button" class="g-btn hd-edit" (click)="onEdit()" [disabled]="!employeeId">Edit</button>
+    @if (showAddButton()) { <button type="button" class="g-btn" (click)="onAdd()">Add new</button> }
+    @if (showKeyButton()) { <button type="button" class="g-btn" (click)="openPassword()">Password</button> }
+    <button type="button" class="g-btn hd-edit" (click)="onEdit()" [disabled]="!employeeId()">Edit</button>
   </div>
 </section>
 

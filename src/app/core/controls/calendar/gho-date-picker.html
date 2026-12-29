@@ -13,7 +13,7 @@
 
   @if (isOpen) {
     <div class="dp-pop" role="dialog" aria-label="Choose date">
-      <gho-cal [value]="selectedDate" (picked)="selectDate($event)" />
+      <gho-cal [value]="selectedDate()" (picked)="selectDate($event)" />
     </div>
   }
 </div>

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, inject, Input, OnChanges, OnInit, Output, signal, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, inject, OnChanges, OnInit, Output, signal, SimpleChanges, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catchError, throwError } from 'rxjs';
 import { tags, ghoresult } from '../../model/ghomodel';
@@ -21,8 +21,8 @@ import { GhoGrid } from '../../core/controls/ui/grid';
 export class DBObjectsDtl implements OnInit {
   constructor(private cdr: ChangeDetectorRef) {}
   srv = inject(GHOService);
-  @Input() key: string = '0';
-  @Input() tname: string = '';
+  readonly key = input<string>('0');
+  readonly tname = input<string>('');
 
   tv: tags[] = [];
   res: ghoresult = new ghoresult();
@@ -69,7 +69,7 @@ export class DBObjectsDtl implements OnInit {
 
   data() {
     this.tv = [];
-    this.tv.push({ T: 'dk1', V: this.key });
+    this.tv.push({ T: 'dk1', V: this.key() });
     this.tv.push({ T: 'c9', V: 'Y' });
     this.tv.push({ T: 'c10', V: '2' });
     this.srv
@@ -96,7 +96,7 @@ export class DBObjectsDtl implements OnInit {
   save() {
     this.tv = [];
     this.tv.push({ T: 'dk1', V: this.editds["ID"] });
-    this.tv.push({ T: 'dk2', V: this.key});
+    this.tv.push({ T: 'dk2', V: this.key()});
     this.tv.push({ T: 'c1', V: this.editds["DefaultValue"]??'' });
     this.tv.push({ T: 'c2', V: this.editds["Label"]??'' });
     this.tv.push({ T: 'c3', V: this.editds["InputType"]??'' });

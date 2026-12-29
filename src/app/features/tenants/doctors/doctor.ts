@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, Input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, signal, viewChild, input } from '@angular/core';
 import { GHODataWindow } from '../../../core/controls/datawindow/datawindow';
 import { GHOUtitity } from '../../../services/utilities';
 import { EmployeeDetails } from '../employee-details/employee-details';
@@ -23,7 +23,7 @@ export class Doctors {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
-  @Input() tenantId: string = '2';
+  readonly tenantId = input<string>('2');
   readonly employeeId = signal<string | null>(null);
   readonly dsemp = signal<any>({});
   readonly loadingEmp = signal(false);
@@ -77,7 +77,7 @@ export class Doctors {
     const key = k == null || k === 'xx' ? 'xx' : k.toString();
     const title = key === 'xx' ? 'Add doctor' : 'Edit doctor';
     this.activeEditTag = 'doctor';
-    this.leaveedit()?.retrievedata('doctor', title, key, this.tenantId);
+    this.leaveedit()?.retrievedata('doctor', title, key, this.tenantId());
     this.edittitle.set(title);
     this.isLeave.set(true);
   }

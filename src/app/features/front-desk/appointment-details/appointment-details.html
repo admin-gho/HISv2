@@ -1,10 +1,10 @@
 <div class="appointment-card">
   <div class="card-header">
     <h2 class="card-title">Appointment Details</h2>
-    @if (appointment?.status) {
+    @if (appointment()?.status) {
     <span class="status-badge verified">
       <gho-icon class="badge-icon">check_circle_outline</gho-icon>
-      {{ appointment.status }}
+      {{ appointment().status }}
     </span>
     }
   </div>
@@ -12,30 +12,30 @@
   <div class="card-body">
     <div class="detail-row">
       <span class="label">Date & Time</span>
-      <span class="value date-time">{{ appointment?.Date }}</span>
+      <span class="value date-time">{{ appointment()?.Date }}</span>
     </div>
 
     <div class="detail-row">
       <span class="label">Doctor</span>
       <div class="value provider-info">
-        <span class="provider-name">{{ appointment?.Doctor }}</span>
-        <span class="sub-text">{{ appointment?.Specialty }}</span>
+        <span class="provider-name">{{ appointment()?.Doctor }}</span>
+        <span class="sub-text">{{ appointment()?.Specialty }}</span>
       </div>
     </div>
 
     <div class="detail-row">
       <span class="label">Department</span>
-      <span class="value">{{ appointment?.Department || "-" }}</span>
+      <span class="value">{{ appointment()?.Department || "-" }}</span>
     </div>
 
     <div class="detail-row">
       <span class="label">Visit Type</span>
-      <span class="value">{{ appointment?.Visit }}</span>
+      <span class="value">{{ appointment()?.Visit }}</span>
     </div>
 
     <div class="detail-row">
       <span class="label">Reason for Visit</span>
-      <span class="value">{{ appointment?.Reason }}</span>
+      <span class="value">{{ appointment()?.Reason }}</span>
     </div>
   </div>
 
@@ -55,9 +55,9 @@
   </div>
   <div class="blade-content">
     <appointment-booking
-      [apptid]="appointment?.id || appointment?.ID || '0'"
-      [patientid]="patient?.id || appointment?.PatientId"
-      [paxds]="patient || appointment">
+      [apptid]="appointment()?.id || appointment()?.ID || '0'"
+      [patientid]="patient()?.id || appointment()?.PatientId"
+      [paxds]="patient() || appointment()">
     </appointment-booking>
   </div>
 </div>

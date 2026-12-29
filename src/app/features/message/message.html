@@ -61,7 +61,7 @@
   </div>
   } @else {
   <div class="chat-header">
-    @if (!patientid) {
+    @if (!patientid()) {
     <button type="button" class="back-btn" (click)="backToMessages()">
       <gho-icon>arrow_back</gho-icon>
     </button>

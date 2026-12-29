@@ -20,7 +20,7 @@
 
             <ng-template ghoTabContent>
                 <div class="appt-layout inpatient-layout">
-                    <patient-info-vertical [patid]="patientid" [admissionid]="admissionID"
+                    <patient-info-vertical [patid]="patientid" [admissionid]="admissionID()"
                         (patientDetailsLoaded)="patientPrintData = $event" [isInpatient]="true">
                     </patient-info-vertical>
 
@@ -35,7 +35,7 @@
                                 </ng-template>
 
                                 <ng-template ghoTabContent>
-                                    <app-overview [admissionID]="admissionID" [patientID]="patientid"
+                                    <app-overview [admissionID]="admissionID()" [patientID]="patientid"
                                         [patientDetails]="patientPrintData">
                                     </app-overview>
                                 </ng-template>
@@ -47,7 +47,7 @@
                                 </ng-template>
 
                                 <ng-template ghoTabContent>
-                                    <app-inpatient-notes [admissionID]="admissionID">
+                                    <app-inpatient-notes [admissionID]="admissionID()">
                                     </app-inpatient-notes>
                                 </ng-template>
                             </gho-tab>
@@ -81,15 +81,15 @@
                                 </ng-template>
 
                                 <ng-template ghoTabContent>
-                                    <consultation-lab-orders [aptid]="admissionID" [handle]="labOrderHandle"
+                                    <consultation-lab-orders [aptid]="admissionID()" [handle]="labOrderHandle"
                                         [ordertype]="'2'" (actionclicked)="laborderactions($event)">
                                     </consultation-lab-orders>
 
-                                    <consultation-radiology-orders [aptid]="admissionID" [handle]="radiologyOrderHandle"
+                                    <consultation-radiology-orders [aptid]="admissionID()" [handle]="radiologyOrderHandle"
                                         [ordertype]="'2'" (actionclicked)="radiologyAction($event)">
                                     </consultation-radiology-orders>
 
-                                    <consultation-prescription-orders [aptid]="admissionID" orderType="inpatient"
+                                    <consultation-prescription-orders [aptid]="admissionID()" orderType="inpatient"
                                         [handle]="prescriptionOrderHandle"
                                         (actionclicked)="prescriptionorderactions($event)">
                                     </consultation-prescription-orders>
@@ -143,11 +143,11 @@
 
 <div class="azure-blade-xl" [class.open]="islaborder">
     <div class="azure-header edit-header">
-        <span class="gho-label">Lab Order {{ admissionID }} / {{ labOrderID }}</span>
+        <span class="gho-label">Lab Order {{ admissionID() }} / {{ labOrderID }}</span>
         <gho-icon (click)="islaborder = false">close</gho-icon>
     </div>
     <div class="blade-content">
-        <lab-order [apptid]="admissionID" [handle]="labOrderHandle" (close)="islaborder = false" [orderid]="labOrderID"
+        <lab-order [apptid]="admissionID()" [handle]="labOrderHandle" (close)="islaborder = false" [orderid]="labOrderID"
             (saveSuccess)="onLabOrderSaveSuccess()" [isInpatient]="'1'" [showOrderTabs]="false">
         </lab-order>
     </div>
@@ -188,11 +188,11 @@
 @if (isprescription) {
 <div class="azure-blade-xl" [class.open]="isprescription">
     <div class="azure-header edit-header">
-        <span class="gho-label">Prescription Order {{ admissionID }} / {{ prescriptionOrderID }}</span>
+        <span class="gho-label">Prescription Order {{ admissionID() }} / {{ prescriptionOrderID }}</span>
         <gho-icon (click)="closePrescriptionSheet()">close</gho-icon>
     </div>
     <div class="blade-content">
-        <prescription-order [key]="admissionID" [orderType]="'inpatient'" [handle]="prescriptionOrderHandle"
+        <prescription-order [key]="admissionID()" [orderType]="'inpatient'" [handle]="prescriptionOrderHandle"
             (saveSuccess)="onPrescriptionSaveSuccess()" (close)="closePrescriptionSheet()">
         </prescription-order>
     </div>
@@ -236,12 +236,12 @@
 <div class="azure-blade-xl" [class.open]="isRadiologyOrder">
     <div class="azure-header edit-header">
         <span class="gho-label">
-            Radiology Order {{ admissionID }} / {{ radiologyOrderID }}
+            Radiology Order {{ admissionID() }} / {{ radiologyOrderID }}
         </span>
         <gho-icon (click)="isRadiologyOrder = false">close</gho-icon>
     </div>
     <div class="blade-content">
-        <radiology-booking [apptid]="admissionID" [orderid]="radiologyOrderID" [handle]="radiologyOrderHandle"
+        <radiology-booking [apptid]="admissionID()" [orderid]="radiologyOrderID" [handle]="radiologyOrderHandle"
             [showOrderTabs]="false" (close)="isRadiologyOrder = false" [isInpatient]="'1'"
             (saveSuccess)="onRadiologyOrderSaveSuccess()">
         </radiology-booking>

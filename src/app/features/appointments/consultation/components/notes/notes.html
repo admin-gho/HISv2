@@ -14,7 +14,7 @@
       </div>
     } @else {
       <div class="note-description" (click)="edit('PresentComplaints')" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
-        {{ ds?.['PresentComplaints'] || 'No present complaints added.' }}
+        {{ ds()?.['PresentComplaints'] || 'No present complaints added.' }}
       </div>
     }
   </div>
@@ -36,7 +36,7 @@
       </div>
     } @else {
       <div class="note-description" (click)="edit('PhysicalExaminations')" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
-        {{ ds?.['PhysicalExaminations'] || 'No physical examinations added.' }}
+        {{ ds()?.['PhysicalExaminations'] || 'No physical examinations added.' }}
       </div>
     }
   </div>
@@ -58,7 +58,7 @@
       </div>
     } @else {
       <div class="note-description" (click)="edit('Summary')" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
-        {{ ds?.['Summary'] || 'No clinical notes added.' }}
+        {{ ds()?.['Summary'] || 'No clinical notes added.' }}
       </div>
     }
   </div>
@@ -80,7 +80,7 @@
       </div>
     } @else {
       <div class="note-description" (click)="edit('Diagnosis')" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
-        {{ ds?.['Diagnosis'] || 'No diagnosis added.' }}
+        {{ ds()?.['Diagnosis'] || 'No diagnosis added.' }}
       </div>
     }
   </div>
@@ -102,7 +102,7 @@
       </div>
     } @else {
       <div class="note-description" (click)="edit('FollowUpInfo')" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
-        {{ ds?.['FollowUpInfo'] || 'No follow-up notes added.' }}
+        {{ ds()?.['FollowUpInfo'] || 'No follow-up notes added.' }}
       </div>
     }
   </div>
@@ -124,7 +124,7 @@
       </div>
     } @else {
       <div class="note-description" (click)="edit('TreatmentPlan')" role="button" tabindex="0" (keydown.enter)="$any($event.currentTarget).click()">
-        {{ ds?.['TreatmentPlan'] || 'No treatment plan added.' }}
+        {{ ds()?.['TreatmentPlan'] || 'No treatment plan added.' }}
       </div>
     }
   </div>

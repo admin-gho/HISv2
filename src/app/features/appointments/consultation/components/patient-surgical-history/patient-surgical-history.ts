@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { GHODataWindow } from '../../../../../core/controls/datawindow/datawindow';
@@ -16,7 +16,7 @@ import { GHODataWindow } from '../../../../../core/controls/datawindow/datawindo
 })
 export class PatietSurgicalHistory {
 
-  @Input() patientId!: any;
+  readonly patientId = input<any>();
 
   @Output() saveSuccess = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();

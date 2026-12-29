@@ -3,14 +3,14 @@ import {
   Component,
   EventEmitter,
   inject,
-  Input,
   OnChanges,
   OnInit,
   Output,
   SimpleChanges,
   signal,
   viewChild,
-  computed
+  computed,
+  input, model
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -45,19 +45,19 @@ export class PatientInfoVerical implements OnChanges, OnInit {
   ins: any[] = [];
   con: any[] = [];
 
-  @Input() pathandle: any = 0;
-  @Input() patid: string = '0';
-  @Input() aptid: string = '0';
-  @Input() admissionid: string = '0';
-  @Input() source: string = '';
-  @Input() showActions: boolean = false;
-  @Input() drname: string = '';
-  @Input() drphone: string = '';
+  readonly pathandle = input<any>(0);
+  readonly patid = input<string>('0');
+  readonly aptid = input<string>('0');
+  readonly admissionid = input<string>('0');
+  readonly source = input<string>('');
+  readonly showActions = model<boolean>(false);
+  readonly drname = input<string>('');
+  readonly drphone = input<string>('');
   @Output() quickactions = new EventEmitter<string>();
   @Output() messagePatientEvent = new EventEmitter<void>();
   @Output() dischargeClicked = new EventEmitter<void>();
   @Output() patientDetailsLoaded = new EventEmitter<any>();
-  @Input() isInpatient: boolean = false;
+  readonly isInpatient = input<boolean>(false);
 
   res: ghoresult = new ghoresult();
   image: string | null = null;
@@ -102,7 +102,7 @@ export class PatientInfoVerical implements OnChanges, OnInit {
   }
 
   get pataltString(): string {
-    return String(this.patid ?? '');
+    return String(this.patid() ?? '');
   }
 
   get bookingPatientId(): string {
@@ -112,7 +112,7 @@ export class PatientInfoVerical implements OnChanges, OnInit {
       this.pat?.['Patient ID'] ??
       this.pat?.['PatientID'] ??
       this.pat?.['Patient Id'] ??
-      this.patid ??
+      this.patid() ??
       '0'
     );
   }
@@ -140,13 +140,13 @@ export class PatientInfoVerical implements OnChanges, OnInit {
       this.aptinfo = [];
       this.image = null;
       this.doctorID = '0';
-      this.showActions = false;
+      this.showActions.set(false);
       this.closeAllSheets();
       this.isAppointmentJourney = false;
     }
     if (patientChanged) {
       this.closeAllSheets();
-      const id = String(this.patid ?? '').trim();
+      const id = String(this.patid() ?? '').trim();
       if (id && id !== '0') {
         this.getp();
       } else {
@@ -156,19 +156,19 @@ export class PatientInfoVerical implements OnChanges, OnInit {
         this.ins = [];
         this.aptinfo = [];
         this.image = null;
-        this.showActions = false;
+        this.showActions.set(false);
         this.loading = appointmentChanged;
       }
     } else if (appointmentChanged) {
-      const id = String(this.patid ?? '').trim();
+      const id = String(this.patid() ?? '').trim();
 
       if (id && id !== '0') {
         this.getp();
       }
     }
 
-    if (changes['pathandle'] && this.pathandle) {
-      this.showActions = false;
+    if (changes['pathandle'] && this.pathandle()) {
+      this.showActions.set(false);
     }
 
     this.cdr.detectChanges();
@@ -221,8 +221,8 @@ export class PatientInfoVerical implements OnChanges, OnInit {
 
   getp(): void {
     const requestId = ++this.patientRequestId;
-    const patientId = String(this.patid ?? '').trim();
-    const appointmentId = String(this.aptid ?? '0');
+    const patientId = String(this.patid() ?? '').trim();
+    const appointmentId = String(this.aptid() ?? '0');
 
     this.loading = true;
     this.pat = {};
@@ -242,14 +242,14 @@ export class PatientInfoVerical implements OnChanges, OnInit {
       { T: 'dk2', V: appointmentId },
       { T: 'c10', V: '19' },
       { T: 'c2', V: '1' },
-      { T: 'c3', V: this.source }
+      { T: 'c3', V: this.source() }
     ];
     this.srv.getdata('helper', tv).subscribe({
       next: (r: any) => {
         if (
           requestId !== this.patientRequestId ||
-          patientId !== String(this.patid ?? '').trim() ||
-          appointmentId !== String(this.aptid ?? '0')
+          patientId !== String(this.patid() ?? '').trim() ||
+          appointmentId !== String(this.aptid() ?? '0')
         ) {
           return;
         }
@@ -273,9 +273,8 @@ export class PatientInfoVerical implements OnChanges, OnInit {
           console.log('PATIENT MRN:', this.pat?.['MRN']);
           console.log('PATIENT IMAGE URL:', this.pat?.['Img']);
 
-          this.showActions =
-            (appointmentId.length > 2 || this.admissionid !== '0') &&
-            this.user().role === 'D';
+          this.showActions.set((appointmentId.length > 2 || this.admissionid() !== '0') &&
+            this.user().role === 'D');
 
           this.patientDetailsLoaded.emit(this.pat);
 
@@ -287,7 +286,7 @@ export class PatientInfoVerical implements OnChanges, OnInit {
           this.ins = [];
           this.aptinfo = [];
           this.image = null;
-          this.showActions = false;
+          this.showActions.set(false);
           this.patientDetailsLoaded.emit(null);
         }
 
@@ -303,7 +302,7 @@ export class PatientInfoVerical implements OnChanges, OnInit {
         this.ins = [];
         this.aptinfo = [];
         this.image = null;
-        this.showActions = false;
+        this.showActions.set(false);
 
         this.loading = false;
         console.error('Patient information loading error:', err);
@@ -319,7 +318,7 @@ export class PatientInfoVerical implements OnChanges, OnInit {
   editProfile(): void {
     const id = String(
       this.pat?.['ID'] ??
-      this.patid ??
+      this.patid() ??
       '0'
     );
     this.openSheet('patient', 'Patient', id);
@@ -357,7 +356,7 @@ export class PatientInfoVerical implements OnChanges, OnInit {
   ): void {
     const patientId = String(
       this.pat?.['ID'] ??
-      this.patid ??
+      this.patid() ??
       '0'
     );
     this.edittitle = title;
@@ -446,7 +445,8 @@ export class PatientInfoVerical implements OnChanges, OnInit {
   }
 
   openAppointmentJourney(): void {
-    if (!this.aptid || this.aptid === '0') {
+    const aptid = this.aptid();
+    if (!aptid || aptid === '0') {
       this.srv.openDialog(
         'Appointment Journey',
         'w',

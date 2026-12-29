@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Output, input, linkedSignal } from '@angular/core';
 import { WorkSchedulesComponent } from '../work-schedules/work-schedules';
 import { RecordList } from '../shared/record-list';
 import { GhoIcon } from '../../../core/controls/ui/icon';
@@ -21,16 +21,18 @@ interface SideTab { tag: string; label: string; title: string; icon: string; emp
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmployeeSideTabs {
-  @Input() employeeId: string | null = null;
-  @Input() isDoctor: boolean = false;
+  readonly employeeId = input<string | null>(null);
+  readonly isDoctor = input<boolean>(false);
 
-  @Input() leavehandle: number = 0;
-  @Input() shifthandle: number = 0;
-  @Input() experiencehandle: number = 0;
-  @Input() educationhandle: number = 0;
-  @Input() specialityhandle: number = 0;
+  readonly leavehandle = input<number>(0);
+  readonly shifthandle = input<number>(0);
+  readonly experiencehandle = input<number>(0);
+  readonly educationhandle = input<number>(0);
+  readonly specialityhandle = input<number>(0);
 
-  @Input() sideTabIndex: number = 0;
+  readonly sideTabIndexInput = input<number>(0, { alias: 'sideTabIndex' });
+  /** Starts from the input; this component can change it. */
+  readonly sideTabIndex = linkedSignal(() => this.sideTabIndexInput());
   @Output() sideTabIndexChange = new EventEmitter<number>();
 
   @Output() edit = new EventEmitter<EditRequest>();
@@ -43,19 +45,19 @@ export class EmployeeSideTabs {
     { tag: 'empspecialty', label: 'Specialty', title: 'Speciality', icon: 'medical_services', empty: 'No specialties added', doctorOnly: true },
   ];
 
-  get visibleLists(): SideTab[] { return this.lists.filter(l => !l.doctorOnly || this.isDoctor); }
-  get current(): SideTab | null { return this.sideTabIndex > 0 ? this.visibleLists[this.sideTabIndex - 1] ?? null : null; }
+  get visibleLists(): SideTab[] { return this.lists.filter(l => !l.doctorOnly || this.isDoctor()); }
+  get current(): SideTab | null { return this.sideTabIndex() > 0 ? this.visibleLists[this.sideTabIndex() - 1] ?? null : null; }
 
   handleOf(tag: string): number {
-    return tag === 'empoutofoffice' ? this.leavehandle : tag === 'empxperience' ? this.experiencehandle
-      : tag === 'empducation' ? this.educationhandle : this.specialityhandle;
+    return tag === 'empoutofoffice' ? this.leavehandle() : tag === 'empxperience' ? this.experiencehandle()
+      : tag === 'empducation' ? this.educationhandle() : this.specialityhandle();
   }
 
   onAddNew(tag: string, title: string) { this.edit.emit({ tag, title, key: 'xx' }); }
   onRowClicked(tag: string, title: string, key: any) { this.edit.emit({ tag, title, key }); }
 
   onIndexChange(index: number) {
-    this.sideTabIndex = index;
+    this.sideTabIndex.set(index);
     this.sideTabIndexChange.emit(index);
   }
 }

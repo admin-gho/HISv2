@@ -1,8 +1,8 @@
 <div class="ml">
-  <textarea #box class="ml-box" [rows]="minRows" [attr.maxlength]="maxlength" [placeholder]="placeholder || 'Type here…'"
-            [attr.aria-label]="row?.['n'] || 'Text'" [value]="text" (input)="typed($any($event.target).value)"></textarea>
+  <textarea #box class="ml-box" [rows]="minRows" [attr.maxlength]="maxlength()" [placeholder]="placeholder() || 'Type here…'"
+            [attr.aria-label]="row()?.['n'] || 'Text'" [value]="text" (input)="typed($any($event.target).value)"></textarea>
   <div class="ml-foot">
-    <span class="ml-count" [class.near]="count > maxlength * 0.9">{{ count }} / {{ maxlength }}</span>
+    <span class="ml-count" [class.near]="count > maxlength() * 0.9">{{ count }} / {{ maxlength() }}</span>
     @if (count > 0) {
       <button type="button" class="ml-clear" (click)="clear()"><gho-icon>backspace</gho-icon> Clear</button>
     }

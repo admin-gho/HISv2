@@ -1,5 +1,5 @@
 
-import { ChangeDetectorRef, Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Output, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { catchError, finalize, of } from 'rxjs';
@@ -19,7 +19,7 @@ export class DischargePatientComponent {
     private srv = inject(GHOService);
     private cdr = inject(ChangeDetectorRef);
 
-    @Input() admissionID: string | number = '0';
+    readonly admissionID = input<string | number>('0');
     @Output() close = new EventEmitter<void>();
 
     saving = false;
@@ -132,7 +132,7 @@ export class DischargePatientComponent {
     }
 
     proposeDischarge(): void {
-        const admissionID = String(this.admissionID ?? '').trim();
+        const admissionID = String(this.admissionID() ?? '').trim();
 
         if (!admissionID || admissionID === '0') {
             this.srv.openDialog(

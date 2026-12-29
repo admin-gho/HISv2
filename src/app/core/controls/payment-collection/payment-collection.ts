@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { GhoIcon } from '../ui/icon';
 
@@ -23,11 +23,11 @@ export class PaymentCollectionComponent {
   discountValue: number | null = null;
   discountReason = '';
 
-  @Input() subtotal = '0.00';
-  @Input() discount = '0.00';
-  @Input() tax = '0.00';
-  @Input() totalAmount = '0.00';
-  @Input() dueAmount = '0.00';
+  readonly subtotal = input('0.00');
+  readonly discount = input('0.00');
+  readonly tax = model('0.00');
+  readonly totalAmount = input('0.00');
+  readonly dueAmount = input('0.00');
 
   @Output() paymentReceived = new EventEmitter<any>();
 
@@ -48,12 +48,12 @@ export class PaymentCollectionComponent {
   /** Amount that will be collected: what was typed, else the amount due. */
   get toCollect(): number {
     const typed = Number(this.receivedAmount);
-    return this.receivedAmount !== '' && !isNaN(typed) ? typed : this.num(this.dueAmount);
+    return this.receivedAmount !== '' && !isNaN(typed) ? typed : this.num(this.dueAmount());
   }
 
   /** Change to give back when more than the due amount is received. */
   get change(): number {
-    return Math.max(0, this.toCollect - this.num(this.dueAmount));
+    return Math.max(0, this.toCollect - this.num(this.dueAmount()));
   }
 
   num(v: any): number {
@@ -66,7 +66,7 @@ export class PaymentCollectionComponent {
   }
 
   fillDue() {
-    this.receivedAmount = String(this.num(this.dueAmount));
+    this.receivedAmount = String(this.num(this.dueAmount()));
   }
 
   collectPayment() {

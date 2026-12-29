@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import {
   Component,
   EventEmitter,
-  Input,
-  Output
+  Output,
+  input, model
 } from '@angular/core';
 
 import { GhoIcon } from '../../../../core/controls/ui/icon';
@@ -24,9 +24,9 @@ export interface Provider {
 })
 export class AssignProvider {
 
-  @Input() providers: Provider[] = [];
+  readonly providers = input<Provider[]>([]);
 
-  @Input() selectedProviderId: string | number | null = null;
+  readonly selectedProviderId = model<string | number | null>(null);
 
   @Output() providerSelected =
     new EventEmitter<Provider>();
@@ -37,7 +37,7 @@ export class AssignProvider {
 
   selectProvider(provider: Provider): void {
 
-    this.selectedProviderId = provider.id;
+    this.selectedProviderId.set(provider.id);
 
     this.providerSelected.emit(provider);
 
@@ -45,8 +45,8 @@ export class AssignProvider {
 
 
   onAssign(): void {
-    const provider = this.providers.find(
-      p => p.id === this.selectedProviderId
+    const provider = this.providers().find(
+      p => p.id === this.selectedProviderId()
     );
 
     if (!provider) {

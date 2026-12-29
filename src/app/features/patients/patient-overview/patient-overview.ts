@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Input, OnChanges, Output, EventEmitter, signal, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnChanges, Output, EventEmitter, signal, SimpleChanges, input } from '@angular/core';
 import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { tags } from '../../../model/ghomodel';
@@ -29,7 +29,7 @@ const HIDDEN = /^(id|appointmentid|appointment id|apptid|orderid|laborderid|next
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatientDashboardComponent implements OnChanges {
-  @Input() patID: string = '0';
+  readonly patID = input<string>('0');
   @Output() editPatientEvent = new EventEmitter<void>();
   @Output() addInsuranceEvent = new EventEmitter<void>();
   @Output() editInsuranceEvent = new EventEmitter<any>();
@@ -115,7 +115,7 @@ export class PatientDashboardComponent implements OnChanges {
 
   // ================= API =================
   async get(): Promise<void> {
-    const id = String(this.patID ?? '').trim();
+    const id = String(this.patID() ?? '').trim();
     if (!id || id === '0') {
       this.pat.set({}); this.lab.set([]); this.apts.set([]); this.invs.set([]); this.notes.set([]);
       return;
@@ -124,7 +124,7 @@ export class PatientDashboardComponent implements OnChanges {
     this.loadError.set('');
     try {
       const r: any = await firstValueFrom(this.srv.getdata('helper', [{ T: 'dk1', V: id }, { T: 'c10', V: '22' }] as tags[]));
-      if (id !== String(this.patID).trim()) return;           // patient changed meanwhile
+      if (id !== String(this.patID()).trim()) return;           // patient changed meanwhile
       if (r.Status == 1) {
         this.pat.set(r.Data?.[0]?.[0] ?? {});
         this.lab.set(r.Data?.[1] ?? []);
@@ -145,7 +145,7 @@ export class PatientDashboardComponent implements OnChanges {
 
   async getNotes(): Promise<void> {
     try {
-      const r: any = await firstValueFrom(this.srv.getdata('patientnotes', [{ T: 'dk1', V: this.patID }, { T: 'c10', V: '2' }] as tags[]));
+      const r: any = await firstValueFrom(this.srv.getdata('patientnotes', [{ T: 'dk1', V: this.patID() }, { T: 'c10', V: '2' }] as tags[]));
       this.notes.set(r.Status == 1 && r.Data?.length ? r.Data[0] ?? [] : []);
     } catch {
       this.notes.set([]);
@@ -157,7 +157,7 @@ export class PatientDashboardComponent implements OnChanges {
     this.dialog.open(AddNoteDialog, {
       bare: true,
       width: '480px', maxWidth: '100%', disableClose: true, panelClass: 'patient-note-dialog',
-      data: { patientName: this.patientName, patientMrn: this.patID },
+      data: { patientName: this.patientName, patientMrn: this.patID() },
     }).afterClosed().subscribe(result => { if (result === true) this.getNotes(); });
   }
 

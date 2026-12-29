@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, OnChanges, Output, SimpleChanges, input, linkedSignal, model } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GHODataTable } from '../../../../core/controls/table/table';
 import { GhoTabs, GhoTab, GhoTabLabel } from '../../../../core/controls/ui/tabs';
@@ -16,18 +16,20 @@ export interface EditRequest {
   templateUrl: './order-details-tabs.html',
 })
 export class OrderDetailsTabs implements OnChanges {
-  @Input() id: string = "0"
-  @Input() ds: [] = [];
-  @Input() handle: number = 0;
-  @Input() sideTabIndex: number = 0;
+  readonly id = model<string>("0");
+  readonly ds = input<[]>([]);
+  readonly handle = input<number>(0);
+  readonly sideTabIndexInput = input<number>(0, { alias: 'sideTabIndex' });
+  /** Starts from the input; this component can change it. */
+  readonly sideTabIndex = linkedSignal(() => this.sideTabIndexInput());
   @Output() sideTabIndexChange = new EventEmitter<number>();
   @Output() edit = new EventEmitter<EditRequest>();
   type: string = '0';
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['handle']) {
       if (changes['handle'].currentValue) {
-        this.id = this.ds['BookingID'] || '0';
-        this.type = this.ds['BookingType'] || '0';
+        this.id.set(this.ds()['BookingID'] || '0');
+        this.type = this.ds()['BookingType'] || '0';
       }
     }
   }
@@ -42,7 +44,7 @@ export class OrderDetailsTabs implements OnChanges {
   }
 
   onIndexChange(index: number) {
-    this.sideTabIndex = index;
+    this.sideTabIndex.set(index);
     this.sideTabIndexChange.emit(index);
   }
 }

@@ -246,7 +246,7 @@
 } -->
 
 
-@if (apptid == '0') {
+@if (apptid() == '0') {
 <div class="card finder">
     <label>
         Doctor
@@ -441,12 +441,12 @@
         </div>
 
         <div class="actions">
-            @if (orderid != '0') {
+            @if (orderid() != '0') {
             <textarea rows="2" placeholder="Provider notes" aria-label="Provider notes"
-                [disabled]="ds?.['IsKey'] == '1'" [(ngModel)]="ProviderNotes">
+                [disabled]="ds()?.['IsKey'] == '1'" [(ngModel)]="ProviderNotes">
             </textarea>
 
-            <button type="button" class="btn" [disabled]="ds?.['IsKey'] == '1'" (click)="savenote()">
+            <button type="button" class="btn" [disabled]="ds()?.['IsKey'] == '1'" (click)="savenote()">
                 Save notes
             </button>
             }
