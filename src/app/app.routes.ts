@@ -43,15 +43,15 @@ export const routes: Routes = [
       {
         path: 'inpatients',
         //loadComponent: () => import('./features/in-patients/in-patients').then((m) => m.InPatients),
-         loadComponent: () => import('./features/encounter/inpatients/inpatients').then((m) => m.Inpatients),
-        
+        loadComponent: () => import('./features/encounter/inpatients/inpatients').then((m) => m.Inpatients),
+
       },
       {
         path: 'appointments',
         loadComponent: () =>
-         // import('./features/appointments/appointments').then((m) => m.Appointments),
-        import('./features/encounter/appointments/appointments').then((m) => m.Appointments),
-       
+          // import('./features/appointments/appointments').then((m) => m.Appointments),
+          import('./features/encounter/appointments/appointments').then((m) => m.Appointments),
+
       },
       {
         path: 'doctors',
@@ -156,7 +156,10 @@ export const routes: Routes = [
         path: 'ledgergroup',
         loadComponent: () => import('./features/accounts/ledgergroups/ledgergroup').then((m) => m.LedgerGroup),
       },
-
+      {
+        path: 'ledgerbook',
+        loadComponent: () => import('./features/accounts/ledgerbook/ledgerbook').then((m) => m.LedgerBook),
+      },
       {
         path: 'schedules',
         loadComponent: () => import('./features/schedule/timeslot/timeslots').then((m) => m.Timeslots),

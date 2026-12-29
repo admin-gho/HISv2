@@ -1,0 +1,102 @@
+<!-- Header -->
+<header class="lb-card lb-head">
+    <button type="button" class="ld-back" aria-label="Back to Ledger Book" (click)="back.emit()"><gho-icon>arrow_back</gho-icon></button>
+    <div class="lb-titles">
+        <h1>{{ ledger().LedgerName || 'Unnamed ledger' }}</h1>
+        <p>{{ subtitle() }}</p>
+    </div>
+    <button type="button" class="lb-btn" (click)="print()"><gho-icon>print</gho-icon>Print</button>
+    <button type="button" class="lb-btn" [disabled]="!rows().length" (click)="export()"><gho-icon>download</gho-icon>Export</button>
+</header>
+
+<!-- Balances -->
+<div class="lb-card ld-stats">
+    <div>
+        <span class="lb-round blue"><gho-icon>radio_button_unchecked</gho-icon></span>
+        <p>Opening <strong>{{ bal(opening()) }}</strong></p>
+    </div>
+    <div>
+        <span class="lb-round dr"><gho-icon>arrow_downward</gho-icon></span>
+        <p>Total Dr <strong>{{ amt(totaldr()) }}</strong></p>
+    </div>
+    <div>
+        <span class="lb-round cr"><gho-icon>arrow_upward</gho-icon></span>
+        <p>Total Cr <strong>{{ amt(totalcr()) }}</strong></p>
+    </div>
+    <div>
+        <span class="lb-round blue"><gho-icon>schedule</gho-icon></span>
+        <p>Closing <strong>{{ bal(closing()) }}</strong></p>
+    </div>
+</div>
+
+<!-- Filters -->
+<form class="lb-card lb-filters" (ngSubmit)="show()">
+    <label>From Date
+        <input type="date" name="from" required [(ngModel)]="from">
+    </label>
+    <label>To Date
+        <input type="date" name="to" required [(ngModel)]="to">
+    </label>
+    <label>Date Basis
+        <select name="basis" [(ngModel)]="basis">
+            <option value="voucher">Voucher date</option>
+            <option value="reconcile">Reconcile date</option>
+        </select>
+    </label>
+    <button type="submit" class="lb-btn lb-show" [disabled]="!from || !to">Show</button>
+</form>
+
+<div class="ld-body" [class.open]="selected()">
+    <!-- Voucher entries -->
+    <div class="lb-card lb-scroll">
+        <app-data-table title="Voucher Entries" countLabel="entries" rowKey="no" filterKey="type" searchPlaceholder="Search vouchers"
+            [data]="rows()" [columns]="columns" [bordered]="false" emptyMessage="No entries found."
+            (rowClick)="selected.set($event)">
+            <ng-template appTableCell="dr" let-value="value"><span class="dr">{{ value ? amt(value) : '' }}</span></ng-template>
+            <ng-template appTableCell="cr" let-value="value"><span class="cr">{{ value ? amt(value) : '' }}</span></ng-template>
+        </app-data-table>
+        <p class="lb-note">Sample data for preview.</p>
+    </div>
+
+    <!-- Clicked voucher -->
+    @if (selected(); as v) {
+    <aside class="lb-card ld-voucher">
+        <header>
+            <div>
+                <p>{{ v.type }} voucher</p>
+                <h2>{{ v.no }}</h2>
+            </div>
+            <button type="button" class="ld-back" aria-label="Close voucher" (click)="selected.set(null)"><gho-icon>close</gho-icon></button>
+        </header>
+
+        <strong class="ld-amount">{{ amt(v.dr || v.cr) }}</strong>
+
+        <!-- Both sides of the entry -->
+        <table>
+            <thead>
+                <tr><th>Account</th><th class="num">Dr</th><th class="num">Cr</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ v.dr ? ledger().LedgerName : v.account }}</td>
+                    <td class="num dr">{{ amt(v.dr || v.cr) }}</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>{{ v.dr ? v.account : ledger().LedgerName }}</td>
+                    <td></td>
+                    <td class="num cr">{{ amt(v.dr || v.cr) }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <dl>
+            <dt>Voucher date</dt><dd>{{ day(v.date) }}</dd>
+            <dt>Reconcile date</dt><dd>{{ day(v.reconciled) || 'Not reconciled' }}</dd>
+            @if (v.chq) { <dt>Chq/Trans No.</dt><dd>{{ v.chq }}</dd> }
+            <dt>Balance after</dt><dd>{{ bal(v.closing) }}</dd>
+            <dt>Notes</dt><dd>{{ v.notes }}</dd>
+        </dl>
+    </aside>
+    }
+</div>

@@ -1,0 +1,92 @@
+<gho-tabs class="azure-tabs" [selectedIndex]="idx()" (selectedIndexChange)="idx.set($event)">
+    <!-- ===== Search: ledger list ===== -->
+    <gho-tab>
+        <ng-template ghoTabLabel><gho-icon>search</gho-icon>Search</ng-template>
+
+        <div class="lb-tab">
+            <!-- Header -->
+            <header class="lb-card lb-head">
+                <span class="lb-logo"><gho-icon>menu_book</gho-icon></span>
+                <div class="lb-titles">
+                    <h1>Ledger Book</h1>
+                    <p>{{ subtitle() }}</p>
+                </div>
+                <button type="button" class="lb-btn" (click)="print()"><gho-icon>print</gho-icon>Print</button>
+                <button type="button" class="lb-btn" [disabled]="!rows().length" (click)="export()"><gho-icon>download</gho-icon>Export</button>
+            </header>
+
+            <div class="lb-layout">
+                <!-- Left side -->
+                <aside>
+                    <div class="lb-card lb-side">
+                        <h2><gho-icon>calendar_month</gho-icon>Date Basis</h2>
+                        <label class="lb-radio">
+                            <input type="radio" name="basis" value="voucher" [(ngModel)]="basis" (ngModelChange)="show()">Voucher date
+                        </label>
+                        <label class="lb-radio">
+                            <input type="radio" name="basis" value="reconcile" [(ngModel)]="basis" (ngModelChange)="show()">Reconcile date
+                        </label>
+                    </div>
+
+                    <div class="lb-card lb-side">
+                        <h2><gho-icon>functions</gho-icon>Summary</h2>
+                        <div class="lb-sum">
+                            <span class="lb-round blue"><gho-icon>radio_button_unchecked</gho-icon></span>Opening
+                            <strong>{{ amt(opening()) }}</strong>
+                        </div>
+                        <div class="lb-sum">
+                            <span class="lb-round dr"><gho-icon>arrow_downward</gho-icon></span>Total Dr
+                            <strong>{{ amt(totaldr()) }}</strong>
+                        </div>
+                        <div class="lb-sum">
+                            <span class="lb-round cr"><gho-icon>arrow_upward</gho-icon></span>Total Cr
+                            <strong>{{ amt(totalcr()) }}</strong>
+                        </div>
+                        <div class="lb-sum">
+                            <span class="lb-round blue"><gho-icon>schedule</gho-icon></span>Closing
+                            <strong>{{ amt(closing()) }}</strong>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Right side -->
+                <main>
+                    <form class="lb-card lb-filters" (ngSubmit)="show()">
+                        <label>From Date
+                            <input type="date" name="from" [(ngModel)]="from">
+                        </label>
+                        <label>To Date
+                            <input type="date" name="to" [(ngModel)]="to">
+                        </label>
+                        <label class="lb-ledger">Ledger
+                            <input type="text" name="ledger" [(ngModel)]="ledger">
+                        </label>
+                        <button type="submit" class="lb-btn lb-show">Show</button>
+                    </form>
+
+                    <div class="lb-card lb-scroll">
+                        <app-data-table title="Ledger Book" countLabel="ledgers" rowKey="AccountLedgerID" [data]="rows()" [columns]="columns"
+                            [searchable]="false" [bordered]="false" [emptyMessage]="loading() ? 'Loading...' : 'No ledgers found.'"
+                            (rowClick)="rowclicked($event)">
+                            <!-- Dr in red, Cr in green -->
+                            <ng-template appTableCell="Debit" let-value="value"><span class="dr">{{ amt(value) }}</span></ng-template>
+                            <ng-template appTableCell="Credit" let-value="value"><span class="cr">{{ amt(value) }}</span></ng-template>
+                        </app-data-table>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </gho-tab>
+
+    <!-- ===== Details: opens when a ledger is clicked ===== -->
+    <gho-tab [disabled]="!opened().length">
+        <ng-template ghoTabLabel><gho-icon>menu_book</gho-icon>Details</ng-template>
+
+        <!-- Rebuilt for each click, so nothing of the previous ledger stays -->
+        @for (d of opened(); track d) {
+        <div class="lb-tab">
+            <app-ledger-detail [ledger]="d.ledger" [from]="d.from" [to]="d.to" [basis]="d.basis" (back)="idx.set(0)"></app-ledger-detail>
+        </div>
+        }
+    </gho-tab>
+</gho-tabs>

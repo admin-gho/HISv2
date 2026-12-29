@@ -1,0 +1,157 @@
+/* Only what ledgerbook.scss does not cover */
+.ld-back {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    padding: 0;
+    border: 1px solid #dbe6f1;
+    border-radius: 8px;
+    background: #fff;
+    color: #12305a;
+
+    &:hover {
+        background: #f1f7fd;
+    }
+}
+
+/* Balances */
+.ld-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+
+    > div {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+    }
+
+    > div + div {
+        border-left: 1px solid #dbe6f1;
+    }
+
+    p {
+        color: #54677f;
+    }
+
+    strong {
+        display: block;
+        font-size: 18px;
+        font-weight: 600;
+        color: #12305a;
+    }
+}
+
+.lb-filters select {
+    width: 177px;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #bfd0e2;
+    border-radius: 7px;
+    background: #fff;
+    color: #1b2430;
+    font: inherit;
+}
+
+/* Table and voucher panel */
+.ld-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+
+    &.open {
+        grid-template-columns: minmax(0, 1fr) 360px;
+    }
+}
+
+.ld-voucher {
+    padding: 16px;
+
+    header {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    header p,
+    dt,
+    th {
+        color: #54677f;
+    }
+
+    h2 {
+        margin: 0;
+        font-size: 18px;
+        line-height: 26px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        padding: 9px 0 9px 8px;
+        border-bottom: 1px solid #dbe6f1;
+        text-align: left;
+    }
+
+    th:first-child,
+    td:first-child {
+        padding-left: 0;
+    }
+
+    th {
+        font-weight: 500;
+    }
+
+    .num {
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px 16px;
+        margin: 16px 0 0;
+    }
+
+    dd {
+        margin: 0;
+        text-align: right;
+    }
+}
+
+.ld-amount {
+    display: block;
+    margin: 12px 0 8px;
+    font-size: 26px;
+    font-weight: 600;
+    color: #12305a;
+}
+
+@media (max-width: 1200px) {
+    .ld-body.open {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Show the clicked voucher above the table */
+    .ld-voucher {
+        order: -1;
+    }
+}
+
+@media (max-width: 800px) {
+    .ld-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ld-stats > div:nth-child(3) {
+        border-left: 0;
+    }
+}
