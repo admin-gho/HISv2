@@ -6,6 +6,7 @@
 /out-tsc
 /bazel-out
 /release
+/electron/*.cjs
  
 # Node
 /node_modules

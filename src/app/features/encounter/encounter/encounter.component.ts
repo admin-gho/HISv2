@@ -67,6 +67,14 @@ export class EncounterComponent {
     return (name ?? '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
   }
 
+  /** 'male' | 'female' | '' from an age/sex text like '34 Y / F' or '34 M'. */
+  sexOf(ageGender?: string): string {
+    const s = ` ${String(ageGender ?? '').toUpperCase()} `;
+    if (s.includes('FEMALE') || / F[ /,)]/.test(s) || /\dF\b/.test(s)) return 'female';
+    if (s.includes('MALE') || / M[ /,)]/.test(s) || /\dM\b/.test(s)) return 'male';
+    return '';
+  }
+
   load() {
     if (!this.patientId() || this.patientId() === '0') { return; }
     const tv: tags[] = [{ T: 'dk1', V: String(this.patientId()) }, { T: 'c10', V: '1' }];

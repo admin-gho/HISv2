@@ -1,61 +1,72 @@
 <div class="enc">
 
-  <!-- header: new encounter | open encounter | scribe -->
-  <header class="enc-head">
-    <!-- "Encounters" button only when the patient has encounters -->
-    @if (hasEncounters()) {
-      @let shown = listVisible();
-      <button type="button" class="enc-toggle" [class.on]="shown" (click)="toggleList()"
-        [attr.aria-expanded]="shown" aria-controls="enc-list"
-        [attr.aria-label]="(shown ? 'Hide' : 'Show') + ' encounter list'" [title]="(shown ? 'Hide' : 'Show') + ' encounter list'">
-        <gho-icon aria-hidden="true">{{ shown ? 'menu_open' : 'menu' }}</gho-icon>
-        <span>Encounters</span>
-        @if (encCount() !== null) { <span class="enc-count">{{ encCount() }}</span> }
-      </button>
-    }
-
-    <gs-new-encounter-menu [showList]="false" [fullWidth]="false" [selected]="selectedType()"
-      (picked)="onNew($event)" />
-
-    <div class="people">
-      <div class="person">
+  <!-- header: who (patient, doctor) | actions · current encounter strip -->
+  <header class="eh">
+    <div class="eh-top">
+      <div class="eh-patient">
         @if (info()?.patUrl) {
-        <img [src]="info().patUrl" alt="" (error)="info.set({ ...info(), patUrl: null })">
+          <img class="eh-av lg" [src]="info().patUrl" alt="" (error)="info.set({ ...info(), patUrl: null })">
         } @else {
-        <span class="avatar">{{ initials(info()?.patient) }}</span>
+          <span class="eh-av lg" [attr.data-sex]="sexOf(info()?.ageGender)" aria-hidden="true">{{ initials(info()?.patient) || '?' }}</span>
         }
-        <div><small>Patient</small><strong>{{ info()?.patient }}</strong></div>
+        <div class="eh-who">
+          <strong class="eh-name" [title]="info()?.patient ?? ''">{{ info()?.patient || 'Patient' }}</strong>
+          <div class="eh-meta">
+            @if (info()?.ageGender) { <span>{{ info().ageGender }}</span> }
+            @if (info()?.ipId && info().ipId !== '0') { <span class="eh-chip ip"><gho-icon aria-hidden="true">hotel</gho-icon>IP {{ info().ipId }}</span> }
+          </div>
+        </div>
       </div>
 
-      <div class="person">
-        @if (info()?.drImg) {
-        <img [src]="info().drImg" alt="" (error)="info.set({ ...info(), drImg: null })">
-        } @else {
-        <span class="avatar">{{ initials(info()?.doctor) }}</span>
+      @if (info()?.doctor) {
+        <div class="eh-doctor" title="Doctor">
+          @if (info()?.drImg) {
+            <img class="eh-av" [src]="info().drImg" alt="" (error)="info.set({ ...info(), drImg: null })">
+          } @else {
+            <span class="eh-av dr" aria-hidden="true"><gho-icon>medical_services</gho-icon></span>
+          }
+          <div class="eh-who">
+            <small>Doctor</small>
+            <span class="eh-dname">{{ info().doctor }}</span>
+          </div>
+        </div>
+      }
+
+      <div class="eh-actions">
+        <!-- "Encounters" button only when the patient has encounters -->
+        @if (hasEncounters()) {
+          @let shown = listVisible();
+          <button type="button" class="eh-toggle" [class.on]="shown" (click)="toggleList()"
+            [attr.aria-expanded]="shown" aria-controls="enc-list"
+            [attr.aria-label]="(shown ? 'Hide' : 'Show') + ' encounter list'" [title]="(shown ? 'Hide' : 'Show') + ' encounter list'">
+            <gho-icon aria-hidden="true">{{ shown ? 'menu_open' : 'view_list' }}</gho-icon>
+            <span class="eh-toggle-txt">Encounters</span>
+            @if (encCount() !== null) { <span class="eh-count">{{ encCount() }}</span> }
+          </button>
         }
-        <div><small>Doctor</small><strong>{{ info()?.doctor }}</strong></div>
+        <gs-new-encounter-menu [showList]="false" [fullWidth]="false" [selected]="selectedType()" (picked)="onNew($event)" />
       </div>
     </div>
 
-
-    <div class="enc-current" aria-live="polite">
+    <div class="eh-cur" aria-live="polite">
       @if (current(); as c) {
-      <gho-icon aria-hidden="true">{{ c.done ? 'task' : 'pending_actions' }}</gho-icon>
-      <span class="enc-name">{{ c.type }} </span>
-
-      @if (c.time) { <span class="enc-time">{{ toLocal(c.time) | date: 'd MMM y, h:mm a' }}</span> }
-      @if (isNew()) { <span class="enc-badge new">New · not saved</span> }
-
-      @else { <span class="enc-badge" [class.ok]="c.done" [class.warn]="!c.done">{{ c.done ? 'Completed' : 'Open'
-        }}</span> }
+        <span class="eh-cur-ic" [class.done]="c.done" [class.new]="isNew()" aria-hidden="true">
+          <gho-icon>{{ isNew() ? 'add_circle' : c.done ? 'task_alt' : 'pending_actions' }}</gho-icon>
+        </span>
+        <span class="eh-cur-name">{{ c.type }}</span>
+        @if (c.time) {
+          <span class="eh-cur-time"><gho-icon aria-hidden="true">schedule</gho-icon>{{ toLocal(c.time) | date: 'd MMM y, h:mm a' }}</span>
+        }
+        @if (isNew()) {
+          <span class="eh-badge new">New · not saved</span>
+        } @else {
+          <span class="eh-badge" [class.ok]="c.done" [class.warn]="!c.done">{{ c.done ? 'Completed' : 'Open' }}</span>
+        }
       } @else {
-      <span class="enc-none">No encounter selected</span>
+        <span class="eh-cur-ic none" aria-hidden="true"><gho-icon>event_note</gho-icon></span>
+        <span class="eh-none">No encounter selected</span>
       }
-       @if (info()?.ipId) {
-        
-       }
-            
-    </div>   
+    </div>
   </header>
 
   <!-- body: list | form -->
