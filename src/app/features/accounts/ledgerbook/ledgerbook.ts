@@ -20,29 +20,70 @@ export class LedgerBook implements OnInit {
     srv = inject(GHOService);
     tv: tags[] = [];
     private sub?: Subscription;
+    private detailsub?: Subscription;
 
-    // Filters
     basis: string = 'voucher';
-    from: string = formatDate(new Date(), 'yyyy-MM-01', 'en-US'); // 1st of this month
-    to: string = formatDate(new Date(), 'yyyy-MM-dd', 'en-US'); // today
+    from: string = formatDate(new Date(), 'yyyy-MM-01', 'en-US');
+    to: string = formatDate(new Date(), 'yyyy-MM-dd', 'en-US');
     ledger: string = '';
 
     idx = signal<number>(0);
-    opened = signal<any[]>([]); 
+    opened = signal<any[]>([]);
 
     columns: TableColumn[] = [
-        { key: 'LedgerID', header: 'Ledger No.', sortable: true },
-        { key: 'LedgerName', header: 'Ledger Name', sortable: true, bold: true },
-        { key: 'OpeningBalance', header: 'Opening', align: 'right', sortable: true, format: r => this.amt(r.OpeningBalance) },
-        { key: 'Debit', header: 'Dr', align: 'right', sortable: true, format: r => this.amt(r.Debit) },
-        { key: 'Credit', header: 'Cr', align: 'right', sortable: true, format: r => this.amt(r.Credit) },
-        { key: 'ClosingBalance', header: 'Closing', align: 'right', sortable: true, format: r => this.amt(r.ClosingBalance) },
+        {
+            key: 'TransactionDate',
+            header: 'Date',
+            sortable: true,
+            format: r => this.day(r.TransactionDate)
+        },
+        {
+            key: 'VoucherType',
+            header: 'Type',
+            sortable: true
+        },
+        {
+            key: 'VoucherNumber',
+            header: 'Voucher No.',
+            sortable: true
+        },
+        {
+            key: 'LedgerName',
+            header: 'Ledger Name',
+            sortable: true,
+            bold: true
+        },
+        {
+            key: 'Notes',
+            header: 'Notes',
+            sortable: true
+        },
+        {
+            key: 'Debit',
+            header: 'Dr',
+            align: 'right',
+            sortable: true,
+            format: r => this.amt(r.Debit)
+        },
+        {
+            key: 'Credit',
+            header: 'Cr',
+            align: 'right',
+            sortable: true,
+            format: r => this.amt(r.Credit)
+        },
+        {
+            key: 'RunningBalance',
+            header: 'Balance',
+            align: 'right',
+            sortable: true,
+            format: r => this.amt(r.RunningBalance)
+        }
     ];
-
     loading = signal<boolean>(false);
     subtitle = signal<string>('');
     filtertext = signal<string>('');
-    allrows = signal<any[]>([]); 
+    allrows = signal<any[]>([]);
 
     rows = computed(() => {
         const text = this.filtertext().toLowerCase();
@@ -72,11 +113,11 @@ export class LedgerBook implements OnInit {
         this.tv.push({ T: 'c10', V: '2' });
 
         this.loading.set(true);
-        this.allrows.set([]); // clear the old rows while loading
+        this.allrows.set([]);
         this.filtertext.set(this.ledger.trim());
         this.subtitle.set(`${this.ledger.trim() || 'All ledgers'}, ${this.day(this.from)} to ${this.day(this.to)} by ${this.basis} date`);
 
-        this.sub?.unsubscribe(); // ignore an older request that is still running
+        this.sub?.unsubscribe();
         this.sub = this.srv
             .getdata('accounts', this.tv)
             .pipe(
@@ -88,7 +129,6 @@ export class LedgerBook implements OnInit {
             )
             .subscribe((r: any) => {
                 this.loading.set(false);
-                // Rows are in Data[0] (or [0], if the service already returns only Data)
                 this.allrows.set((r?.Data ?? r)?.[0] ?? []);
             });
     }
@@ -98,8 +138,36 @@ export class LedgerBook implements OnInit {
     }
 
     rowclicked(row: any) {
-        this.opened.set([{ ledger: row, from: this.from, to: this.to, basis: this.basis }]);
-        this.idx.set(1);
+        const { from, to, basis } = this;
+
+        const filter = {
+            accountVoucherId: row.AccountVoucherID,
+            fromDate: from || null,
+            toDate: to || null,
+            dateBasis: basis === 'voucher' ? 'V' : 'R',
+            companyId: null,
+        };
+
+        const tv: tags[] = [
+            { T: 'c1', V: JSON.stringify(filter) },
+            { T: 'c10', V: '2' },
+        ];
+
+        this.detailsub?.unsubscribe();
+
+        this.detailsub = this.srv
+            .getdata('accounts', tv)
+            .subscribe((r: any) => {
+                this.opened.set([{
+                    ledger: row,
+                    result: r?.Data ?? r ?? [],
+                    from,
+                    to,
+                    basis
+                }]);
+
+                this.idx.set(1);
+            });
     }
 
     print() {
