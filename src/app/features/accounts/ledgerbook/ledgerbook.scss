@@ -1,6 +1,16 @@
+/* Shared with ledger-detail */
+$text: #1b2430;
+$muted: #54677f;
+$navy: #12305a;
+$blue: #0b7fe0;
+$red: #b3261e;
+$green: #14733f;
+$line: #dbe6f1;
+$input-line: #bfd0e2;
+
 :host {
     display: block;
-    color: #1b2430;
+    color: $text;
     font: 14px/1.4 Inter, Roboto, Arial, sans-serif;
     font-variant-numeric: tabular-nums;
 }
@@ -34,7 +44,7 @@ gho-icon {
 
 .lb-card {
     background: #fff;
-    border: 1px solid #dbe6f1;
+    border: 1px solid $line;
     border-radius: 10px;
     margin-bottom: 12px;
 }
@@ -54,12 +64,12 @@ gho-icon {
     width: 37px;
     height: 37px;
     border-radius: 9px;
-    background: #0b7fe0;
+    background: $blue;
     color: #fff;
-}
 
-.lb-logo gho-icon {
-    font-size: 22px;
+    gho-icon {
+        font-size: 22px;
+    }
 }
 
 .lb-titles {
@@ -70,12 +80,12 @@ h1 {
     font-size: 22px;
     line-height: 26px;
     font-weight: 600;
-    color: #12305a;
+    color: $navy;
 }
 
 .lb-titles p,
 .lb-note {
-    color: #54677f;
+    color: $muted;
 }
 
 /* Buttons */
@@ -86,22 +96,22 @@ h1 {
     gap: 10px;
     height: 42px;
     padding: 0 17.5px;
-    border: 1px solid #dbe6f1;
+    border: 1px solid $line;
     border-radius: 6px;
     background: #fff;
     font-size: 15px;
     font-weight: 500;
-}
 
-.lb-btn:disabled {
-    opacity: 0.5;
-    cursor: default;
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
 }
 
 .lb-show {
     width: 84px;
     border: 0;
-    background: #0b7fe0;
+    background: $blue;
     color: #fff;
     font-weight: 600;
 }
@@ -126,11 +136,11 @@ h2 {
     font-size: 15px;
     line-height: 21px;
     font-weight: 600;
-    color: #12305a;
-}
+    color: $navy;
 
-h2 gho-icon {
-    color: #0b7fe0;
+    gho-icon {
+        color: $blue;
+    }
 }
 
 .lb-radio {
@@ -139,33 +149,18 @@ h2 gho-icon {
     gap: 7px;
     height: 34px;
     font-size: 15px;
+
+    input {
+        width: 17px;
+        height: 17px;
+        margin: 0;
+        accent-color: $blue;
+    }
 }
 
-.lb-radio input {
-    width: 17px;
-    height: 17px;
-    margin: 0;
-    accent-color: #0b7fe0;
-}
-
+/* Summary card */
 .lb-side:nth-child(2) {
     padding-bottom: 9px;
-}
-
-.lb-quick {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    width: 100%;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    background: none;
-    font-size: 15px;
-}
-
-.lb-next {
-    margin-left: auto;
 }
 
 .lb-round {
@@ -173,9 +168,9 @@ h2 gho-icon {
     place-items: center;
     width: 32px;
     height: 32px;
-    border: 1px solid #dbe6f1;
+    border: 1px solid $line;
     border-radius: 50%;
-    color: #54677f;
+    color: $muted;
 }
 
 .lb-sum {
@@ -183,27 +178,27 @@ h2 gho-icon {
     align-items: center;
     gap: 9px;
     height: 41.5px;
-    color: #54677f;
+    color: $muted;
     font-size: 14.3px;
+
+    strong {
+        margin-left: auto;
+        font-weight: 600;
+        color: $navy;
+    }
 }
 
-.lb-sum strong {
-    margin-left: auto;
-    font-weight: 600;
-    color: #12305a;
-}
-
-/* Colours */
+/* Colours: keep after .lb-round so .dr and .cr override its colour */
 .lb-round.blue {
-    color: #0b7fe0;
+    color: $blue;
 }
 
 .dr {
-    color: #b3261e;
+    color: $red;
 }
 
 .cr {
-    color: #14733f;
+    color: $green;
 }
 
 /* Filters */
@@ -213,29 +208,29 @@ h2 gho-icon {
     align-items: flex-end;
     gap: 12px;
     padding: 11px 14px 14px;
-}
 
-.lb-filters label {
-    display: grid;
-    gap: 7px;
-    color: #54677f;
-    font-weight: 500;
-}
+    label {
+        display: grid;
+        gap: 7px;
+        color: $muted;
+        font-weight: 500;
+    }
 
-.lb-filters input {
-    width: 177px;
-    height: 42px;
-    padding: 0 14px;
-    border: 1px solid #bfd0e2;
-    border-radius: 7px;
-    background: #fff;
-    color: #1b2430;
-    font: inherit;
-    font-size: 14.7px;
-}
+    input {
+        width: 177px;
+        height: 42px;
+        padding: 0 14px;
+        border: 1px solid $input-line;
+        border-radius: 7px;
+        background: #fff;
+        color: $text;
+        font: inherit;
+        font-size: 14.7px;
+    }
 
-.lb-filters .lb-ledger {
-    flex: 0 1 532px;
+    .lb-ledger {
+        flex: 0 1 532px;
+    }
 }
 
 .lb-ledger input {

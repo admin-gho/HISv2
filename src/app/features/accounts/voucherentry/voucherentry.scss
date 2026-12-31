@@ -1,0 +1,551 @@
+$line: #d5e5f3;
+$input: #bfd3e6;
+$navy: #12305a;
+$text: #1b2430;
+$muted: #54677f;
+$blue: #0b7fe3;
+$link: #0a68b8;
+$red: #b3261e;
+$green: #17733c;
+$amber: #955000;
+
+.ve-page {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: $text;
+
+    *,
+    *::before {
+        box-sizing: border-box;
+    }
+
+    h1,
+    h2,
+    p {
+        margin: 0;
+    }
+
+    button {
+        font: inherit;
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 2px solid $blue;
+        outline-offset: 1px;
+    }
+
+    .dr { color: $red; }
+    .cr { color: $green; }
+    .warn { color: $amber; font-weight: 500; }
+    .muted { color: $muted; }
+    .num { text-align: right; }
+}
+
+.ve-card {
+    border: 1px solid $line;
+    border-radius: 10px;
+    background: #fff;
+}
+
+/* Header */
+.ve-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 11px;
+
+    h1 {
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 26px;
+        color: $navy;
+    }
+
+    p {
+        font-size: 13px;
+        color: $muted;
+    }
+}
+
+.ve-logo {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 7px;
+    background: $blue;
+    color: #fff;
+}
+
+.ve-titles {
+    flex: 1;
+    min-width: 220px;
+}
+
+.ve-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: $muted;
+    white-space: nowrap;
+    cursor: pointer;
+
+    input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: $blue;
+    }
+}
+
+.ve-date {
+    display: flex;
+    align-items: center;
+    height: 38px;
+    border: 1px solid $line;
+    border-radius: 8px;
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: $text;
+    }
+
+    input {
+        width: 134px;
+        border: 0;
+        background: none;
+        font: inherit;
+        font-weight: 600;
+        color: $text;
+    }
+}
+
+.ve-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid $line;
+    border-radius: 6px;
+    background: #fff;
+    color: $text;
+    white-space: nowrap;
+
+    &:hover {
+        background: #f1f7fd;
+    }
+}
+
+/* Layout */
+.ve-layout {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+
+    > aside,
+    > main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+}
+
+/* Left cards */
+.ve-side {
+    padding: 14px;
+
+    h2 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: $navy;
+
+        gho-icon {
+            color: $blue;
+        }
+    }
+}
+
+.ve-round {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border: 1px solid $line;
+    border-radius: 50%;
+}
+
+.ve-type {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 5px 0;
+    border: 0;
+    background: none;
+    color: $muted;
+    text-align: left;
+
+    &:hover,
+    &.on {
+        color: $link;
+    }
+
+    &.on {
+        font-weight: 600;
+
+        .ve-round {
+            border-color: $blue;
+        }
+    }
+
+    .ve-arrow {
+        margin-left: auto;
+    }
+}
+
+.ve-sum {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    color: $muted;
+
+    strong {
+        margin-left: auto;
+        font-weight: 600;
+        color: $navy;
+    }
+
+    &.warn strong { color: $amber; }
+    &.ok { color: $green; }
+    &.ok strong { color: $green; }
+
+    &.warn .ve-round,
+    &.ok .ve-round {
+        border-color: currentColor;
+    }
+}
+
+.ve-recent {
+    padding-bottom: 4px;
+
+    > p {
+        padding-bottom: 8px;
+        font-size: 13px;
+        color: $muted;
+    }
+
+    strong {
+        color: $navy;
+    }
+}
+
+.ve-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 -14px;
+    padding: 6px 14px;
+    border-top: 1px solid $line;
+
+    small {
+        display: block;
+        font-size: 13px;
+        color: $muted;
+    }
+}
+
+/* Fields */
+.ve-field {
+    display: grid;
+    gap: 6px;
+    align-content: end;
+    min-width: 0;
+    font-size: 13px;
+    color: $muted;
+
+    > .dr,
+    > .cr {
+        font-weight: 500;
+    }
+
+    > input,
+    > select {
+        width: 100%;
+        height: 38px;
+        padding: 0 12px;
+        border: 1px solid $input;
+        border-radius: 8px;
+        background: #fff;
+        font: inherit;
+        font-size: 14px;
+        color: $text;
+
+        &:disabled {
+            opacity: 1;
+            color: $muted;
+        }
+    }
+
+    /* No arrows inside the amount boxes */
+    input[type='number'] {
+        appearance: textfield;
+
+        &::-webkit-inner-spin-button,
+        &::-webkit-outer-spin-button {
+            appearance: none;
+            margin: 0;
+        }
+    }
+}
+
+/* Add a line */
+.ve-line {
+    display: grid;
+    grid-template-columns: 3.1fr 1fr 1fr 2.1fr auto;
+    gap: 10px;
+    align-items: end;
+    padding: 12px;
+}
+
+.ve-ledger {
+    position: relative;
+}
+
+.ve-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ve-add {
+    min-width: 80px;
+    border-color: $blue;
+    color: $link;
+    font-weight: 600;
+}
+
+.ve-error {
+    grid-column: 1 / -1;
+    font-size: 13px;
+    color: $red;
+}
+
+.ve-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    max-height: 300px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    border: 1px solid $input;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 20px rgb(18 48 90 / 16%);
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 5px 14px;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    li + li {
+        border-top: 1px solid #e6eef6;
+    }
+
+    strong {
+        display: block;
+        font-weight: 600;
+        color: $text;
+    }
+
+    small {
+        font-size: 13px;
+        color: $muted;
+    }
+
+    .on {
+        background: #f4f9fe;
+
+        strong {
+            color: $link;
+        }
+    }
+
+    .none {
+        padding: 10px 14px;
+        cursor: default;
+    }
+}
+
+/* Entries */
+.ve-entries {
+    overflow-x: auto;
+
+    table {
+        width: 100%;
+        min-width: 820px;
+        height: 306px; /* keeps the total at the bottom when there are few rows */
+        table-layout: fixed;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        height: 38px;
+        padding: 4px 10px;
+        border-bottom: 1px solid $line;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    th {
+        font-size: 13px;
+        font-weight: 500;
+        color: $muted;
+    }
+
+    .num {
+        white-space: nowrap;
+    }
+
+    .bold {
+        font-weight: 500;
+    }
+
+    tbody .on {
+        background: #f4f9fe;
+    }
+
+    /* Empty row takes the free height */
+    .ve-space td {
+        height: auto;
+        padding: 0;
+    }
+
+    tfoot td {
+        border-bottom: 0;
+        font-weight: 600;
+    }
+}
+
+.ve-actions {
+    display: flex;
+    gap: 6px;
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        flex: none;
+        padding: 0;
+        border: 1px solid $line;
+        border-radius: 6px;
+        background: #fff;
+
+        &:hover {
+            background: #f1f7fd;
+        }
+    }
+}
+
+/* Narration and bank details */
+.ve-more {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+
+    .full {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Net amount and save */
+.ve-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 12px;
+}
+
+.ve-net {
+    flex: 1;
+    min-width: 260px;
+    color: $muted;
+
+    strong {
+        margin-left: 6px;
+        font-size: 21px;
+        font-weight: 600;
+        color: $navy;
+    }
+
+    small {
+        font-size: 13px;
+    }
+}
+
+.ve-save {
+    border-color: $blue;
+    background: $blue;
+    color: #fff;
+    font-weight: 600;
+
+    &:hover {
+        background: $link;
+    }
+}
+
+.ve-note {
+    font-size: 13px;
+    color: $muted;
+}
+
+@media (max-width: 1100px) {
+    .ve-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ve-line {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ve-ledger {
+        grid-column: 1 / -1;
+    }
+
+    .ve-more {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

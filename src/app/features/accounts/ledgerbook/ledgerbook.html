@@ -68,15 +68,10 @@
                             [data]="rows()" [columns]="columns" [searchable]="false" [bordered]="false"
                             [emptyMessage]="loading() ? 'Loading...' : 'No transactions found.'"
                             (rowClick)="rowclicked($event)">
-
-                            <ng-template appTableCell="Debit" let-value="value">
-                                <span class="dr">{{ amt(value) }}</span>
-                            </ng-template>
-
-                            <ng-template appTableCell="Credit" let-value="value">
-                                <span class="cr">{{ amt(value) }}</span>
-                            </ng-template>
-
+                            <ng-template appTableCell="Debit" let-value="value"><span class="dr">{{ amt(value)
+                                    }}</span></ng-template>
+                            <ng-template appTableCell="Credit" let-value="value"><span class="cr">{{ amt(value)
+                                    }}</span></ng-template>
                         </app-data-table>
                     </div>
                 </main>
@@ -87,7 +82,7 @@
     <gho-tab [disabled]="!opened().length">
         <ng-template ghoTabLabel>
             <gho-icon>menu_book</gho-icon>
-            {{ opened()[0]?.ledger?.VoucherNumber ?? 'Details' }}
+            {{ opened().at(0)?.ledger?.VoucherNumber ?? 'Details' }}
         </ng-template>
 
         @for (d of opened(); track d) {

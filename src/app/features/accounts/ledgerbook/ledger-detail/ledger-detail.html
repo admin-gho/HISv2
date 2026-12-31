@@ -1,233 +1,327 @@
 @if (voucher(); as v) {
-<!-- Header -->
+
+<!-- Voucher Header -->
 <header class="lb-card lb-head">
-    <button type="button" class="ld-back" aria-label="Back to Ledger Book"
-        (click)="back.emit()"><gho-icon>arrow_back</gho-icon></button>
+
+    <button type="button" class="ld-back" aria-label="Back to Ledger Book" (click)="back.emit()">
+        <gho-icon>arrow_back</gho-icon>
+    </button>
+
     <div class="lb-titles">
         <div class="ld-title">
             <h1>{{ v.no }}</h1>
-            <span class="ld-badge" [ngClass]="v.type.toLowerCase()">{{ v.type }}</span>
+
+            <span class="ld-badge" [ngClass]="v.type.toLowerCase()">
+                {{ v.type }}
+            </span>
         </div>
-        <p>Voucher dated {{ day(v.date) }}, opened from {{ ledger().LedgerName || 'Unnamed ledger' }}</p>
+
+        <p>
+            Voucher dated {{ day(v.date) }},
+            opened from {{ ledger().LedgerName || 'Unnamed ledger' }}
+        </p>
     </div>
+
     <div class="ld-pager">
-        <button type="button" class="ld-back" aria-label="Previous voucher" [disabled]="index() === 0"
-            (click)="move(-1)"><gho-icon>chevron_left</gho-icon></button>
-        <span>{{ index() + 1 }} of {{ rows().length }}</span>
-        <button type="button" class="ld-back" aria-label="Next voucher" [disabled]="index() === rows().length - 1"
-            (click)="move(1)"><gho-icon>chevron_right</gho-icon></button>
+        <button type="button" class="ld-back" aria-label="Previous voucher" [disabled]="index() <= 0"
+            (click)="move(-1)">
+            <gho-icon>chevron_left</gho-icon>
+        </button>
+
+        <span>{{ index() + 1 }} of {{ mappedEntries().length }}</span>
+
+        <button type="button" class="ld-back" aria-label="Next voucher"
+            [disabled]="index() >= mappedEntries().length - 1" (click)="move(1)">
+            <gho-icon>chevron_right</gho-icon>
+        </button>
     </div>
-    <button type="button" class="lb-btn" (click)="print()"><gho-icon>print</gho-icon>Print</button>
-    <button type="button" class="lb-btn" (click)="export()"><gho-icon>download</gho-icon>Export</button>
+
+    <button type="button" class="lb-btn" (click)="print()">
+        <gho-icon>print</gho-icon>
+        Print
+    </button>
+
+    <button type="button" class="lb-btn" (click)="export()">
+        <gho-icon>download</gho-icon>
+        Export
+    </button>
+
 </header>
 
-<!-- Amount and balances -->
+
+<!-- Voucher Amount and Balances -->
 <div class="lb-card ld-stats">
+
     <div>
-        <span class="lb-round" [ngClass]="v.dr ? 'dr' : 'cr'"><gho-icon>{{ v.dr ? 'arrow_downward' : 'arrow_upward'
-                }}</gho-icon></span>
-        <p>Voucher Amount <strong>{{ amt(v.dr || v.cr) }} {{ v.dr ? 'Dr' : 'Cr' }}</strong></p>
+        <span class="lb-round" [ngClass]="v.dr ? 'dr' : 'cr'">
+            <gho-icon>
+                {{ v.dr ? 'arrow_downward' : 'arrow_upward' }}
+            </gho-icon>
+        </span>
+
+        <p>
+            Voucher Amount
+            <strong>
+                {{ amt(v.dr || v.cr) }}
+                {{ v.dr ? 'Dr' : 'Cr' }}
+            </strong>
+        </p>
     </div>
+
     <div>
-        <span class="lb-round blue"><gho-icon>radio_button_unchecked</gho-icon></span>
-        <p>Ledger Balance Before <strong>{{ bal(v.before) }}</strong></p>
+        <span class="lb-round blue">
+            <gho-icon>radio_button_unchecked</gho-icon>
+        </span>
+
+        <p>
+            Ledger Balance Before
+            <strong>Not available</strong>
+        </p>
     </div>
+
     <div>
-        <span class="lb-round blue"><gho-icon>schedule</gho-icon></span>
-        <p>Ledger Balance After <strong>{{ bal(v.closing) }}</strong></p>
+        <span class="lb-round blue">
+            <gho-icon>schedule</gho-icon>
+        </span>
+
+        <p>
+            Ledger Balance After
+            <strong>Not available</strong>
+        </p>
     </div>
+
     <div>
-        <span class="lb-round" [ngClass]="v.reconciled ? 'cr' : 'blue'"><gho-icon>{{ v.reconciled ? 'check' : 'remove'
-                }}</gho-icon></span>
-        <p>Bank Reconciliation <strong>{{ reconciled(v) }}</strong></p>
+        <span class="lb-round blue">
+            <gho-icon>account_balance</gho-icon>
+        </span>
+
+        <p>
+            Reconciliation
+            <strong>{{ reconciled(v) }}</strong>
+        </p>
     </div>
+
 </div>
 
-<!-- Both sides of the voucher -->
+
+<!-- Ledger Entries -->
 <section class="lb-card ld-section">
-    <h2>Ledger Entries <span class="ld-count">{{ lines().length }} entries</span></h2>
+
+    <h2>
+        Ledger Entries
+        <span class="ld-count">
+            {{ lines().length }}
+            {{ lines().length === 1 ? 'entry' : 'entries' }}
+        </span>
+    </h2>
+
     <div class="ld-scroll">
+
         <table class="ld-table">
+
             <colgroup>
-                <col style="width: 22%">
-                <col style="width: 16%">
-                <col style="width: 18%">
-                <col style="width: 10%">
-                <col style="width: 12%">
-                <col style="width: 11%">
-                <col style="width: 11%">
+                <col style="width: 27%">
+                <col style="width: 23%">
+                <col style="width: 20%">
+                <col style="width: 15%">
+                <col style="width: 15%">
             </colgroup>
+
             <thead>
                 <tr>
                     <th>Ledger A/c</th>
-                    <th>Group</th>
                     <th>Notes / Description</th>
-                    <th>Primary</th>
                     <th>Reconciled</th>
                     <th class="num">Dr</th>
                     <th class="num">Cr</th>
                 </tr>
             </thead>
+
             <tbody>
+
                 @for (l of lines(); track $index) {
                 <tr>
-                    <td class="bold">{{ l.account || 'Unnamed ledger' }}</td>
-                    <td>{{ l.group }}</td>
-                    <td>{{ l.notes }}</td>
-                    <td>{{ l.primary }}</td>
-                    <td>{{ l.reconciled }}</td>
-                    <td class="num dr">{{ l.dr ? amt(l.dr) : '' }}</td>
-                    <td class="num cr">{{ l.cr ? amt(l.cr) : '' }}</td>
+                    <td class="bold">
+                        {{ l.account || 'Unnamed ledger' }}
+                    </td>
+
+                    <td>
+                        {{ l.notes || '-' }}
+                    </td>
+
+                    <td>
+                        {{ l.reconciled || '-' }}
+                    </td>
+
+                    <td class="num dr">
+                        {{ l.dr ? amt(l.dr) : '-' }}
+                    </td>
+
+                    <td class="num cr">
+                        {{ l.cr ? amt(l.cr) : '-' }}
+                    </td>
                 </tr>
                 }
+
+                @if (!lines().length) {
+                <tr>
+                    <td colspan="5" class="empty">
+                        No ledger entries found.
+                    </td>
+                </tr>
+                }
+
             </tbody>
+
             <tfoot>
                 <tr>
-                    <td colspan="5">Total</td>
-                    <td class="num">{{ amt(v.dr || v.cr) }}</td>
-                    <td class="num">{{ amt(v.dr || v.cr) }}</td>
+                    <td colspan="3">Total</td>
+
+                    <td class="num">
+                        {{ amt(v.dr) }}
+                    </td>
+
+                    <td class="num">
+                        {{ amt(v.cr) }}
+                    </td>
                 </tr>
             </tfoot>
+
         </table>
+
     </div>
+
 </section>
 
+
+<!-- Voucher Information -->
 <div class="ld-cols">
+
+    <!-- General Details -->
     <section class="lb-card ld-info">
+
         <h2>Voucher Details</h2>
+
         <dl>
+
             <div>
                 <dt>Voucher No.</dt>
                 <dd>{{ v.no }}</dd>
             </div>
+
             <div>
                 <dt>Voucher Date</dt>
                 <dd>{{ day(v.date) }}</dd>
             </div>
+
             <div>
                 <dt>Voucher Type</dt>
                 <dd>{{ v.type }}</dd>
             </div>
-            <div>
-                <dt>Transaction Type</dt>
-                <dd>{{ v.trans || '-' }}</dd>
-            </div>
+
             <div>
                 <dt>Financial Year</dt>
                 <dd>{{ finyear(v.date) }}</dd>
             </div>
+
             <div>
-                <dt>Company</dt>
-                <dd>{{ v.company || '-' }}</dd>
+                <dt>Voucher ID</dt>
+                <dd>{{ v.id }}</dd>
             </div>
+
+            <div>
+                <dt>Detail ID</dt>
+                <dd>{{ v.detailId }}</dd>
+            </div>
+
             <div class="full">
                 <dt>Narration</dt>
-                <dd>{{ v.narration || v.notes || '-' }}</dd>
+                <dd>{{ v.narration || '-' }}</dd>
             </div>
+
         </dl>
+
     </section>
 
+
+    <!-- Payment and Reconciliation -->
     <section class="lb-card ld-info">
+
         <h2>Payment and Reconciliation</h2>
+
         <dl>
+
             <div>
                 <dt>Cheque No.</dt>
                 <dd>{{ v.chq || '-' }}</dd>
             </div>
+
             <div>
-                <dt>Reference Document</dt>
-                <dd>{{ v.ref || '-' }}</dd>
+                <dt>Reference</dt>
+                <dd>-</dd>
             </div>
+
             <div>
-                <dt>{{ v.type === 'Receipt' ? 'Received In' : 'Paid From' }}</dt>
-                <dd>{{ v.type === 'Journal' ? 'Not applicable' : v.account }}</dd>
+                <dt>Ledger Account</dt>
+                <dd>{{ v.account || '-' }}</dd>
             </div>
+
             <div>
-                <dt>Payment Status</dt>
-                <dd>{{ v.status || '-' }}</dd>
+                <dt>Ledger ID</dt>
+                <dd>{{ v.ledgerId }}</dd>
             </div>
+
+            <div>
+                <dt>Account Ledger ID</dt>
+                <dd>{{ v.accountLedgerId }}</dd>
+            </div>
+
             <div>
                 <dt>Reconciliation Date</dt>
-                <dd>{{ reconciled(v) }}</dd>
+                <dd>
+                    {{ day(v.reconciled) || 'Not reconciled' }}
+                </dd>
             </div>
-            <div>
-                <dt>Reconciled By</dt>
-                <dd>{{ v.reconciledby || '-' }}</dd>
-            </div>
-            <div>
-                <dt>Costing Link</dt>
-                <dd>{{ v.costing || 'None' }}</dd>
-            </div>
+
         </dl>
+
     </section>
+
 </div>
 
-<!-- Vouchers with the same reference document -->
-@if (related().length) {
-<section class="lb-card ld-section">
-    <h2>Related Vouchers <span class="ld-count">{{ related().length }} {{ related().length === 1 ? 'voucher' :
-            'vouchers' }}</span></h2>
-    <div class="ld-scroll">
-        <table class="ld-table">
-            <colgroup>
-                <col style="width: 12%">
-                <col style="width: 11%">
-                <col style="width: 14%">
-                <col style="width: 19%">
-                <col style="width: 22%">
-                <col style="width: 11%">
-                <col style="width: 11%">
-            </colgroup>
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>V. Type</th>
-                    <th>Voucher No.</th>
-                    <th>Ledger A/c</th>
-                    <th>Notes / Description</th>
-                    <th class="num">Dr</th>
-                    <th class="num">Cr</th>
-                </tr>
-            </thead>
-            <tbody>
-                @for (r of related(); track r.no) {
-                <tr>
-                    <td>{{ day(r.date) }}</td>
-                    <td><span class="ld-badge" [ngClass]="r.type.toLowerCase()">{{ r.type }}</span></td>
-                    <td><button type="button" class="ld-link" (click)="selectedno.set(r.no)">{{ r.no }}</button></td>
-                    <td>{{ r.account }}</td>
-                    <td>{{ r.notes }}</td>
-                    <td class="num dr">{{ r.dr ? amt(r.dr) : '' }}</td>
-                    <td class="num cr">{{ r.cr ? amt(r.cr) : '' }}</td>
-                </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-</section>
-}
 
-<div class="lb-card ld-stats ld-audit">
-    <div>
-        <p>Created By <strong>{{ v.createdby || '-' }}</strong></p>
-    </div>
-    <div>
-        <p>Created At <strong>{{ time(v.createdat) || '-' }}</strong></p>
-    </div>
-    <div>
-        <p>Modified By <strong>{{ v.modifiedby || '-' }}</strong></p>
-    </div>
-    <div>
-        <p>Modified At <strong>{{ time(v.modifiedat) || '-' }}</strong></p>
-    </div>
-</div>
+<!-- No sample related vouchers section.
+     Reference document is not available in the current API response. -->
+
 } @else {
+
+<!-- Empty State -->
 <header class="lb-card lb-head">
-    <button type="button" class="ld-back" aria-label="Back to Ledger Book"
-        (click)="back.emit()"><gho-icon>arrow_back</gho-icon></button>
+
+    <button type="button" class="ld-back" aria-label="Back to Ledger Book" (click)="back.emit()">
+        <gho-icon>arrow_back</gho-icon>
+    </button>
+
     <div class="lb-titles">
-        <h1>{{ ledger().LedgerName || 'Unnamed ledger' }}</h1>
-        <p>No vouchers found from {{ day(from) }} to {{ day(to) }}</p>
+        <h1>
+            {{ ledger().LedgerName || 'Ledger Details' }}
+        </h1>
+
+        <p>
+            No voucher details found.
+        </p>
     </div>
+
 </header>
+
+<div class="lb-card ld-section">
+    <div class="empty-state">
+        <gho-icon>receipt_long</gho-icon>
+        <h2>No voucher details available</h2>
+        <p>
+            There are no ledger entries available for this voucher.
+        </p>
+    </div>
+</div>
+
 }

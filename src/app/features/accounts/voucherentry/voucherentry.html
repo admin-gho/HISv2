@@ -1,0 +1,178 @@
+<div class="ve-page">
+    <!-- Header -->
+    <header class="ve-card ve-head">
+        <span class="ve-logo"><gho-icon>receipt_long</gho-icon></span>
+        <div class="ve-titles">
+            <h1>{{ type().name }} Voucher</h1>
+            <p>Voucher no. {{ voucherno() }}, financial year {{ finyear() }}</p>
+        </div>
+        <label class="ve-check"><input type="checkbox" name="fixed" [(ngModel)]="fixed">Fixed</label>
+        <div class="ve-date">
+            <button type="button" aria-label="Previous day" (click)="moveday(-1)"><gho-icon>chevron_left</gho-icon></button>
+            <input type="date" name="date" aria-label="Voucher date" [ngModel]="date()" (ngModelChange)="setdate($event)">
+            <button type="button" aria-label="Next day" (click)="moveday(1)"><gho-icon>chevron_right</gho-icon></button>
+        </div>
+        <button type="button" class="ve-btn" (click)="date.set(today())"><gho-icon>calendar_today</gho-icon>Today</button>
+        <button type="button" class="ve-btn" (click)="editprevious()"><gho-icon>edit</gho-icon>Edit Previous</button>
+    </header>
+
+    <div class="ve-layout">
+        <!-- Left side -->
+        <aside>
+            <section class="ve-card ve-side">
+                <h2><gho-icon>receipt_long</gho-icon>Voucher Type</h2>
+                @for (t of types; track t.code) {
+                <button type="button" class="ve-type" [class.on]="type() === t" [attr.aria-pressed]="type() === t" (click)="type.set(t)">
+                    <span class="ve-round"><gho-icon>{{ t.icon }}</gho-icon></span>{{ t.name }}
+                    @if (type() === t) { <gho-icon class="ve-arrow">chevron_right</gho-icon> }
+                </button>
+                }
+            </section>
+
+            <section class="ve-card ve-side">
+                <h2><gho-icon>functions</gho-icon>Summary</h2>
+                <div class="ve-sum"><span class="ve-round dr"><gho-icon>arrow_downward</gho-icon></span>Total Dr <strong>{{ amt(totaldr()) }}</strong></div>
+                <div class="ve-sum"><span class="ve-round cr"><gho-icon>arrow_upward</gho-icon></span>Total Cr <strong>{{ amt(totalcr()) }}</strong></div>
+                @if (diff()) {
+                <div class="ve-sum warn"><span class="ve-round"><gho-icon>priority_high</gho-icon></span>Not balanced <strong>{{ amt(diff()) }}</strong></div>
+                } @else if (entries().length) {
+                <div class="ve-sum ok"><span class="ve-round"><gho-icon>check</gho-icon></span>Balanced <strong>0.00</strong></div>
+                }
+            </section>
+
+            <section class="ve-card ve-side ve-recent">
+                <h2><gho-icon>schedule</gho-icon>Recent Entries</h2>
+                <p>Last saved no. <strong>{{ recent[0].no }}</strong></p>
+                @for (r of recent; track r.no) {
+                <div class="ve-row">
+                    <div>{{ r.no }}<small>{{ r.info }}</small></div>
+                    <span>{{ amt(r.amount) }}</span>
+                </div>
+                }
+            </section>
+        </aside>
+
+        <!-- Right side -->
+        <main>
+            <!-- Add a line -->
+            <form class="ve-card ve-line" (ngSubmit)="add()">
+                <div class="ve-field ve-ledger">
+                    <div class="ve-labels">
+                        <label for="ve-ledger">General Ledger</label>
+                        <label class="ve-check"><input type="checkbox" name="cashbank" [(ngModel)]="cashbank">Cash/Bank</label>
+                    </div>
+                    <!-- Dropdown opens while typing; mousedown keeps focus so the click is not lost -->
+                    <input #ledgerbox id="ve-ledger" type="text" name="ledger" autocomplete="off" role="combobox" aria-controls="ve-menu"
+                        [attr.aria-expanded]="menu()" [ngModel]="search()" (ngModelChange)="typed($event)"
+                        (focus)="menu.set(!ledger())" (blur)="menu.set(false)" (keydown)="keydown($event)">
+                    @if (menu()) {
+                    <ul id="ve-menu" class="ve-menu" role="listbox">
+                        @for (l of matches(); track l.id) {
+                        <li role="option" [class.on]="$index === active()" [attr.aria-selected]="$index === active()"
+                            (mouseenter)="active.set($index)" (mousedown)="$event.preventDefault(); pick(l)">
+                            <span>{{ l.id }}</span>
+                            <div><strong>{{ l.name }}</strong><small>{{ l.group }}</small></div>
+                        </li>
+                        } @empty {
+                        <li class="none">No ledgers found.</li>
+                        }
+                    </ul>
+                    }
+                </div>
+                <!-- A line is either Dr or Cr, so typing one clears the other -->
+                <label class="ve-field"><span class="dr">DR (Debit)</span>
+                    <input type="number" name="dr" class="num" min="0" step="0.01" placeholder="0.00" [(ngModel)]="dr" (input)="cr = null">
+                </label>
+                <label class="ve-field"><span class="cr">CR (Credit)</span>
+                    <input type="number" name="cr" class="num" min="0" step="0.01" placeholder="0.00" [(ngModel)]="cr" (input)="dr = null">
+                </label>
+                <label class="ve-field">Notes (optional)
+                    <input type="text" name="notes" [(ngModel)]="notes">
+                </label>
+                <button type="submit" class="ve-btn ve-add">
+                    <gho-icon>{{ editing() < 0 ? 'add' : 'check' }}</gho-icon>{{ editing() < 0 ? 'Add' : 'Update' }}
+                </button>
+                @if (error()) { <p class="ve-error" role="alert">{{ error() }}</p> }
+            </form>
+
+            <!-- Entries -->
+            <div class="ve-card ve-entries">
+                <table>
+                    <colgroup>
+                        <col style="width: 8%"><col style="width: 23%"><col style="width: 13%"><col style="width: 13%">
+                        <col style="width: 16%"><col style="width: 14%"><col style="width: 13%">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>No.</th><th>Ledger</th><th class="num">Dr</th><th class="num">Cr</th><th>Group</th><th>Notes</th><th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (e of entries(); track e) {
+                        <tr [class.on]="editing() === $index">
+                            <td class="muted">{{ e.ledger.id }}</td>
+                            <td class="bold">{{ e.ledger.name }}</td>
+                            <td class="num dr">{{ e.dr ? amt(e.dr) : '' }}</td>
+                            <td class="num cr">{{ e.cr ? amt(e.cr) : '' }}</td>
+                            <td>{{ e.ledger.group }}</td>
+                            <td>{{ e.notes }}</td>
+                            <td>
+                                <div class="ve-actions">
+                                    <button type="button" title="Edit" [attr.aria-label]="'Edit ' + e.ledger.name" (click)="edit($index)"><gho-icon>edit</gho-icon></button>
+                                    <button type="button" title="Costing" [attr.aria-label]="'Costing for ' + e.ledger.name" (click)="costing(e)"><gho-icon>pie_chart</gho-icon></button>
+                                    <button type="button" title="Delete" class="dr" [attr.aria-label]="'Delete ' + e.ledger.name" (click)="remove($index)"><gho-icon>delete</gho-icon></button>
+                                </div>
+                            </td>
+                        </tr>
+                        } @empty {
+                        <tr><td colspan="7" class="muted">No entries added.</td></tr>
+                        }
+                        <tr class="ve-space"><td colspan="7"></td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2">Total, {{ entries().length }} {{ entries().length === 1 ? 'entry' : 'entries' }}</td>
+                            <td class="num dr">{{ amt(totaldr()) }}</td>
+                            <td class="num cr">{{ amt(totalcr()) }}</td>
+                            <td colspan="3" class="warn">{{ diff() ? 'Difference ' + amt(diff()) + ' (' + short() + ' short)' : '' }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Narration and bank details -->
+            <div class="ve-card ve-more">
+                <label class="ve-field full">Narration
+                    <input type="text" name="narration" [(ngModel)]="narration">
+                </label>
+                <label class="ve-field">Bank Ref. No.
+                    <input type="text" name="bankref" [(ngModel)]="bankref">
+                </label>
+                <label class="ve-field">Trans. Type
+                    <select name="transtype" [(ngModel)]="transtype">
+                        @for (t of transtypes; track t) { <option [value]="t">{{ t }}</option> }
+                    </select>
+                </label>
+                <label class="ve-field">Invoice No.
+                    <input type="text" name="invoice" [(ngModel)]="invoice">
+                </label>
+                <div class="ve-field">
+                    <label class="ve-check"><input type="checkbox" name="reconciled" [(ngModel)]="reconciled">Reconciled on</label>
+                    <input type="date" name="reconciledon" aria-label="Reconciled date" [disabled]="!reconciled" [(ngModel)]="reconciledon">
+                </div>
+            </div>
+
+            <!-- Net amount and save -->
+            <footer class="ve-card ve-foot">
+                <div class="ve-net">
+                    <p>Net Amount <strong>₹{{ amt(net()) }}</strong></p>
+                    <small>{{ words() }}</small>
+                </div>
+                @if (diff()) { <p class="warn" role="status">Not saved. {{ short() }} is short by ₹{{ amt(diff()) }}.</p> }
+                <button type="button" class="ve-btn" (click)="reset()"><gho-icon>restart_alt</gho-icon>Reset</button>
+                <button type="button" class="ve-btn ve-save" (click)="save()">Save {{ type().name }}</button>
+            </footer>
+            <p class="ve-note">Sample data for preview.</p>
+        </main>
+    </div>
+</div>

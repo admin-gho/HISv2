@@ -161,6 +161,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/accounts/ledgerbook/ledgerbook').then((m) => m.LedgerBook),
       },
       {
+        path: 'voucherentry',
+        loadComponent: () => import('./features/accounts/voucherentry/voucherentry').then((m) => m.Voucherentry),
+      },
+      {
         path: 'schedules',
         loadComponent: () => import('./features/schedule/timeslot/timeslots').then((m) => m.Timeslots),
       },
